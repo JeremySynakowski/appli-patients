@@ -62,7 +62,7 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
         <h2>Antécédents</h2>
         <p className="texte-libre">{patient.antecedents || "—"}</p>
       </section>
-      <Seances patientId={id} />
+      <Seances patientId={id} aller={aller} />
     </>
   );
 }

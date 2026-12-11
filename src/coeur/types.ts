@@ -49,3 +49,51 @@ export interface EtatSauvegarde {
   /** Aucune sauvegarde réussie depuis plus de 7 jours. */
   alerte: boolean;
 }
+
+export interface Praticien {
+  nom: string;
+  adresse: string;
+  codePostal: string;
+  ville: string;
+  siret: string;
+  /** Numéro RPPS ou ADELI. */
+  numeroProfessionnel: string;
+  /** Tarif d'une séance proposé par défaut. */
+  tarifCentimes: number;
+}
+
+export interface Destinataire {
+  nom: string;
+  adresse: string;
+  codePostal: string;
+  ville: string;
+}
+
+export interface ProjetFacture {
+  /** Le responsable légal s'il est renseigné, sinon le patient. */
+  destinataire: Destinataire;
+  patient: string;
+  libelle: string;
+  montantCentimes: number;
+}
+
+/** Ce que l'on peut ajuster avant d'émettre. */
+export type SaisieFacture = Pick<Destinataire, "adresse" | "codePostal" | "ville"> & {
+  montantCentimes: number;
+};
+
+export interface Facture {
+  id: number;
+  /** Année et rang, par exemple « 2026-0001 ». */
+  numero: string;
+  /** AAAA-MM-JJ. */
+  dateEmission: string;
+  praticien: Omit<Praticien, "tarifCentimes">;
+  destinataire: Destinataire;
+  patient: string;
+  libelle: string;
+  montantCentimes: number;
+  mentionTva: string;
+  patientId: number | null;
+  seanceId: number | null;
+}

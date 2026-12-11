@@ -1,0 +1,67 @@
+import { useState, type FormEvent } from "react";
+import type { Praticien } from "../coeur/types";
+import { enCentimes, messageDe, useDonnee } from "./outils";
+
+export function FormulairePraticien() {
+  const { donnee: praticien, erreur: erreurLecture } = useDonnee(() => window.coeur.lirePraticien(), []);
+  const [erreur, setErreur] = useState("");
+  const [reussi, setReussi] = useState(false);
+
+  if (erreurLecture) return <p role="alert">{erreurLecture}</p>;
+  if (!praticien) return null;
+
+  async function enregistrer(evenement: FormEvent<HTMLFormElement>) {
+    evenement.preventDefault();
+    const { tarif, ...saisie } = Object.fromEntries(new FormData(evenement.currentTarget)) as Record<string, string>;
+    setErreur("");
+    setReussi(false);
+    try {
+      await window.coeur.enregistrerPraticien({
+        ...(saisie as unknown as Praticien),
+        tarifCentimes: enCentimes(tarif!),
+      });
+      setReussi(true);
+    } catch (e) {
+      setErreur(messageDe(e));
+    }
+  }
+
+  const champ = (nom: Exclude<keyof Praticien, "tarifCentimes">, libelle: string) => (
+    <label>
+      {libelle}
+      <input name={nom} defaultValue={praticien[nom]} required />
+    </label>
+  );
+
+  return (
+    <form onSubmit={enregistrer} onChange={() => (setErreur(""), setReussi(false))}>
+      <fieldset>
+        <legend>Informations professionnelles (sur les factures)</legend>
+        {champ("nom", "Nom")}
+        {champ("adresse", "Adresse")}
+        {champ("codePostal", "Code postal")}
+        {champ("ville", "Ville")}
+        {champ("siret", "SIRET")}
+        {champ("numeroProfessionnel", "Numéro professionnel (RPPS ou ADELI)")}
+        <label>
+          Tarif d'une séance (€)
+          <input
+            name="tarif"
+            type="number"
+            min="0.01"
+            step="0.01"
+            required
+            defaultValue={praticien.tarifCentimes ? praticien.tarifCentimes / 100 : ""}
+          />
+        </label>
+        {erreur && <p role="alert" className="large">{erreur}</p>}
+        {reussi && <p role="status" className="large">Informations enregistrées.</p>}
+        <div className="actions large">
+          <button className="principal" type="submit">
+            Enregistrer les informations
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  );
+}

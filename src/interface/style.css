@@ -309,3 +309,28 @@ textarea {
 .sauvegarde .secondaire {
   justify-self: start;
 }
+
+.facture .parties {
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+  padding-top: 12px;
+  font-style: normal;
+}
+
+.facture address {
+  font-style: normal;
+}
+
+.facture tbody tr {
+  cursor: auto;
+}
+
+.facture tbody tr:hover {
+  background: none;
+}
+
+.facture td:last-child,
+.facture th:last-child {
+  text-align: right;
+}
