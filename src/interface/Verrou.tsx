@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import logo from "../../assets/logo.webp";
 import { ChampCode } from "./ChampCode";
 import { messageDe, useDonnee } from "./outils";
+import { Restauration } from "./Restauration";
 
 function Ecran({ titre, children }: { titre: string; children: ReactNode }) {
   return (
@@ -18,6 +19,7 @@ export function Verrou({ children }: { children: ReactNode }) {
   const { donnee: etatInitial, erreur: erreurLecture } = useDonnee(() => window.coeur.etatAcces(), []);
   const [ouvert, setOuvert] = useState(false);
   const [oubli, setOubli] = useState(false);
+  const [restauration, setRestauration] = useState(false);
   const [codeSecours, setCodeSecours] = useState("");
   const [erreur, setErreur] = useState("");
   const [enCours, setEnCours] = useState(false);
@@ -76,6 +78,14 @@ export function Verrou({ children }: { children: ReactNode }) {
     </>
   );
 
+  if (etatInitial === "a_creer" && restauration) {
+    return (
+      <Ecran titre="Restaurer une sauvegarde">
+        <Restauration annuler={() => setRestauration(false)} />
+      </Ecran>
+    );
+  }
+
   if (etatInitial === "a_creer") {
     return (
       <Ecran titre="Choisissez votre code">
@@ -90,6 +100,9 @@ export function Verrou({ children }: { children: ReactNode }) {
           <ChampCode nom="confirmation" libelle="Confirmez le code" />
           {bas("Créer le code")}
         </form>
+        <button className="lien" onClick={() => setRestauration(true)}>
+          J'ai une sauvegarde à restaurer
+        </button>
       </Ecran>
     );
   }

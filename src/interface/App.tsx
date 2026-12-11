@@ -8,6 +8,7 @@ import { FormulairePatient } from "./FormulairePatient";
 import { ListeFactures } from "./ListeFactures";
 import { ListePatients } from "./ListePatients";
 import { Reglages } from "./Reglages";
+import { VerificationNumerotation } from "./VerificationNumerotation";
 import { VueFacture } from "./VueFacture";
 
 export type Page =
@@ -57,6 +58,7 @@ export function App() {
         </ul>
       </nav>
       <main>
+        <VerificationNumerotation cles={[page]} />
         <AlerteSauvegarde cles={[page, sauvegardes]} aller={aller} />
         {page.nom === "accueil" && <Accueil aller={aller} />}
         {page.nom === "reglages" && <Reglages apresSauvegarde={() => setSauvegardes((n) => n + 1)} />}

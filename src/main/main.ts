@@ -33,14 +33,17 @@ function demarrer(): void {
     repondre({ cancel: !/^(file|data|devtools):/.test(requete.url) });
   });
 
-  let coeur: Coeur;
-  try {
-    coeur = ouvrirCoeur({
+  const ouvrir = () =>
+    ouvrirCoeur({
       // En développement, un dossier à part : jamais les données de l'application installée.
       dossierDonnees: join(app.getPath("userData"), app.isPackaged ? "donnees" : "donnees-dev"),
       horloge: () => new Date(),
       coffre: coffreDuSysteme,
     });
+
+  let coeur: Coeur;
+  try {
+    coeur = ouvrir();
   } catch (erreur) {
     dialog.showErrorBox(
       "Impossible d'ouvrir les données",
@@ -50,11 +53,18 @@ function demarrer(): void {
     return;
   }
 
-  ipcMain.handle("coeur", (_evenement, operation: Operation, args: unknown[]): Reponse => {
+  ipcMain.handle("coeur", (evenement, operation: Operation, args: unknown[]): Reponse => {
     try {
       if (!operations.includes(operation)) throw new Error("Opération inconnue.");
       const executer = coeur[operation] as (...args: unknown[]) => unknown;
-      return { ok: true, valeur: executer(...args) };
+      const valeur = executer(...args);
+      // La restauration ferme le cœur : le rouvrir, et repartir d'un écran neuf.
+      // (La page ne peut pas se recharger elle-même, toute navigation lui est interdite.)
+      if (operation === "restaurerSauvegarde") {
+        coeur = ouvrir();
+        setImmediate(() => evenement.sender.reload());
+      }
+      return { ok: true, valeur };
     } catch (erreur) {
       return { ok: false, message: erreur instanceof Error ? erreur.message : String(erreur) };
     }
@@ -64,6 +74,15 @@ function demarrer(): void {
     const choix = await dialog.showOpenDialog(fenetre, {
       title: "Dossier de sauvegarde",
       properties: ["openDirectory", "createDirectory"],
+    });
+    return choix.filePaths[0] ?? "";
+  });
+  ipcMain.handle("choisir-sauvegarde", async (evenement) => {
+    const fenetre = BrowserWindow.fromWebContents(evenement.sender)!;
+    const choix = await dialog.showOpenDialog(fenetre, {
+      title: "Sauvegarde à restaurer",
+      properties: ["openFile"],
+      filters: [{ name: "Sauvegardes", extensions: ["sauvegarde"] }],
     });
     return choix.filePaths[0] ?? "";
   });

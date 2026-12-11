@@ -5,6 +5,7 @@ import { migrations as migrationsDuProduit } from "./migrations";
 import { gestionPatients } from "./patients";
 import { gestionPraticien } from "./praticien";
 import { gestionReglages } from "./reglages";
+import { restaurer } from "./restauration";
 import { gestionSauvegarde, type Coffre } from "./sauvegarde";
 import { gestionSeances } from "./seances";
 import type { Accueil } from "./types";
@@ -48,7 +49,7 @@ export function ouvrirCoeur({
   const seances = gestionSeances(base, patients.lirePatient);
   const sauvegarde = gestionSauvegarde(base, reglages, dossierDonnees, horloge, coffre);
   const praticien = gestionPraticien(reglages);
-  const factures = gestionFactures(base, horloge, {
+  const factures = gestionFactures(base, reglages, horloge, {
     lirePraticien: praticien.lirePraticien,
     lirePatient: patients.lirePatient,
     completerAdresse: patients.completerAdresse,
@@ -79,11 +80,20 @@ export function ouvrirCoeur({
         return erreur instanceof Error ? erreur.message : String(erreur);
       }
     },
+    /**
+     * Possible au premier lancement ou une fois déverrouillé. Ferme le cœur :
+     * il faut le rouvrir pour lire les données restaurées.
+     */
+    restaurerSauvegarde(chemin: string, motDePasse: string): void {
+      if (acces.operations.etatAcces() === "verrouille") throw new Error("Application verrouillée.");
+      const contexte = { base, dossierDonnees, horloge, coffre, versionDuSchema: migrations.length };
+      restaurer(contexte, chemin, motDePasse);
+    },
     accueil(): Accueil {
       return { miseEnService: reglages.lire("mise_en_service")! };
     },
     fermer(): void {
-      base.close();
+      if (base.isOpen) base.close();
     },
   };
 }

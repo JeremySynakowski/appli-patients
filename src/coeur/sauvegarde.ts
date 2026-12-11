@@ -29,6 +29,12 @@ function chiffrer(contenu: Buffer, cle: Buffer, sel: Buffer): Buffer {
   return Buffer.concat([marque, sel, vecteur, chiffreur.getAuthTag(), chiffre]);
 }
 
+/** La clé d'un fichier de sauvegarde, d'après son sel et le mot de passe. */
+export function cleDeSauvegarde(fichier: Buffer, motDePasse: string): { sel: Buffer; cle: Buffer } {
+  const sel = fichier.subarray(marque.length, marque.length + 16);
+  return { sel, cle: deriverCle(motDePasse, sel) };
+}
+
 /** Rend la base contenue dans une sauvegarde, après avoir vérifié qu'elle est intacte. */
 export function dechiffrerSauvegarde(fichier: Buffer, motDePasse: string): Buffer {
   const refus = new Error("Mot de passe incorrect ou fichier abîmé.");
