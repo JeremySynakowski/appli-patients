@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from "react";
 import type { Aller } from "./App";
 import { enCentimes, messageDe, useDonnee } from "./outils";
+import { useSession } from "./Session";
 
 /** Vérification avant d'émettre la facture d'une séance. */
 export function Facturer({ seanceId, patientId, aller }: { seanceId: number; patientId: number; aller: Aller }) {
+  const { estAdmin } = useSession();
   const { donnee, erreur: erreurLecture } = useDonnee(
-    () => Promise.all([window.coeur.preparerFacture(seanceId), window.coeur.lirePraticien()]),
+    // Un remplaçant n'a pas accès aux réglages : le cœur refusera s'ils sont vides.
+    () => Promise.all([window.coeur.preparerFacture(seanceId), estAdmin ? window.coeur.lirePraticien() : null]),
     [seanceId],
   );
   const [erreur, setErreur] = useState("");
@@ -17,7 +20,7 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
   if (!donnee) return null;
   const [projet, praticien] = donnee;
 
-  if (!praticien.nom) {
+  if (praticien && !praticien.nom) {
     return (
       <>
         <h1>Nouvelle facture</h1>

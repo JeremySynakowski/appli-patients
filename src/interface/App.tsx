@@ -42,7 +42,7 @@ export function App() {
   const rubrique =
     page.nom === "accueil" || page.nom === "compta" || page.nom === "reglages"
       ? page.nom
-      : ["factures", "facture", "facturer"].includes(page.nom)
+      : estAdmin && ["factures", "facture", "facturer"].includes(page.nom)
         ? "factures"
         : "patients";
 

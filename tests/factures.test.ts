@@ -91,6 +91,7 @@ test("une facture émise porte son numéro, les parties, le montant et la mentio
     patientId,
     seanceId,
     praticienId: 1,
+    remplacant: "",
     annule: null,
     annuleePar: null,
     reglement: null,

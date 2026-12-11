@@ -163,19 +163,15 @@ test("le titulaire modifie les séances d'un remplaçant, qui en reste l'auteur"
 });
 
 test("ce qui est réservé au titulaire est refusé à un remplaçant", () => {
-  const { coeur, remplacant, patient, seance, passerAuRemplacant } = cabinet();
+  const { coeur, remplacant, patient, passerAuRemplacant } = cabinet();
   passerAuRemplacant();
-  const facture = { adresse: "1 rue Fictive", codePostal: "69000", ville: "Lyon", montantCentimes: 6000 };
   const praticien = { nom: "X", adresse: "X", codePostal: "X", ville: "X", siret: "", numeroProfessionnel: "X", tarifCentimes: 1 };
 
   for (const operation of [
     () => coeur.archiverPatient(patient.id),
     () => coeur.reactiverPatient(patient.id),
     () => coeur.supprimerPatient(patient.id, "Durand"),
-    () => coeur.preparerFacture(seance.id),
-    () => coeur.emettreFacture(seance.id, facture),
     () => coeur.listerFactures(),
-    () => coeur.lireFacture(1),
     () => coeur.annulerFacture(1),
     () => coeur.verificationNumerotation(),
     () => coeur.confirmerNumerotation(1),
@@ -210,4 +206,99 @@ test("un remplaçant change son propre code, pas celui du titulaire", () => {
   coeur.deverrouiller("1234");
   coeur.deconnecter();
   coeur.deverrouiller("9999", remplacant.id);
+});
+
+/** Le cabinet, avec une séance de plus, faite par le remplaçant resté connecté. */
+function cabinetQuiFacture() {
+  const contexte = cabinet();
+  const { coeur, patient, passerAuRemplacant } = contexte;
+  coeur.enregistrerPraticien({
+    nom: "Dominique Exemple",
+    adresse: "1 rue Fictive",
+    codePostal: "69000",
+    ville: "Lyon",
+    siret: "",
+    numeroProfessionnel: "RPPS 10000000000",
+    tarifCentimes: 6000,
+  });
+  passerAuRemplacant();
+  const sienne = coeur.creerSeance(patient.id, { date: "2026-12-11", motif: "Remplacement" });
+  const passerAuTitulaire = () => {
+    coeur.deconnecter();
+    coeur.deverrouiller("1234");
+  };
+  return { ...contexte, sienne, passerAuTitulaire };
+}
+
+test("un remplaçant facture sa séance au nom du titulaire, avec la mention de son nom", () => {
+  const { coeur, sienne } = cabinetQuiFacture();
+
+  expect(coeur.preparerFacture(sienne.id).montantCentimes).toBe(6000);
+  const facture = coeur.emettreFacture(sienne.id, { montantCentimes: 6000 });
+
+  expect(facture).toMatchObject({
+    numero: "2026-0001",
+    praticien: { nom: "Dominique Exemple" },
+    remplacant: "Sacha Petit",
+    libelle: "Séance d'ostéopathie du 11 décembre 2026",
+  });
+  expect(coeur.lireFacture(facture.id)).toEqual(facture);
+});
+
+test("la numérotation est unique, et seule la séance d'un remplaçant porte une mention", () => {
+  const { coeur, seance, sienne, passerAuTitulaire } = cabinetQuiFacture();
+  coeur.emettreFacture(sienne.id, { montantCentimes: 6000 });
+  passerAuTitulaire();
+
+  expect(coeur.emettreFacture(seance.id, { montantCentimes: 6000 })).toMatchObject({
+    numero: "2026-0002",
+    remplacant: "",
+  });
+});
+
+test("la mention est une copie figée, reprise sur l'annulation", () => {
+  const { coeur, remplacant, sienne, passerAuTitulaire } = cabinetQuiFacture();
+  const { id } = coeur.emettreFacture(sienne.id, { montantCentimes: 6000 });
+  passerAuTitulaire();
+  coeur.renommerCompte(remplacant.id, "Autre Nom");
+
+  expect(coeur.lireFacture(id).remplacant).toBe("Sacha Petit");
+  expect(coeur.annulerFacture(id).remplacant).toBe("Sacha Petit");
+});
+
+test("la mention suit le praticien de la séance, même si le titulaire facture", () => {
+  const { coeur, sienne, passerAuTitulaire } = cabinetQuiFacture();
+  passerAuTitulaire();
+
+  expect(coeur.emettreFacture(sienne.id, { montantCentimes: 6000 }).remplacant).toBe("Sacha Petit");
+});
+
+test("un remplaçant ne facture ni ne lit les séances des autres", () => {
+  const { coeur, seance, passerAuTitulaire, passerAuRemplacant } = cabinetQuiFacture();
+  const refus = "Un remplaçant ne facture que ses propres séances.";
+  expect(() => coeur.preparerFacture(seance.id)).toThrow(refus);
+  expect(() => coeur.emettreFacture(seance.id, { montantCentimes: 6000 })).toThrow(refus);
+
+  passerAuTitulaire();
+  const { id } = coeur.emettreFacture(seance.id, { montantCentimes: 6000 });
+  passerAuRemplacant();
+
+  expect(() => coeur.lireFacture(id)).toThrow("Un remplaçant ne voit que les factures de ses propres séances.");
+});
+
+test("chacun retrouve les factures en vigueur des séances qu'il a le droit de facturer", () => {
+  const { coeur, patient, seance, sienne, passerAuTitulaire, passerAuRemplacant } = cabinetQuiFacture();
+  const aLui = coeur.emettreFacture(sienne.id, { montantCentimes: 6000 });
+  passerAuTitulaire();
+  const autre = coeur.emettreFacture(seance.id, { montantCentimes: 6000 });
+
+  expect(coeur.facturesDesSeances(patient.id)).toEqual([
+    { id: autre.id, numero: "2026-0002", seanceId: seance.id },
+    { id: aLui.id, numero: "2026-0001", seanceId: sienne.id },
+  ]);
+  coeur.annulerFacture(autre.id);
+  expect(coeur.facturesDesSeances(patient.id).map((f) => f.id)).toEqual([aLui.id]);
+
+  passerAuRemplacant();
+  expect(coeur.facturesDesSeances(patient.id).map((f) => f.id)).toEqual([aLui.id]);
 });

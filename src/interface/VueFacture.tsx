@@ -3,10 +3,12 @@ import logo from "../../assets/logo.webp";
 import type { Aller } from "./App";
 import { Reglement } from "./Reglement";
 import { formaterJour, formaterMontant, messageDe, useDonnee } from "./outils";
+import { useSession } from "./Session";
 
 export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
   // Change après un règlement, pour relire la facture.
   const [version, setVersion] = useState(0);
+  const { estAdmin } = useSession();
   const { donnee: facture, erreur } = useDonnee(() => window.coeur.lireFacture(id), [id, version]);
   const [message, setMessage] = useState("");
   const [echec, setEchec] = useState("");
@@ -47,9 +49,11 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
 
   return (
     <>
-      <button className="lien" onClick={() => aller({ nom: "factures" })}>
-        ← Toutes les factures
-      </button>
+      {estAdmin && (
+        <button className="lien" onClick={() => aller({ nom: "factures" })}>
+          ← Toutes les factures
+        </button>
+      )}
       <img className="a-imprimer" src={logo} alt="" width={284} height={66} />
       <div className="titre">
         <h1>
@@ -116,6 +120,11 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
           {annule ? "Émis" : "Émise"} le {formaterJour(facture.dateEmission)}
         </p>
         {facture.patient !== destinataire.nom && <p>Patient : {facture.patient}</p>}
+        {facture.remplacant && (
+          <p>
+            Séance assurée par {facture.remplacant}, en remplacement de {praticien.nom}
+          </p>
+        )}
         <table>
           <tbody>
             <tr>
@@ -130,7 +139,8 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
         </table>
         <p>{facture.mentionTva}</p>
       </article>
-      <Reglement facture={facture} apres={() => setVersion(version + 1)} />
+      {/* Les règlements et les annulations restent au titulaire. */}
+      {estAdmin && <Reglement facture={facture} apres={() => setVersion(version + 1)} />}
       {confirmation && (
         <div className="actions non-imprime" role="alert">
           <span>Annuler la facture {facture.numero} ? C'est définitif.</span>
@@ -148,7 +158,7 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
             Voir la fiche du patient
           </button>
         )}
-        {!annule && !annuleePar && !confirmation && (
+        {estAdmin && !annule && !annuleePar && !confirmation && (
           <button className="lien" onClick={() => setConfirmation(true)}>
             Annuler la facture
           </button>

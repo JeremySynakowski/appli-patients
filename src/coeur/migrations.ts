@@ -92,4 +92,6 @@ export const migrations: readonly string[] = [
   `ALTER TABLE facture ADD COLUMN praticien_id INTEGER REFERENCES utilisateur (id);
   UPDATE facture SET praticien_id =
     COALESCE((SELECT s.praticien_id FROM seance s WHERE s.id = facture.seance_id), 1)`,
+  // Le nom du remplaçant, figé sur la facture de sa séance ; vide pour une séance du titulaire.
+  "ALTER TABLE facture ADD COLUMN remplacant TEXT NOT NULL DEFAULT ''",
 ];
