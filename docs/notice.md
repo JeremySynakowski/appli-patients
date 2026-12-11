@@ -123,3 +123,7 @@ Réglages → « Types de consultation ». Chaque séance peut porter un type (A
 Le menu « Compta » montre, pour la période choisie (le mois en cours par défaut, un raccourci ou les dates « Du » et « Au ») : le total facturé, le total encaissé par mode de règlement (selon la date du règlement), les factures en attente et le détail par praticien. Une facture annulée ne compte dans aucun total : elle est listée à part.
 
 « Exporter en Excel » enregistre la période dans un fichier `.xlsx` pour votre comptable. Il contient les noms des patients, mais aucune information médicale ; il n'est pas chiffré : rangez-le et transmettez-le avec précaution.
+
+## 11. Séances
+
+Dans « Nouvelle séance », seuls la date et le motif sont obligatoires. Vous pouvez aussi noter l'« Heure », l'« EVA avant (0 à 10) » et l'« EVA après (0 à 10) », et cocher « Séance importante » : la séance ressort alors dans l'historique. Dès qu'une EVA est notée, la fiche du patient montre l'« Évolution de la douleur (EVA) » d'une séance à l'autre.

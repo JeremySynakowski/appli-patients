@@ -374,6 +374,22 @@ details.annee {
   margin-top: 8px;
 }
 
+.seance.importante {
+  padding-left: 10px;
+  border-left: 4px solid var(--ocre);
+  background: var(--jaune);
+}
+
+.eva {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eva meter {
+  width: 120px;
+}
+
 .large {
   grid-column: 1 / -1;
 }
