@@ -1,0 +1,36 @@
+# Appli Patients
+
+Application Windows, entièrement locale, de gestion des patients d'un cabinet d'ostéopathie.
+Spec : issue GitHub #1. Tickets : sous-issues de #1.
+
+## Règles non négociables
+
+- Jamais de données réelles de patients dans le dépôt, les tests, les issues ou les PR : uniquement des données fictives.
+- Aucun appel réseau depuis l'application ; polices et images sont embarquées.
+- L'interface n'accède aux données que par le cœur métier (`window.coeur`). Jamais de base ni de fichiers côté interface.
+- Aucune information médicale sur les factures.
+- Une migration publiée ne se modifie pas : on en ajoute une.
+
+## Commandes
+
+| Commande | Effet |
+|---|---|
+| `npm ci` | installe les dépendances |
+| `npm test` | tous les tests (`tests/**/*.test.ts`) |
+| `npx vitest run tests/coeur.test.ts` | un seul fichier |
+| `npm run typecheck` | vérification des types |
+| `npm start` | construit et lance l'application |
+
+## Index
+
+- `src/coeur/` : cœur métier (règles, base SQLite via `node:sqlite`). Ne dépend ni d'Electron ni de React.
+- `src/coeur/migrations.ts` : schéma de la base.
+- `src/main/` : fenêtre Electron ; `pont.ts` liste ce que l'interface peut demander.
+- `src/interface/` : écrans React ; couleurs et typographie dans `style.css`.
+- `assets/` : logo et icône.
+
+## Conventions
+
+- Vocabulaire du domaine en français dans le code (patient, séance, facture, avoir, règlement).
+- Tests uniquement par l'interface du cœur métier, avec une vraie base dans un dossier temporaire et une horloge fournie.
+- Titre de PR en français ; « Correctif », « Correction » ou « Fix » en tête pour un correctif.
