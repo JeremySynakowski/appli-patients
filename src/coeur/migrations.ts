@@ -76,4 +76,16 @@ export const migrations: readonly string[] = [
   ALTER TABLE patient ADD COLUMN traitements TEXT NOT NULL DEFAULT '';
   ALTER TABLE patient ADD COLUMN nom_naissance TEXT NOT NULL DEFAULT '';
   ALTER TABLE patient ADD COLUMN sexe TEXT NOT NULL DEFAULT ''`,
+  // Les types de consultation. Sans tarif propre, le tarif par défaut est proposé.
+  `CREATE TABLE type_seance (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    tarif_centimes INTEGER,
+    position INTEGER NOT NULL,
+    actif INTEGER NOT NULL DEFAULT 1
+  );
+  INSERT INTO type_seance (nom, position) VALUES
+    ('Adulte', 1), ('Enfant', 2), ('Bébé', 3), ('Femme enceinte', 4),
+    ('Post-partum', 5), ('Fertilité', 6), ('Douleurs pelviennes', 7);
+  ALTER TABLE seance ADD COLUMN type_id INTEGER REFERENCES type_seance (id)`,
 ];

@@ -57,9 +57,23 @@ export interface Seance {
   date: string;
   motif: string;
   compteRendu: string;
+  /** Le type de consultation ; rien pour une séance saisie sans. */
+  typeId: number | null;
+  typeNom: string;
 }
 
-export type SaisieSeance = Pick<Seance, "date" | "motif"> & Partial<Pick<Seance, "compteRendu">>;
+export type SaisieSeance = Pick<Seance, "date" | "motif"> & Partial<Pick<Seance, "compteRendu" | "typeId">>;
+
+export interface TypeSeance {
+  id: number;
+  nom: string;
+  /** Tarif proposé à la facturation ; rien : le tarif par défaut. */
+  tarifCentimes: number | null;
+  /** Un type désactivé n'est plus proposé pour les nouvelles séances. */
+  actif: boolean;
+}
+
+export type SaisieTypeSeance = Pick<TypeSeance, "nom" | "tarifCentimes">;
 
 /** « a_creer » : premier lancement, aucun code n'existe encore. */
 export type EtatAcces = "a_creer" | "verrouille" | "ouvert";

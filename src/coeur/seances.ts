@@ -1,29 +1,36 @@
 import type { DatabaseSync } from "node:sqlite";
 import { estUneDate } from "./dates";
 import { estFacturee } from "./enVigueur";
-import type { Compte, SaisieSeance, Seance } from "./types";
+import type { Compte, SaisieSeance, Seance, TypeSeance } from "./types";
 
 const selection = `SELECT id, patient_id AS patientId, praticien_id AS praticienId, date, motif,
-  compte_rendu AS compteRendu FROM seance`;
+  compte_rendu AS compteRendu, type_id AS typeId FROM seance`;
 
 interface Dependances {
   lirePatient(id: number): unknown;
   lireCompte(id: number): Compte;
   compteConnecte(): Compte;
+  lireType(id: number): TypeSeance;
 }
 
 export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
-  function normaliser(saisie: SaisieSeance): Required<SaisieSeance> {
+  /** `typeActuel` : celui que la séance porte déjà, qu'elle peut garder même désactivé. */
+  function normaliser(saisie: SaisieSeance, typeActuel: number | null = null): Required<SaisieSeance> {
     if (!estUneDate(saisie.date)) throw new Error("La date de la séance n'est pas valide.");
     const motif = saisie.motif.trim();
     if (!motif) throw new Error("Le motif est obligatoire.");
-    return { date: saisie.date, motif, compteRendu: (saisie.compteRendu ?? "").trim() };
+    const typeId = saisie.typeId ?? null;
+    if (typeId !== null && typeId !== typeActuel && !dependances.lireType(typeId).actif) {
+      throw new Error("Ce type de consultation n'est plus proposé.");
+    }
+    return { date: saisie.date, motif, compteRendu: (saisie.compteRendu ?? "").trim(), typeId };
   }
 
-  type Ligne = Omit<Seance, "praticienNom">;
+  type Ligne = Omit<Seance, "praticienNom" | "typeNom">;
   const completer = (ligne: Ligne): Seance => ({
     ...ligne,
     praticienNom: dependances.lireCompte(ligne.praticienId).nom,
+    typeNom: ligne.typeId === null ? "" : dependances.lireType(ligne.typeId).nom,
   });
 
   function lire(id: number): Seance {
@@ -33,12 +40,13 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
   }
 
   /** Un remplaçant ne touche qu'à ses propres séances. */
-  function exigerDroitSur(id: number): void {
-    const { praticienId } = lire(id);
+  function exigerDroitSur(id: number): Seance {
+    const seance = lire(id);
     const compte = dependances.compteConnecte();
-    if (compte.role !== "admin" && compte.id !== praticienId) {
+    if (compte.role !== "admin" && compte.id !== seance.praticienId) {
       throw new Error("Seuls son praticien et le titulaire peuvent modifier ou supprimer cette séance.");
     }
+    return seance;
   }
 
   return {
@@ -54,19 +62,21 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
 
     creerSeance(patientId: number, saisie: SaisieSeance): Seance {
       dependances.lirePatient(patientId);
-      const { date, motif, compteRendu } = normaliser(saisie);
+      const { date, motif, compteRendu, typeId } = normaliser(saisie);
       const { lastInsertRowid } = base
-        .prepare("INSERT INTO seance (patient_id, praticien_id, date, motif, compte_rendu) VALUES (?, ?, ?, ?, ?)")
-        .run(patientId, dependances.compteConnecte().id, date, motif, compteRendu);
+        .prepare(
+          "INSERT INTO seance (patient_id, praticien_id, date, motif, compte_rendu, type_id) VALUES (?, ?, ?, ?, ?, ?)",
+        )
+        .run(patientId, dependances.compteConnecte().id, date, motif, compteRendu, typeId);
       return lire(Number(lastInsertRowid));
     },
 
     modifierSeance(id: number, saisie: SaisieSeance): Seance {
-      exigerDroitSur(id);
-      const { date, motif, compteRendu } = normaliser(saisie);
+      const { typeId: typeActuel } = exigerDroitSur(id);
+      const { date, motif, compteRendu, typeId } = normaliser(saisie, typeActuel);
       base
-        .prepare("UPDATE seance SET date = ?, motif = ?, compte_rendu = ? WHERE id = ?")
-        .run(date, motif, compteRendu, id);
+        .prepare("UPDATE seance SET date = ?, motif = ?, compte_rendu = ?, type_id = ? WHERE id = ?")
+        .run(date, motif, compteRendu, typeId, id);
       return lire(id);
     },
 
