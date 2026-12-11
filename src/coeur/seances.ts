@@ -20,6 +20,8 @@ export function gestionSeances(base: DatabaseSync, verifierPatient: (id: number)
   }
 
   return {
+    lireSeance: lire,
+
     /** L'historique d'un patient, de la séance la plus récente à la plus ancienne. */
     listerSeances(patientId: number): Seance[] {
       const seances = base
@@ -48,6 +50,9 @@ export function gestionSeances(base: DatabaseSync, verifierPatient: (id: number)
 
     supprimerSeance(id: number): void {
       lire(id);
+      if (base.prepare("SELECT 1 FROM facture WHERE seance_id = ?").get(id)) {
+        throw new Error("Cette séance a été facturée : elle ne peut pas être supprimée.");
+      }
       base.prepare("DELETE FROM seance WHERE id = ?").run(id);
     },
   };

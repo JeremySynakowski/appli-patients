@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { SaisieSeance, Seance } from "../coeur/types";
+import type { Aller } from "./App";
 import { formaterJour, messageDe, useDonnee } from "./outils";
 
 /** Le jour d'aujourd'hui, au format attendu par un champ date. */
@@ -61,16 +62,17 @@ function FormulaireSeance({
   );
 }
 
-export function Seances({ patientId }: { patientId: number }) {
+export function Seances({ patientId, aller }: { patientId: number; aller: Aller }) {
   const [version, setVersion] = useState(0);
   /** La séance en cours de saisie : "nouvelle", l'identifiant d'une séance, ou aucune. */
   const [saisie, setSaisie] = useState<"nouvelle" | number>();
   const [aSupprimer, setASupprimer] = useState<number>();
   const [erreurSuppression, setErreurSuppression] = useState("");
-  const { donnee: seances, erreur } = useDonnee(
-    () => window.coeur.listerSeances(patientId),
+  const { donnee, erreur } = useDonnee(
+    () => Promise.all([window.coeur.listerSeances(patientId), window.coeur.listerFactures(patientId)]),
     [patientId, version],
   );
+  const [seances, factures] = donnee ?? [];
 
   function terminer() {
     setSaisie(undefined);
@@ -117,8 +119,9 @@ export function Seances({ patientId }: { patientId: number }) {
         />
       )}
       {seances?.length === 0 && saisie === undefined && <p>Aucune séance pour le moment.</p>}
-      {seances?.map((seance) =>
-        saisie === seance.id ? (
+      {seances?.map((seance) => {
+        const facture = factures?.find((f) => f.seanceId === seance.id);
+        return saisie === seance.id ? (
           <FormulaireSeance
             key={seance.id}
             seance={seance}
@@ -148,18 +151,32 @@ export function Seances({ patientId }: { patientId: number }) {
               // Une seule saisie à la fois, pour ne pas perdre un compte rendu en cours.
               saisie === undefined && (
                 <div className="actions">
+                  {facture ? (
+                    <button className="lien" onClick={() => aller({ nom: "facture", id: facture.id })}>
+                      Facture {facture.numero}
+                    </button>
+                  ) : (
+                    <button
+                      className="secondaire"
+                      onClick={() => aller({ nom: "facturer", seanceId: seance.id, patientId })}
+                    >
+                      Facturer
+                    </button>
+                  )}
                   <button className="lien" onClick={() => setSaisie(seance.id)}>
                     Modifier
                   </button>
-                  <button className="lien" onClick={() => demanderSuppression(seance.id)}>
-                    Supprimer
-                  </button>
+                  {!facture && (
+                    <button className="lien" onClick={() => demanderSuppression(seance.id)}>
+                      Supprimer
+                    </button>
+                  )}
                 </div>
               )
             )}
           </article>
-        ),
-      )}
+        );
+      })}
     </section>
   );
 }

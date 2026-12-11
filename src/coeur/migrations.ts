@@ -29,4 +29,21 @@ export const migrations: readonly string[] = [
     compte_rendu TEXT NOT NULL
   );
   CREATE INDEX seance_par_patient ON seance (patient_id, date)`,
+  // Une facture garde sa propre copie de tout : elle survit à l'effacement du dossier.
+  `CREATE TABLE facture (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    annee INTEGER NOT NULL,
+    rang INTEGER NOT NULL,
+    numero TEXT NOT NULL UNIQUE,
+    date_emission TEXT NOT NULL,
+    praticien TEXT NOT NULL,
+    destinataire TEXT NOT NULL,
+    patient TEXT NOT NULL,
+    libelle TEXT NOT NULL,
+    montant_centimes INTEGER NOT NULL,
+    mention_tva TEXT NOT NULL,
+    patient_id INTEGER REFERENCES patient (id) ON DELETE SET NULL,
+    seance_id INTEGER REFERENCES seance (id) ON DELETE SET NULL,
+    UNIQUE (annee, rang)
+  )`,
 ];

@@ -27,6 +27,7 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 
 - `src/coeur/` : cœur métier (règles, base SQLite via `node:sqlite`). Ne dépend ni d'Electron ni de React.
 - `src/coeur/migrations.ts` : schéma de la base.
+- `src/coeur/factures.ts` : numérotation et émission. Une facture émise ne se modifie ni ne se supprime : ne jamais ajouter d'opération qui le permette.
 - `src/coeur/acces.ts` : code à 4 chiffres. `src/coeur/sauvegarde.ts` : format chiffré des sauvegardes (un changement de format doit rester capable de relire les anciennes).
 - `src/main/` : fenêtre Electron ; `pont.ts` liste ce que l'interface peut demander.
 - `src/interface/` : écrans React ; couleurs et typographie dans `style.css`.

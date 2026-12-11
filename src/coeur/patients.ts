@@ -80,6 +80,15 @@ export function gestionPatients(base: DatabaseSync, horloge: () => Date) {
       return lirePatient(id);
     },
 
+    /** Ajoute une adresse à une fiche qui n'en a aucune. */
+    completerAdresse(id: number, { adresse, codePostal, ville }: Pick<Patient, "adresse" | "codePostal" | "ville">): void {
+      base
+        .prepare(
+          "UPDATE patient SET adresse = ?, code_postal = ?, ville = ? WHERE id = ? AND adresse = '' AND code_postal = '' AND ville = ''",
+        )
+        .run(adresse, codePostal, ville, id);
+    },
+
     /** Les autres fiches de même nom, prénom et date de naissance. */
     chercherDoublons(saisie: SaisiePatient, saufId?: number): Patient[] {
       const identite = (p: SaisiePatient) =>

@@ -20,6 +20,12 @@ export const operations = [
   "etatSauvegarde",
   "configurerSauvegarde",
   "sauvegarder",
+  "lirePraticien",
+  "enregistrerPraticien",
+  "preparerFacture",
+  "emettreFacture",
+  "listerFactures",
+  "lireFacture",
 ] as const satisfies ReadonlyArray<keyof Coeur>;
 
 export type Operation = (typeof operations)[number];

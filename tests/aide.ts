@@ -13,9 +13,9 @@ afterEach(() => {
 export function coeurSansCode(aujourdhui = "2026-12-11T09:00:00Z") {
   const dossier = mkdtempSync(join(tmpdir(), "appli-patients-"));
   let ouvert: Coeur | undefined;
-  function rouvrir(): Coeur {
+  function rouvrir(date = aujourdhui): Coeur {
     ouvert?.fermer();
-    ouvert = ouvrirCoeur({ dossierDonnees: dossier, horloge: () => new Date(aujourdhui) });
+    ouvert = ouvrirCoeur({ dossierDonnees: dossier, horloge: () => new Date(date) });
     return ouvert;
   }
   aNettoyer.push(() => {

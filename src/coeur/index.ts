@@ -1,14 +1,16 @@
 import { gestionAcces, proteger } from "./acces";
 import { ouvrirBase } from "./base";
+import { gestionFactures } from "./factures";
 import { migrations as migrationsDuProduit } from "./migrations";
 import { gestionPatients } from "./patients";
+import { gestionPraticien } from "./praticien";
 import { gestionReglages } from "./reglages";
 import { gestionSauvegarde, type Coffre } from "./sauvegarde";
 import { gestionSeances } from "./seances";
 import type { Accueil } from "./types";
 
 export type { Coffre } from "./sauvegarde";
-export type { Accueil, EtatAcces, EtatSauvegarde, Patient, SaisiePatient, SaisieSeance, Seance } from "./types";
+export type * from "./types";
 
 export interface OptionsCoeur {
   dossierDonnees: string;
@@ -45,12 +47,24 @@ export function ouvrirCoeur({
   const patients = gestionPatients(base, horloge);
   const seances = gestionSeances(base, patients.lirePatient);
   const sauvegarde = gestionSauvegarde(base, reglages, dossierDonnees, horloge, coffre);
+  const praticien = gestionPraticien(reglages);
+  const factures = gestionFactures(base, horloge, {
+    lirePraticien: praticien.lirePraticien,
+    lirePatient: patients.lirePatient,
+    completerAdresse: patients.completerAdresse,
+    lireSeance: seances.lireSeance,
+  });
+  // Réservées au cœur : l'interface n'a pas à les appeler.
+  const { completerAdresse: _, ...operationsPatients } = patients;
+  const { lireSeance: __, ...operationsSeances } = seances;
 
   return {
     ...acces.operations,
     // Tout ce qui touche aux dossiers n'est disponible qu'une fois déverrouillé.
-    ...proteger(patients, acces.exigerOuvert),
-    ...proteger(seances, acces.exigerOuvert),
+    ...proteger(operationsPatients, acces.exigerOuvert),
+    ...proteger(operationsSeances, acces.exigerOuvert),
+    ...proteger(praticien, acces.exigerOuvert),
+    ...proteger(factures, acces.exigerOuvert),
     ...proteger(sauvegarde, acces.exigerOuvert),
     /**
      * Appelée en quittant : sauvegarde si une session a été ouverte. Ne lève jamais

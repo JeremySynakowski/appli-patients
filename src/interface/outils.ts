@@ -41,3 +41,14 @@ export function useDonnee<T>(charger: () => Promise<T>, cles: unknown[]) {
 
   return { donnee, erreur };
 }
+
+const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+
+export function formaterMontant(centimes: number): string {
+  return euros.format(centimes / 100);
+}
+
+/** « 55.5 » → 5550. */
+export function enCentimes(saisie: string): number {
+  return Math.round(Number(saisie.replace(",", ".")) * 100);
+}
