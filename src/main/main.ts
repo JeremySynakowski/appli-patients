@@ -57,16 +57,19 @@ function demarrer(): void {
     try {
       if (!operations.includes(operation)) throw new Error("Opération inconnue.");
       const executer = coeur[operation] as (...args: unknown[]) => unknown;
-      const valeur = executer(...args);
-      // La restauration ferme le cœur : le rouvrir, et repartir d'un écran neuf.
-      // (La page ne peut pas se recharger elle-même, toute navigation lui est interdite.)
-      if (operation === "restaurerSauvegarde") {
+      return { ok: true, valeur: executer(...args) };
+    } catch (erreur) {
+      const message = erreur instanceof Error ? erreur.message : String(erreur);
+      // Échec en plein remplacement : la page va se recharger, le dire dans une boîte.
+      if (coeur.estFerme()) dialog.showErrorBox("La restauration a échoué", message);
+      return { ok: false, message };
+    } finally {
+      // La restauration ferme le cœur, qu'elle aboutisse ou non : le rouvrir, et
+      // repartir d'un écran neuf. (La page ne peut pas se recharger elle-même.)
+      if (coeur.estFerme()) {
         coeur = ouvrir();
         setImmediate(() => evenement.sender.reload());
       }
-      return { ok: true, valeur };
-    } catch (erreur) {
-      return { ok: false, message: erreur instanceof Error ? erreur.message : String(erreur) };
     }
   });
   ipcMain.handle("choisir-dossier", async (evenement) => {

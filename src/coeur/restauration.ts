@@ -80,7 +80,8 @@ function preparer(
       reglages.ecrire("sauvegarde_cle", coffre.proteger(cle));
       reglages.ecrire("sauvegarde_sel", sel.toString("hex"));
     } catch {
-      // Sans protection disponible, la sauvegarde sera à configurer à nouveau.
+      // Sans protection disponible, la sauvegarde est à configurer à nouveau.
+      reglages.ecrire("sauvegarde_dossier", "");
     }
   } finally {
     restauree.close();

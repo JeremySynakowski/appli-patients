@@ -196,3 +196,27 @@ test("hors restauration, la numérotation ne peut pas être modifiée", () => {
   expect(coeur.verificationNumerotation()).toBeNull();
   expect(() => coeur.confirmerNumerotation(50)).toThrow("qu'après une restauration");
 });
+
+test("si le nouveau poste ne peut pas protéger la clé, la sauvegarde est à configurer à nouveau", () => {
+  const { fichier } = cabinetSauvegarde();
+  const sansProtection = () => {
+    const coeur = ouvrirCoeur({ dossierDonnees: join(racine, "sans-coffre"), horloge: () => maintenant });
+    ouverts.push(coeur);
+    return coeur;
+  };
+  sansProtection().restaurerSauvegarde(fichier, motDePasse);
+
+  const coeur = sansProtection();
+  coeur.deverrouiller("1234");
+
+  expect(coeur.etatSauvegarde().configuree).toBe(false);
+});
+
+test("le cœur indique qu'il est fermé après une restauration, pas après un refus", () => {
+  const { coeur, fichier } = cabinetSauvegarde();
+
+  expect(() => coeur.restaurerSauvegarde(fichier, "pas-le-bon-mot")).toThrow();
+  expect(coeur.estFerme()).toBe(false);
+  coeur.restaurerSauvegarde(fichier, motDePasse);
+  expect(coeur.estFerme()).toBe(true);
+});

@@ -92,6 +92,9 @@ export function ouvrirCoeur({
     accueil(): Accueil {
       return { miseEnService: reglages.lire("mise_en_service")! };
     },
+    estFerme(): boolean {
+      return !base.isOpen;
+    },
     fermer(): void {
       if (base.isOpen) base.close();
     },
