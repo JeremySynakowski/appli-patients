@@ -62,7 +62,7 @@ test("une facture ne s'annule qu'une fois, et un avoir ne s'annule pas", () => {
   const avoir = coeur.annulerFacture(facture.id);
 
   expect(() => coeur.annulerFacture(facture.id)).toThrow("Cette facture a déjà été annulée.");
-  expect(() => coeur.annulerFacture(avoir.id)).toThrow("Un avoir ne peut pas être annulé.");
+  expect(() => coeur.annulerFacture(avoir.id)).toThrow("Une annulation ne peut pas être annulée.");
   expect(() => coeur.annulerFacture(999)).toThrow("Facture introuvable.");
   expect(coeur.listerFactures()).toHaveLength(2);
 });

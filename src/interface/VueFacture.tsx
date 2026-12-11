@@ -15,13 +15,13 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
   if (erreur) return <p role="alert">{erreur}</p>;
   if (!facture) return null;
   const { praticien, destinataire, annule, annuleePar } = facture;
-  const nature = annule ? "Avoir" : "Facture";
+  const titre = annule ? `Annulation de la facture n° ${annule.numero}` : `Facture ${facture.numero}`;
 
   async function annuler() {
     setEchec("");
     try {
-      const avoir = await window.coeur.annulerFacture(id);
-      aller({ nom: "facture", id: avoir.id });
+      const annulation = await window.coeur.annulerFacture(id);
+      aller({ nom: "facture", id: annulation.id });
     } catch (e) {
       setEchec(messageDe(e));
       setConfirmation(false);
@@ -40,7 +40,7 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
 
   const enregistrerPdf = () =>
     executer(async () => {
-      const chemin = await window.systeme.enregistrerPdf(`${nature} ${facture.numero}`);
+      const chemin = await window.systeme.enregistrerPdf(titre);
       return chemin && `PDF enregistré : ${chemin}`;
     });
   const imprimer = () => executer(async () => (await window.systeme.imprimer(), ""));
@@ -53,7 +53,13 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
       <img className="a-imprimer" src={logo} alt="" width={284} height={66} />
       <div className="titre">
         <h1>
-          {nature} {facture.numero}
+          {annule ? (
+            <>
+              Annulation de la facture <span className="insecable">n° {annule.numero}</span>
+            </>
+          ) : (
+            titre
+          )}
         </h1>
         <div className="actions non-imprime">
           <button className="principal" onClick={enregistrerPdf}>
@@ -70,7 +76,7 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
         <p className="avertissement non-imprime">
           Cette facture a été annulée par{" "}
           <button className="lien" onClick={() => aller({ nom: "facture", id: annuleePar.id })}>
-            l'avoir {annuleePar.numero}
+            le document n° {annuleePar.numero}
           </button>
           .
         </p>
@@ -104,10 +110,11 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
             {destinataire.codePostal} {destinataire.ville}
           </address>
         </div>
+        {/* L'annulation a son propre numéro, dans la même suite que les factures. */}
+        {annule && <p>Document n° {facture.numero}</p>}
         <p>
           {annule ? "Émis" : "Émise"} le {formaterJour(facture.dateEmission)}
         </p>
-        {annule && <p>Annule la facture {annule.numero}</p>}
         {facture.patient !== destinataire.nom && <p>Patient : {facture.patient}</p>}
         <table>
           <tbody>
@@ -126,9 +133,9 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
       <Reglement facture={facture} apres={() => setVersion(version + 1)} />
       {confirmation && (
         <div className="actions non-imprime" role="alert">
-          <span>Annuler la facture {facture.numero} par un avoir ? C'est définitif.</span>
+          <span>Annuler la facture {facture.numero} ? C'est définitif.</span>
           <button className="principal" onClick={annuler}>
-            Oui, créer l'avoir
+            Oui, annuler la facture
           </button>
           <button className="secondaire" onClick={() => setConfirmation(false)}>
             Non
@@ -143,7 +150,7 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
         )}
         {!annule && !annuleePar && !confirmation && (
           <button className="lien" onClick={() => setConfirmation(true)}>
-            Annuler par un avoir
+            Annuler la facture
           </button>
         )}
       </div>
