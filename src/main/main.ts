@@ -34,7 +34,8 @@ function demarrer(): void {
   let coeur: Coeur;
   try {
     coeur = ouvrirCoeur({
-      dossierDonnees: join(app.getPath("userData"), "donnees"),
+      // En développement, un dossier à part : jamais les données de l'application installée.
+      dossierDonnees: join(app.getPath("userData"), app.isPackaged ? "donnees" : "donnees-dev"),
       horloge: () => new Date(),
     });
   } catch (erreur) {

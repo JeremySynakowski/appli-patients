@@ -1,0 +1,55 @@
+name: Version
+
+# À chaque fusion sur main : calcule le numéro de version d'après le titre de la
+# PR, construit l'installateur et le publie.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: version
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    name: Publier l'installateur
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Calculer la version
+        id: version
+        run: |
+          numero="$(node scripts/version.ts)"
+          echo "numero=$numero" >> "$GITHUB_OUTPUT"
+      - run: npm test
+        if: steps.version.outputs.numero != ''
+      - name: Construire l'installateur
+        if: steps.version.outputs.numero != ''
+        env:
+          NUMERO: ${{ steps.version.outputs.numero }}
+        run: |
+          npm version "$NUMERO" --no-git-tag-version --allow-same-version
+          npm run installer
+      - name: Publier
+        if: steps.version.outputs.numero != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ steps.version.outputs.numero }}
+        run: |
+          gh release create "v$NUMERO" installateur/*.exe \
+            --target "$GITHUB_SHA" --title "Version $NUMERO" --generate-notes

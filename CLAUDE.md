@@ -19,7 +19,8 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 | `npm test` | tous les tests (`tests/**/*.test.ts`) |
 | `npx vitest run tests/coeur.test.ts` | un seul fichier |
 | `npm run typecheck` | vérification des types |
-| `npm start` | construit et lance l'application |
+| `npm start` | construit et lance l'application (données dans `donnees-dev`) |
+| `npm run installer` | construit l'installateur Windows (sous Windows) |
 
 ## Index
 
@@ -28,9 +29,12 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 - `src/main/` : fenêtre Electron ; `pont.ts` liste ce que l'interface peut demander.
 - `src/interface/` : écrans React ; couleurs et typographie dans `style.css`.
 - `assets/` : logo et icône.
+- `scripts/version.ts` : numéro de version, calculé par `.github/workflows/version.yml` d'après les titres de PR. Ne jamais l'écrire à la main.
+- `scripts/verifier-installation.ps1` : installation réelle, vérifiée par la CI.
 
 ## Conventions
 
 - Vocabulaire du domaine en français dans le code (patient, séance, facture, avoir, règlement).
 - Tests uniquement par l'interface du cœur métier, avec une vraie base dans un dossier temporaire et une horloge fournie.
 - Titre de PR en français ; « Correctif », « Correction » ou « Fix » en tête pour un correctif.
+- Fusion en squash uniquement, avec le titre de la PR comme titre du commit : le numéro de version en dépend.
