@@ -100,9 +100,23 @@ export function gestionSauvegarde(
       rmSync(partiel, { force: true });
     }
     reglages.ecrire("sauvegarde_derniere", instant);
+    purger(dossier);
+  }
 
-    const anciennes = readdirSync(dossier).filter((f) => nomDeSauvegarde.test(f)).sort().reverse().slice(aConserver);
-    for (const ancienne of anciennes) rmSync(join(dossier, ancienne), { force: true });
+  /** Le ménage ne doit jamais faire passer pour ratée une sauvegarde déjà écrite. */
+  function purger(dossier: string): void {
+    try {
+      const anciennes = readdirSync(dossier).filter((f) => nomDeSauvegarde.test(f)).sort().reverse().slice(aConserver);
+      for (const ancienne of anciennes) {
+        try {
+          rmSync(join(dossier, ancienne), { force: true });
+        } catch {
+          // Fichier bloqué : les autres sont tout de même effacés.
+        }
+      }
+    } catch {
+      // Dossier illisible : nouvel essai à la prochaine sauvegarde.
+    }
   }
 
   /** Sauvegarde, et retient l'échec pour pouvoir le montrer plus tard. */

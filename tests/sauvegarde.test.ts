@@ -216,3 +216,17 @@ test("la sauvegarde n'est pas accessible quand l'application est verrouillée", 
   expect(() => coeur.configurerSauvegarde(cle, motDePasse)).toThrow("Application verrouillée.");
   expect(() => coeur.sauvegarder()).toThrow("Application verrouillée.");
 });
+
+test("une ancienne sauvegarde impossible à effacer ne fait pas passer la nouvelle pour un échec", () => {
+  const coeur = cabinet();
+  // Un dossier portant un nom de sauvegarde : sa suppression échoue.
+  mkdirSync(join(cle, "sauvegarde-appli-patients-2000-01-01T00-00-00-000Z.sauvegarde"));
+  coeur.configurerSauvegarde(cle, motDePasse);
+
+  for (let n = 0; n < 31; n++) {
+    maintenant = jours(1);
+    coeur.sauvegarder();
+  }
+
+  expect(coeur.etatSauvegarde().echec).toBe("");
+});
