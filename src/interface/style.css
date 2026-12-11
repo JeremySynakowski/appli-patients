@@ -243,3 +243,20 @@ textarea {
   max-width: 360px;
   margin-bottom: 16px;
 }
+
+.seances {
+  max-width: 810px;
+}
+
+.seances h3 {
+  margin: 12px 0 8px;
+  font-size: 1.05rem;
+}
+
+.large {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  align-items: center;
+}

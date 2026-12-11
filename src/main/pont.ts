@@ -8,6 +8,10 @@ export const operations = [
   "creerPatient",
   "modifierPatient",
   "chercherDoublons",
+  "listerSeances",
+  "creerSeance",
+  "modifierSeance",
+  "supprimerSeance",
 ] as const satisfies ReadonlyArray<keyof Coeur>;
 
 export type Operation = (typeof operations)[number];

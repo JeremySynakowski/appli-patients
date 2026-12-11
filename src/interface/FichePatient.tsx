@@ -1,5 +1,6 @@
 import type { Aller } from "./App";
 import { formaterJour, useDonnee } from "./outils";
+import { Seances } from "./Seances";
 
 function Informations({ titre, lignes }: { titre: string; lignes: Array<[string, string]> }) {
   return (
@@ -61,6 +62,7 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
         <h2>Antécédents</h2>
         <p className="texte-libre">{patient.antecedents || "—"}</p>
       </section>
+      <Seances patientId={id} />
     </>
   );
 }
