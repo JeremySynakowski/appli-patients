@@ -1,18 +1,24 @@
-import { useEffect, useState } from "react";
-import type { Accueil } from "../coeur/types";
+import { useState } from "react";
 import logo from "../../assets/logo.webp";
+import { Accueil } from "./Accueil";
+import { FichePatient } from "./FichePatient";
+import { FormulairePatient } from "./FormulairePatient";
+import { ListePatients } from "./ListePatients";
 
-const rubriquesAVenir = ["Patients", "Factures", "Réglages"];
+export type Page =
+  | { nom: "accueil" }
+  | { nom: "patients" }
+  | { nom: "nouveauPatient" }
+  | { nom: "patient"; id: number }
+  | { nom: "modifierPatient"; id: number };
 
-const dateLongue = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
+export type Aller = (page: Page) => void;
+
+const rubriquesAVenir = ["Factures", "Réglages"];
 
 export function App() {
-  const [accueil, setAccueil] = useState<Accueil>();
-  const [erreur, setErreur] = useState(false);
-
-  useEffect(() => {
-    window.coeur.accueil().then(setAccueil, () => setErreur(true));
-  }, []);
+  const [page, aller] = useState<Page>({ nom: "accueil" });
+  const rubrique = page.nom === "accueil" ? "accueil" : "patients";
 
   return (
     <div className="application">
@@ -21,29 +27,28 @@ export function App() {
       </header>
       <nav aria-label="Menu principal">
         <ul>
-          <li>
-            <a href="#" aria-current="page">
-              Accueil
-            </a>
-          </li>
-          {rubriquesAVenir.map((rubrique) => (
-            <li key={rubrique}>
+          {(["accueil", "patients"] as const).map((nom) => (
+            <li key={nom}>
+              <button aria-current={rubrique === nom ? "page" : undefined} onClick={() => aller({ nom })}>
+                {nom === "accueil" ? "Accueil" : "Patients"}
+              </button>
+            </li>
+          ))}
+          {rubriquesAVenir.map((nom) => (
+            <li key={nom}>
               <span aria-disabled="true">
-                {rubrique} <small>bientôt</small>
+                {nom} <small>bientôt</small>
               </span>
             </li>
           ))}
         </ul>
       </nav>
       <main>
-        <h1>Bienvenue</h1>
-        {erreur && <p role="alert">Les données n'ont pas pu être lues.</p>}
-        {accueil && (
-          <section className="encadre">
-            <p>Aucun dossier à afficher pour le moment.</p>
-            <p>Application en service depuis le {dateLongue.format(new Date(accueil.miseEnService))}.</p>
-          </section>
-        )}
+        {page.nom === "accueil" && <Accueil aller={aller} />}
+        {page.nom === "patients" && <ListePatients aller={aller} />}
+        {page.nom === "nouveauPatient" && <FormulairePatient aller={aller} />}
+        {page.nom === "patient" && <FichePatient key={page.id} id={page.id} aller={aller} />}
+        {page.nom === "modifierPatient" && <FormulairePatient key={page.id} id={page.id} aller={aller} />}
       </main>
     </div>
   );
