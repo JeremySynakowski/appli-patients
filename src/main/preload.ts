@@ -21,6 +21,7 @@ const systeme: PontSysteme = {
   choisirDossier: () => ipcRenderer.invoke("choisir-dossier"),
   choisirSauvegarde: () => ipcRenderer.invoke("choisir-sauvegarde"),
   enregistrerPdf: (nomPropose) => appeler("enregistrer-pdf", nomPropose),
+  choisirExcel: (nomPropose) => ipcRenderer.invoke("choisir-excel", nomPropose),
   imprimer: () => appeler("imprimer"),
 };
 

@@ -90,6 +90,16 @@ function demarrer(): void {
     });
     return choix.filePaths[0] ?? "";
   });
+  ipcMain.handle("choisir-excel", async (evenement, nom: string) => {
+    const fenetre = BrowserWindow.fromWebContents(evenement.sender)!;
+    const choix = await dialog.showSaveDialog(fenetre, {
+      title: "Exporter en Excel",
+      // Le nom proposé ne doit désigner qu'un fichier, jamais un chemin.
+      defaultPath: `${nom.replace(/[^\p{L}\p{N} ._-]/gu, "")}.xlsx`,
+      filters: [{ name: "Excel", extensions: ["xlsx"] }],
+    });
+    return choix.canceled ? "" : (choix.filePath ?? "");
+  });
   app.on("will-quit", () => {
     // Un échec est signalé, puis la fermeture continue.
     const echec = coeur.sauvegarderALaFermeture();

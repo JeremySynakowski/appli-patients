@@ -275,6 +275,37 @@ textarea {
   margin-top: 16px;
 }
 
+.periodes {
+  margin-bottom: 16px;
+}
+
+.secondaire[aria-pressed="true"] {
+  background: var(--vert);
+  color: var(--creme);
+}
+
+.pastille {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid var(--vert);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.pastille.attente {
+  border-color: var(--ocre);
+  background: var(--jaune);
+}
+
+.lecture tbody tr {
+  cursor: auto;
+}
+
+.lecture tbody tr:hover {
+  background: none;
+}
+
 .recherche {
   max-width: 360px;
   margin-bottom: 16px;

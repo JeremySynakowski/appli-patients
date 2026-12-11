@@ -48,7 +48,8 @@ export const operations = [
   "annulerFacture",
   "enregistrerReglement",
   "facturesEnAttente",
-  "encaissements",
+  "compta",
+  "exporterCompta",
   "restaurerSauvegarde",
   "verificationNumerotation",
   "confirmerNumerotation",
@@ -71,6 +72,8 @@ export interface PontSysteme {
   choisirSauvegarde(): Promise<string>;
   /** Enregistre la page en PDF là où l'on choisit ; rend le chemin, ou "" si l'on annule. */
   enregistrerPdf(nomPropose: string): Promise<string>;
+  /** Demande où enregistrer un classeur Excel ; rend le chemin, ou "" si l'on annule. */
+  choisirExcel(nomPropose: string): Promise<string>;
   /** Ouvre la boîte d'impression. */
   imprimer(): Promise<void>;
 }

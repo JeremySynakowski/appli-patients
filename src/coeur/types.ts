@@ -136,6 +136,8 @@ export interface Facture {
   mentionTva: string;
   patientId: number | null;
   seanceId: number | null;
+  /** Le compte de la personne qui a fait la séance. */
+  praticienId: number;
   /** Renseigné sur un avoir : la facture qu'il annule. */
   annule: ReferenceFacture | null;
   /** Renseigné sur une facture annulée : l'avoir correspondant. */
@@ -151,10 +153,43 @@ export interface Reglement {
   mode: ModeReglement;
 }
 
-/** Les sommes reçues sur une période, avoirs déduits. */
+/** Les sommes reçues sur une période. */
 export interface Encaissements {
   totalCentimes: number;
   parMode: Record<ModeReglement, number>;
+}
+
+export interface LigneCompta {
+  id: number;
+  numero: string;
+  /** Date d'émission, AAAA-MM-JJ. */
+  date: string;
+  patient: string;
+  montantCentimes: number;
+  praticienId: number;
+  praticienNom: string;
+  reglement: Reglement | null;
+}
+
+/** Les comptes d'une période. Les factures annulées ne comptent dans aucun total. */
+export interface Compta {
+  totalFactureCentimes: number;
+  /** Les factures émises sur la période, de la plus ancienne à la plus récente. */
+  factures: LigneCompta[];
+  /** Les règlements reçus sur la période, quelle que soit la date de la facture. */
+  encaisse: Encaissements;
+  /** Les factures de la période pas encore réglées. */
+  enAttente: LigneCompta[];
+  totalEnAttenteCentimes: number;
+  /** Les annulations dont la facture ou l'avoir tombe dans la période. */
+  annulations: Array<{ id: number; numero: string; date: string; facture: LigneCompta }>;
+  parPraticien: Array<{
+    praticienId: number;
+    nom: string;
+    nombreFactures: number;
+    factureCentimes: number;
+    encaisseCentimes: number;
+  }>;
 }
 
 export interface ReferenceFacture {

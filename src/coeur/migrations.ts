@@ -88,4 +88,8 @@ export const migrations: readonly string[] = [
     ('Adulte', 1), ('Enfant', 2), ('Bébé', 3), ('Femme enceinte', 4),
     ('Post-partum', 5), ('Fertilité', 6), ('Douleurs pelviennes', 7);
   ALTER TABLE seance ADD COLUMN type_id INTEGER REFERENCES type_seance (id)`,
+  // La facture garde qui a fait la séance, même si celle-ci est effacée ensuite.
+  `ALTER TABLE facture ADD COLUMN praticien_id INTEGER REFERENCES utilisateur (id);
+  UPDATE facture SET praticien_id =
+    COALESCE((SELECT s.praticien_id FROM seance s WHERE s.id = facture.seance_id), 1)`,
 ];

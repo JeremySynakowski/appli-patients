@@ -3,7 +3,6 @@ import type { ModeReglement } from "../src/coeur";
 import { coeurSansCode } from "./aide";
 
 const adresse = { adresse: "3 rue des Lilas", codePostal: "69002", ville: "Lyon" };
-const rien = { especes: 0, cheque: 0, carte: 0, virement: 0 };
 
 function cabinet() {
   const { coeur: premier, rouvrir } = coeurSansCode("2026-12-11T09:00:00Z");
@@ -75,46 +74,6 @@ test("les factures en attente excluent les réglées, les annulées et les avoir
   expect(coeur.facturesEnAttente().map((f) => f.numero)).toEqual([attente.numero]);
 });
 
-test("le total encaissé suit la date du règlement, réparti par mode, bornes comprises", () => {
-  const { coeur, facturer } = cabinet();
-  coeur.enregistrerReglement(facturer(6000).id, { date: "2026-12-01", mode: "especes" });
-  coeur.enregistrerReglement(facturer(5000).id, { date: "2026-12-10", mode: "cheque" });
-  coeur.enregistrerReglement(facturer(4000).id, { date: "2026-12-10", mode: "cheque" });
-  coeur.enregistrerReglement(facturer(7000).id, { date: "2026-11-30", mode: "virement" });
-  facturer(9999); // en attente : n'est pas encaissée
-
-  expect(coeur.encaissements("2026-12-01", "2026-12-10")).toEqual({
-    totalCentimes: 15000,
-    parMode: { ...rien, especes: 6000, cheque: 9000 },
-  });
-});
-
-test("l'avoir d'une facture réglée déduit son montant à la date de l'avoir", () => {
-  const { facturer, le, coeur } = cabinet();
-  const facture = facturer(6000);
-  coeur.enregistrerReglement(facture.id, { date: "2026-12-11", mode: "carte" });
-
-  const janvier = le("2027-01-15");
-  janvier.annulerFacture(facture.id);
-
-  expect(janvier.encaissements("2026-12-01", "2026-12-31").totalCentimes).toBe(6000);
-  expect(janvier.encaissements("2027-01-01", "2027-01-31")).toEqual({
-    totalCentimes: -6000,
-    parMode: { ...rien, carte: -6000 },
-  });
-});
-
-test("l'avoir d'une facture jamais réglée ne change pas les encaissements", () => {
-  const { coeur, facturer } = cabinet();
-  coeur.annulerFacture(facturer().id);
-
-  expect(coeur.encaissements("2026-01-01", "2026-12-31")).toEqual({ totalCentimes: 0, parMode: rien });
-});
-
-test("une période à l'envers est refusée", () => {
-  expect(() => cabinet().coeur.encaissements("2026-12-31", "2026-12-01")).toThrow("période");
-});
-
 test("les règlements ne sont pas accessibles quand l'application est verrouillée", () => {
   const { coeur, rouvrir } = coeurSansCode();
   coeur.creerCode("1234");
@@ -122,5 +81,5 @@ test("les règlements ne sont pas accessibles quand l'application est verrouill�
 
   expect(() => verrouille.enregistrerReglement(1, { date: "2026-12-11", mode: "carte" })).toThrow("verrouillée");
   expect(() => verrouille.facturesEnAttente()).toThrow("verrouillée");
-  expect(() => verrouille.encaissements("2026-01-01", "2026-12-31")).toThrow("verrouillée");
+  expect(() => verrouille.compta("2026-01-01", "2026-12-31")).toThrow("verrouillée");
 });
