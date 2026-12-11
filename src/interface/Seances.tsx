@@ -77,11 +77,19 @@ export function Seances({ patientId }: { patientId: number }) {
     setVersion((v) => v + 1);
   }
 
+  function demanderSuppression(id: number | undefined) {
+    setErreurSuppression("");
+    setASupprimer(id);
+  }
+
   async function supprimer(id: number) {
+    setErreurSuppression("");
     try {
       await window.coeur.supprimerSeance(id);
       setASupprimer(undefined);
-      terminer();
+      // Recharger sans fermer une saisie en cours sur une autre séance.
+      setSaisie((courante) => (courante === id ? undefined : courante));
+      setVersion((v) => v + 1);
     } catch (e) {
       setErreurSuppression(messageDe(e));
     }
@@ -132,7 +140,7 @@ export function Seances({ patientId }: { patientId: number }) {
                 <button className="principal" onClick={() => supprimer(seance.id)}>
                   Oui, supprimer
                 </button>
-                <button className="secondaire" onClick={() => setASupprimer(undefined)}>
+                <button className="secondaire" onClick={() => demanderSuppression(undefined)}>
                   Non
                 </button>
               </div>
@@ -143,7 +151,7 @@ export function Seances({ patientId }: { patientId: number }) {
                   <button className="lien" onClick={() => setSaisie(seance.id)}>
                     Modifier
                   </button>
-                  <button className="lien" onClick={() => setASupprimer(seance.id)}>
+                  <button className="lien" onClick={() => demanderSuppression(seance.id)}>
                     Supprimer
                   </button>
                 </div>
