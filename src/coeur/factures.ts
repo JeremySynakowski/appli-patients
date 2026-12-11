@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { jour } from "./dates";
+import { estFacturee } from "./enVigueur";
 import { exigerChamps, verifierMontant } from "./praticien";
 import type { Reglages } from "./reglages";
 import type {
@@ -15,17 +16,34 @@ import type {
 const mentionTva = "TVA non applicable, article 261-4-1° du CGI";
 const dateLongue = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
 
-const selection = `SELECT id, numero, date_emission AS dateEmission, praticien, destinataire,
-  patient, libelle, montant_centimes AS montantCentimes, mention_tva AS mentionTva,
-  patient_id AS patientId, seance_id AS seanceId FROM facture`;
+const selection = `SELECT f.id, f.numero, f.date_emission AS dateEmission, f.praticien, f.destinataire,
+  f.patient, f.libelle, f.montant_centimes AS montantCentimes, f.mention_tva AS mentionTva,
+  f.patient_id AS patientId, f.seance_id AS seanceId,
+  annulee.id AS annuleId, annulee.numero AS annuleNumero,
+  avoir.id AS avoirId, avoir.numero AS avoirNumero
+  FROM facture f
+  LEFT JOIN facture annulee ON annulee.id = f.annule_id
+  LEFT JOIN facture avoir ON avoir.annule_id = f.id`;
+
+const reference = (id: unknown, numero: unknown) =>
+  id === null ? null : { id: Number(id), numero: String(numero) };
 
 function depuisLigne(ligne: Record<string, unknown>): Facture {
+  const { annuleId, annuleNumero, avoirId, avoirNumero, ...facture } = ligne;
   return {
-    ...(ligne as unknown as Facture),
+    ...(facture as unknown as Facture),
     praticien: JSON.parse(String(ligne.praticien)),
     destinataire: JSON.parse(String(ligne.destinataire)),
+    annule: reference(annuleId, annuleNumero),
+    annuleePar: reference(avoirId, avoirNumero),
   };
 }
+
+/** Tout ce qui est écrit sur une facture, hors son numéro et sa date. */
+type Contenu = Pick<
+  Facture,
+  "praticien" | "destinataire" | "patient" | "libelle" | "montantCentimes" | "mentionTva" | "patientId" | "seanceId"
+> & { annuleId: number | null };
 
 interface Dependances {
   lirePraticien(): Praticien;
@@ -44,7 +62,7 @@ export function gestionFactures(
   /** Ce que porterait la facture d'une séance pas encore facturée. */
   function preparerFacture(seanceId: number): ProjetFacture {
     const seance = dependances.lireSeance(seanceId);
-    if (base.prepare("SELECT 1 FROM facture WHERE seance_id = ?").get(seanceId)) {
+    if (estFacturee(base, seanceId)) {
       throw new Error("Cette séance a déjà été facturée.");
     }
     const patient = dependances.lirePatient(seance.patientId);
@@ -65,7 +83,7 @@ export function gestionFactures(
   }
 
   function lireFacture(id: number): Facture {
-    const ligne = base.prepare(`${selection} WHERE id = ?`).get(id);
+    const ligne = base.prepare(`${selection} WHERE f.id = ?`).get(id);
     if (!ligne) throw new Error("Facture introuvable.");
     return depuisLigne(ligne);
   }
@@ -74,6 +92,53 @@ export function gestionFactures(
   function rangSuivant(annee: number): number {
     const ligne = base.prepare("SELECT MAX(rang) AS dernier FROM facture WHERE annee = ?").get(annee);
     return Math.max(Number(ligne?.dernier ?? 0) + 1, Number(reglages.lire(`prochain_rang_${annee}`) ?? 1));
+  }
+
+  function exigerNumerotationConfirmee(): void {
+    if (verificationNumerotation()) {
+      throw new Error("Confirmez d'abord le prochain numéro de facture, à la suite de la restauration.");
+    }
+  }
+
+  /**
+   * Attribue le numéro suivant et écrit le document. Tout se passe dans une même
+   * transaction : jamais de numéro perdu.
+   */
+  function numeroter(preparer: () => Contenu, ensuite?: (contenu: Contenu) => void): Facture {
+    const aujourdhui = jour(horloge());
+    const annee = Number(aujourdhui.slice(0, 4));
+    base.exec("BEGIN IMMEDIATE");
+    try {
+      const contenu = preparer();
+      const rang = rangSuivant(annee);
+      const { lastInsertRowid } = base
+        .prepare(
+          `INSERT INTO facture (annee, rang, numero, date_emission, praticien, destinataire,
+            patient, libelle, montant_centimes, mention_tva, patient_id, seance_id, annule_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run(
+          annee,
+          rang,
+          `${annee}-${String(rang).padStart(4, "0")}`,
+          aujourdhui,
+          JSON.stringify(contenu.praticien),
+          JSON.stringify(contenu.destinataire),
+          contenu.patient,
+          contenu.libelle,
+          contenu.montantCentimes,
+          contenu.mentionTva,
+          contenu.patientId,
+          contenu.seanceId,
+          contenu.annuleId,
+        );
+      ensuite?.(contenu);
+      base.exec("COMMIT");
+      return lireFacture(Number(lastInsertRowid));
+    } catch (erreur) {
+      if (base.isTransaction) base.exec("ROLLBACK");
+      throw erreur;
+    }
   }
 
   /** Non nul après une restauration, tant que le prochain numéro n'est pas confirmé. */
@@ -102,18 +167,16 @@ export function gestionFactures(
 
     /** Les factures, de la plus récente à la plus ancienne. */
     listerFactures(patientId?: number): Facture[] {
-      const filtre = patientId === undefined ? "" : "WHERE patient_id = ?";
+      const filtre = patientId === undefined ? "" : "WHERE f.patient_id = ?";
       return base
-        .prepare(`${selection} ${filtre} ORDER BY annee DESC, rang DESC`)
+        .prepare(`${selection} ${filtre} ORDER BY f.annee DESC, f.rang DESC`)
         .all(...(patientId === undefined ? [] : [patientId]))
         .map(depuisLigne);
     },
 
-    /** Émet la facture. Elle ne pourra plus être modifiée : aucune opération ne le permet. */
+    /** Émet la facture. Elle ne pourra plus être modifiée, seulement annulée par un avoir. */
     emettreFacture(seanceId: number, saisie: SaisieFacture): Facture {
-      if (verificationNumerotation()) {
-        throw new Error("Confirmez d'abord le prochain numéro de facture, à la suite de la restauration.");
-      }
+      exigerNumerotationConfirmee();
       const { tarifCentimes: _, ...praticien } = dependances.lirePraticien();
       if (!praticien.nom) {
         throw new Error("Renseignez d'abord vos informations professionnelles dans les réglages.");
@@ -129,42 +192,39 @@ export function gestionFactures(
         [adresse.codePostal, "le code postal"],
         [adresse.ville, "la ville"],
       ]);
-      const aujourdhui = jour(horloge());
-      const annee = Number(aujourdhui.slice(0, 4));
-
-      // Numéro et facture sont écrits ensemble : jamais de numéro perdu.
-      base.exec("BEGIN IMMEDIATE");
-      try {
-        const projet = preparerFacture(seanceId);
-        const { patientId } = dependances.lireSeance(seanceId);
-        const rang = rangSuivant(annee);
-        const { lastInsertRowid } = base
-          .prepare(
-            `INSERT INTO facture (annee, rang, numero, date_emission, praticien, destinataire,
-              patient, libelle, montant_centimes, mention_tva, patient_id, seance_id)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          )
-          .run(
-            annee,
-            rang,
-            `${annee}-${String(rang).padStart(4, "0")}`,
-            aujourdhui,
-            JSON.stringify(praticien),
-            JSON.stringify({ nom: projet.destinataire.nom, ...adresse }),
-            projet.patient,
-            projet.libelle,
-            saisie.montantCentimes,
+      return numeroter(
+        () => {
+          const projet = preparerFacture(seanceId);
+          return {
+            praticien,
+            destinataire: { nom: projet.destinataire.nom, ...adresse },
+            patient: projet.patient,
+            libelle: projet.libelle,
+            montantCentimes: saisie.montantCentimes,
             mentionTva,
-            patientId,
+            patientId: dependances.lireSeance(seanceId).patientId,
             seanceId,
-          );
-        dependances.completerAdresse(patientId, adresse);
-        base.exec("COMMIT");
-        return lireFacture(Number(lastInsertRowid));
-      } catch (erreur) {
-        if (base.isTransaction) base.exec("ROLLBACK");
-        throw erreur;
-      }
+            annuleId: null,
+          };
+        },
+        ({ patientId }) => dependances.completerAdresse(patientId!, adresse),
+      );
+    },
+
+    /** Annule une facture par un avoir du montant opposé. La facture elle-même ne change pas. */
+    annulerFacture(id: number): Facture {
+      exigerNumerotationConfirmee();
+      return numeroter(() => {
+        const facture = lireFacture(id);
+        if (facture.annule) throw new Error("Un avoir ne peut pas être annulé.");
+        if (facture.annuleePar) throw new Error("Cette facture a déjà été annulée.");
+        return {
+          ...facture,
+          libelle: `Annulation de la facture ${facture.numero} : ${facture.libelle}`,
+          montantCentimes: -facture.montantCentimes,
+          annuleId: facture.id,
+        };
+      });
     },
   };
 }

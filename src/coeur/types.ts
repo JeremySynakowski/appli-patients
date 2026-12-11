@@ -97,6 +97,15 @@ export interface Facture {
   mentionTva: string;
   patientId: number | null;
   seanceId: number | null;
+  /** Renseigné sur un avoir : la facture qu'il annule. */
+  annule: ReferenceFacture | null;
+  /** Renseigné sur une facture annulée : l'avoir correspondant. */
+  annuleePar: ReferenceFacture | null;
+}
+
+export interface ReferenceFacture {
+  id: number;
+  numero: string;
 }
 
 export interface VerificationNumerotation {

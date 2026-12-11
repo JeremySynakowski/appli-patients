@@ -26,6 +26,8 @@ export function ListeFactures({ aller }: { aller: Aller }) {
               <tr key={f.id} onClick={() => aller({ nom: "facture", id: f.id })}>
                 <td>
                   <button className="lien">{f.numero}</button>
+                  {f.annule && <small> Avoir sur {f.annule.numero}</small>}
+                  {f.annuleePar && <small> Annulée</small>}
                 </td>
                 <td>{formaterJour(f.dateEmission)}</td>
                 <td>{f.destinataire.nom}</td>

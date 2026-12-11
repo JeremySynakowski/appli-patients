@@ -26,6 +26,7 @@ export const operations = [
   "emettreFacture",
   "listerFactures",
   "lireFacture",
+  "annulerFacture",
   "restaurerSauvegarde",
   "verificationNumerotation",
   "confirmerNumerotation",
@@ -46,4 +47,8 @@ export interface PontSysteme {
   choisirDossier(): Promise<string>;
   /** Idem, pour désigner un fichier de sauvegarde. */
   choisirSauvegarde(): Promise<string>;
+  /** Enregistre la page en PDF là où l'on choisit ; rend le chemin, ou "" si l'on annule. */
+  enregistrerPdf(nomPropose: string): Promise<string>;
+  /** Ouvre la boîte d'impression. */
+  imprimer(): Promise<void>;
 }

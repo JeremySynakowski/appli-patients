@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, session } from "electron";
 import { join } from "node:path";
 import { ouvrirCoeur, type Coeur } from "../coeur";
 import { coffreDuSysteme } from "./coffre";
+import { brancherImpression } from "./impression";
 import { operations, type Operation, type Reponse } from "./pont";
 
 const racine = join(import.meta.dirname, "..", "..");
@@ -95,6 +96,8 @@ function demarrer(): void {
     if (echec) dialog.showErrorBox("La sauvegarde a échoué", echec);
     coeur.fermer();
   });
+
+  brancherImpression();
 
   Menu.setApplicationMenu(null);
   creerFenetre();
