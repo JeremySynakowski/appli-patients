@@ -97,3 +97,11 @@ export interface Facture {
   patientId: number | null;
   seanceId: number | null;
 }
+
+export interface VerificationNumerotation {
+  /** Date de la sauvegarde restaurée, au format ISO 8601. */
+  dateSauvegarde: string;
+  annee: number;
+  /** Premier rang libre d'après les factures restaurées. */
+  rangPropose: number;
+}

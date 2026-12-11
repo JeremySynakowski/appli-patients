@@ -26,6 +26,9 @@ export const operations = [
   "emettreFacture",
   "listerFactures",
   "lireFacture",
+  "restaurerSauvegarde",
+  "verificationNumerotation",
+  "confirmerNumerotation",
 ] as const satisfies ReadonlyArray<keyof Coeur>;
 
 export type Operation = (typeof operations)[number];
@@ -41,4 +44,6 @@ export type Reponse = { ok: true; valeur: unknown } | { ok: false; message: stri
 export interface PontSysteme {
   /** Boîte de dialogue de Windows ; rend "" si l'on annule. */
   choisirDossier(): Promise<string>;
+  /** Idem, pour désigner un fichier de sauvegarde. */
+  choisirSauvegarde(): Promise<string>;
 }

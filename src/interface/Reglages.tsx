@@ -1,14 +1,31 @@
+import { useState } from "react";
 import { ChangerCode } from "./ChangerCode";
 import { FormulairePraticien } from "./FormulairePraticien";
+import { Restauration } from "./Restauration";
 import { Sauvegarde } from "./Sauvegarde";
 
 export function Reglages({ apresSauvegarde }: { apresSauvegarde: () => void }) {
+  const [restauration, setRestauration] = useState(false);
+
   return (
     <>
       <h1>Réglages</h1>
       <FormulairePraticien />
       <Sauvegarde apresSauvegarde={apresSauvegarde} />
       <ChangerCode />
+      <section className="carte">
+        <h2>Restauration</h2>
+        {restauration ? (
+          <Restauration annuler={() => setRestauration(false)} />
+        ) : (
+          <>
+            <p>Remplacer les données de ce PC par celles d'une sauvegarde.</p>
+            <button className="secondaire" onClick={() => setRestauration(true)}>
+              Restaurer une sauvegarde…
+            </button>
+          </>
+        )}
+      </section>
     </>
   );
 }

@@ -33,14 +33,17 @@ function demarrer(): void {
     repondre({ cancel: !/^(file|data|devtools):/.test(requete.url) });
   });
 
-  let coeur: Coeur;
-  try {
-    coeur = ouvrirCoeur({
+  const ouvrir = () =>
+    ouvrirCoeur({
       // En développement, un dossier à part : jamais les données de l'application installée.
       dossierDonnees: join(app.getPath("userData"), app.isPackaged ? "donnees" : "donnees-dev"),
       horloge: () => new Date(),
       coffre: coffreDuSysteme,
     });
+
+  let coeur: Coeur;
+  try {
+    coeur = ouvrir();
   } catch (erreur) {
     dialog.showErrorBox(
       "Impossible d'ouvrir les données",
@@ -50,13 +53,23 @@ function demarrer(): void {
     return;
   }
 
-  ipcMain.handle("coeur", (_evenement, operation: Operation, args: unknown[]): Reponse => {
+  ipcMain.handle("coeur", (evenement, operation: Operation, args: unknown[]): Reponse => {
     try {
       if (!operations.includes(operation)) throw new Error("Opération inconnue.");
       const executer = coeur[operation] as (...args: unknown[]) => unknown;
       return { ok: true, valeur: executer(...args) };
     } catch (erreur) {
-      return { ok: false, message: erreur instanceof Error ? erreur.message : String(erreur) };
+      const message = erreur instanceof Error ? erreur.message : String(erreur);
+      // Échec en plein remplacement : la page va se recharger, le dire dans une boîte.
+      if (coeur.estFerme()) dialog.showErrorBox("La restauration a échoué", message);
+      return { ok: false, message };
+    } finally {
+      // La restauration ferme le cœur, qu'elle aboutisse ou non : le rouvrir, et
+      // repartir d'un écran neuf. (La page ne peut pas se recharger elle-même.)
+      if (coeur.estFerme()) {
+        coeur = ouvrir();
+        setImmediate(() => evenement.sender.reload());
+      }
     }
   });
   ipcMain.handle("choisir-dossier", async (evenement) => {
@@ -64,6 +77,15 @@ function demarrer(): void {
     const choix = await dialog.showOpenDialog(fenetre, {
       title: "Dossier de sauvegarde",
       properties: ["openDirectory", "createDirectory"],
+    });
+    return choix.filePaths[0] ?? "";
+  });
+  ipcMain.handle("choisir-sauvegarde", async (evenement) => {
+    const fenetre = BrowserWindow.fromWebContents(evenement.sender)!;
+    const choix = await dialog.showOpenDialog(fenetre, {
+      title: "Sauvegarde à restaurer",
+      properties: ["openFile"],
+      filters: [{ name: "Sauvegardes", extensions: ["sauvegarde"] }],
     });
     return choix.filePaths[0] ?? "";
   });

@@ -1,7 +1,16 @@
 import type { DatabaseSync } from "node:sqlite";
 import { jour } from "./dates";
 import { exigerChamps, verifierMontant } from "./praticien";
-import type { Facture, Patient, Praticien, ProjetFacture, SaisieFacture, Seance } from "./types";
+import type { Reglages } from "./reglages";
+import type {
+  Facture,
+  Patient,
+  Praticien,
+  ProjetFacture,
+  SaisieFacture,
+  Seance,
+  VerificationNumerotation,
+} from "./types";
 
 const mentionTva = "TVA non applicable, article 261-4-1° du CGI";
 const dateLongue = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
@@ -25,7 +34,13 @@ interface Dependances {
   completerAdresse(patientId: number, adresse: Pick<Patient, "adresse" | "codePostal" | "ville">): void;
 }
 
-export function gestionFactures(base: DatabaseSync, horloge: () => Date, dependances: Dependances) {
+export function gestionFactures(
+  base: DatabaseSync,
+  reglages: Reglages,
+  horloge: () => Date,
+  dependances: Dependances,
+) {
+  const anneeEnCours = () => Number(jour(horloge()).slice(0, 4));
   /** Ce que porterait la facture d'une séance pas encore facturée. */
   function preparerFacture(seanceId: number): ProjetFacture {
     const seance = dependances.lireSeance(seanceId);
@@ -55,15 +70,35 @@ export function gestionFactures(base: DatabaseSync, horloge: () => Date, dependa
     return depuisLigne(ligne);
   }
 
-  /** Le rang suivant de l'année : le plus grand déjà pris, plus un. */
+  /** Le plus grand rang de l'année plus un, ou celui fixé après une restauration s'il est plus loin. */
   function rangSuivant(annee: number): number {
     const ligne = base.prepare("SELECT MAX(rang) AS dernier FROM facture WHERE annee = ?").get(annee);
-    return Number(ligne?.dernier ?? 0) + 1;
+    return Math.max(Number(ligne?.dernier ?? 0) + 1, Number(reglages.lire(`prochain_rang_${annee}`) ?? 1));
+  }
+
+  /** Non nul après une restauration, tant que le prochain numéro n'est pas confirmé. */
+  function verificationNumerotation(): VerificationNumerotation | null {
+    const dateSauvegarde = reglages.lire("restauration_a_verifier");
+    if (!dateSauvegarde) return null;
+    const annee = anneeEnCours();
+    return { dateSauvegarde, annee, rangPropose: rangSuivant(annee) };
   }
 
   return {
     preparerFacture,
     lireFacture,
+    verificationNumerotation,
+
+    /** Des factures émises après la sauvegarde ont pu être remises : reprendre après elles. */
+    confirmerNumerotation(prochainRang: number): void {
+      const verification = verificationNumerotation();
+      if (!verification) throw new Error("Le prochain numéro ne se modifie qu'après une restauration.");
+      if (!Number.isInteger(prochainRang) || prochainRang < verification.rangPropose) {
+        throw new Error(`Le prochain numéro doit être au moins égal à ${verification.rangPropose}.`);
+      }
+      reglages.ecrire(`prochain_rang_${verification.annee}`, String(prochainRang));
+      reglages.ecrire("restauration_a_verifier", "");
+    },
 
     /** Les factures, de la plus récente à la plus ancienne. */
     listerFactures(patientId?: number): Facture[] {
@@ -76,6 +111,9 @@ export function gestionFactures(base: DatabaseSync, horloge: () => Date, dependa
 
     /** Émet la facture. Elle ne pourra plus être modifiée : aucune opération ne le permet. */
     emettreFacture(seanceId: number, saisie: SaisieFacture): Facture {
+      if (verificationNumerotation()) {
+        throw new Error("Confirmez d'abord le prochain numéro de facture, à la suite de la restauration.");
+      }
       const { tarifCentimes: _, ...praticien } = dependances.lirePraticien();
       if (!praticien.nom) {
         throw new Error("Renseignez d'abord vos informations professionnelles dans les réglages.");
