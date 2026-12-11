@@ -1,6 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, session } from "electron";
 import { join } from "node:path";
 import { ouvrirCoeur, type Coeur } from "../coeur";
+import { operations, type Operation, type Reponse } from "./pont";
 
 const racine = join(import.meta.dirname, "..", "..");
 
@@ -47,12 +48,23 @@ function demarrer(): void {
     return;
   }
 
-  ipcMain.handle("coeur:accueil", () => coeur.accueil());
+  ipcMain.handle("coeur", (_evenement, operation: Operation, args: unknown[]): Reponse => {
+    try {
+      if (!operations.includes(operation)) throw new Error("Opération inconnue.");
+      const executer = coeur[operation] as (...args: unknown[]) => unknown;
+      return { ok: true, valeur: executer(...args) };
+    } catch (erreur) {
+      return { ok: false, message: erreur instanceof Error ? erreur.message : String(erreur) };
+    }
+  });
   app.on("will-quit", () => coeur.fermer());
 
   Menu.setApplicationMenu(null);
   creerFenetre();
 }
+
+// Champs de date au format français, quelle que soit la langue de Windows.
+app.commandLine.appendSwitch("lang", "fr-FR");
 
 // Une seule instance à la fois, pour qu'une seule écrive dans la base.
 if (!app.requestSingleInstanceLock()) {

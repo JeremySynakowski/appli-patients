@@ -1,0 +1,43 @@
+import { useEffect, useState } from "react";
+
+const dateLongue = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
+
+/** « 2020-05-17 » → « 17 mai 2020 ». */
+export function formaterJour(jour: string): string {
+  return jour ? dateLongue.format(new Date(`${jour}T00:00:00`)) : "";
+}
+
+export function formaterInstant(iso: string): string {
+  return dateLongue.format(new Date(iso));
+}
+
+export function messageDe(erreur: unknown): string {
+  return erreur instanceof Error ? erreur.message : String(erreur);
+}
+
+/** Charge une donnée depuis le cœur métier, et la recharge quand `cles` change. */
+export function useDonnee<T>(charger: () => Promise<T>, cles: unknown[]) {
+  const [donnee, setDonnee] = useState<T>();
+  const [erreur, setErreur] = useState("");
+
+  useEffect(() => {
+    // Une réponse arrivée après un nouveau chargement est ignorée.
+    let perime = false;
+    charger().then(
+      (valeur) => {
+        if (!perime) {
+          setDonnee(valeur);
+          setErreur("");
+        }
+      },
+      (e) => {
+        if (!perime) setErreur(messageDe(e));
+      },
+    );
+    return () => {
+      perime = true;
+    };
+  }, cles);
+
+  return { donnee, erreur };
+}

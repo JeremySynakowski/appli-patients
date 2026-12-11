@@ -1,8 +1,15 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { PontCoeur } from "./pont";
+import { operations, type Reponse } from "./pont";
 
-const pont: PontCoeur = {
-  accueil: () => ipcRenderer.invoke("coeur:accueil"),
-};
+const pont = Object.fromEntries(
+  operations.map((operation) => [
+    operation,
+    async (...args: unknown[]) => {
+      const reponse: Reponse = await ipcRenderer.invoke("coeur", operation, args);
+      if (!reponse.ok) throw new Error(reponse.message);
+      return reponse.valeur;
+    },
+  ]),
+);
 
 contextBridge.exposeInMainWorld("coeur", pont);

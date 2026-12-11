@@ -49,7 +49,7 @@ test("avant de migrer une base existante, une copie utilisable en est gardée", 
     migrations: [...migrations, nouvelleMigration],
   }).fermer();
 
-  expect(copies()).toEqual(["cabinet-v1-2027-03-01T09-00-00-000Z.db"]);
+  expect(copies()).toEqual([`cabinet-v${migrations.length}-2027-03-01T09-00-00-000Z.db`]);
 
   // La copie, remise à la place d'une base, s'ouvre avec l'ancienne version.
   const ailleurs = join(dossier, "restauree");
@@ -77,4 +77,15 @@ test("une base créée par une version plus récente est refusée", () => {
   ouvrirCoeur({ ...options, migrations: [...migrations, nouvelleMigration] }).fermer();
 
   expect(() => ouvrirCoeur(options)).toThrow("version plus récente");
+});
+
+test("une base de la version 0.1.0 est mise à niveau et accepte des patients", () => {
+  const options = { dossierDonnees: dossier, horloge: horloge("2026-12-11T09:00:00Z") };
+  ouvrirCoeur({ ...options, migrations: migrations.slice(0, 1) }).fermer();
+
+  const coeur = ouvrirCoeur(options);
+
+  expect(coeur.creerPatient({ nom: "Durand", prenom: "Camille" }).nom).toBe("Durand");
+  expect(coeur.accueil()).toEqual({ miseEnService: "2026-12-11T09:00:00.000Z" });
+  coeur.fermer();
 });

@@ -43,16 +43,21 @@ nav ul {
   padding: 16px 0;
 }
 
-nav a,
+nav button,
 nav span {
   display: block;
+  width: 100%;
+  box-sizing: border-box;
   padding: 12px 24px;
+  border: 0;
   border-left: 4px solid transparent;
+  border-radius: 0;
+  background: none;
   color: inherit;
-  text-decoration: none;
+  text-align: left;
 }
 
-nav a[aria-current="page"] {
+nav button[aria-current="page"] {
   border-left-color: var(--ocre);
   background: rgb(255 250 245 / 12%);
   font-weight: 600;
@@ -85,4 +90,151 @@ h1 {
   background: var(--jaune);
   border: 1px solid var(--peche);
   border-radius: 8px;
+}
+
+h2,
+legend {
+  font-family: var(--titres);
+  font-weight: 400;
+  font-size: 1.3rem;
+  color: var(--vert);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.principal,
+.secondaire {
+  padding: 10px 20px;
+  border: 2px solid var(--vert);
+  border-radius: 6px;
+}
+
+.principal {
+  background: var(--vert);
+  color: var(--creme);
+}
+
+.secondaire {
+  background: transparent;
+  color: var(--vert);
+}
+
+.principal:disabled {
+  opacity: 0.6;
+}
+
+.lien {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vert);
+  text-decoration: underline;
+}
+
+.titre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.titre h1 {
+  margin: 16px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--peche);
+  text-align: left;
+}
+
+tbody tr {
+  cursor: pointer;
+}
+
+tbody tr:hover {
+  background: var(--jaune);
+}
+
+.carte,
+fieldset {
+  max-width: 760px;
+  margin: 0 0 20px;
+  padding: 8px 24px 20px;
+  border: 1px solid var(--peche);
+  border-radius: 8px;
+}
+
+dl div {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  padding: 4px 0;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+.texte-libre {
+  white-space: pre-wrap;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+label.large {
+  grid-column: 1 / -1;
+}
+
+input,
+textarea {
+  padding: 8px 10px;
+  border: 1px solid #b9a99d;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.avertissement {
+  max-width: 760px;
+  margin-bottom: 16px;
+  padding: 12px 24px;
+  border: 2px solid var(--ocre);
+  border-radius: 8px;
+  background: var(--jaune);
+}
+
+[role="alert"]:not(.avertissement) {
+  color: #9b1c1c;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
 }
