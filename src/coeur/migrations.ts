@@ -49,4 +49,10 @@ export const migrations: readonly string[] = [
   // Un avoir est une facture qui en annule une autre ; une facture n'est annulée qu'une fois.
   `ALTER TABLE facture ADD COLUMN annule_id INTEGER REFERENCES facture (id);
   CREATE UNIQUE INDEX facture_annulee_une_fois ON facture (annule_id) WHERE annule_id IS NOT NULL`,
+  // Un règlement porte sur la totalité d'une facture : au plus un par facture.
+  `CREATE TABLE reglement (
+    facture_id INTEGER PRIMARY KEY REFERENCES facture (id),
+    date TEXT NOT NULL,
+    mode TEXT NOT NULL
+  )`,
 ];

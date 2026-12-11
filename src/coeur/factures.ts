@@ -5,6 +5,7 @@ import { exigerChamps, verifierMontant } from "./praticien";
 import type { Reglages } from "./reglages";
 import type {
   Facture,
+  ModeReglement,
   Patient,
   Praticien,
   ProjetFacture,
@@ -20,8 +21,10 @@ const selection = `SELECT f.id, f.numero, f.date_emission AS dateEmission, f.pra
   f.patient, f.libelle, f.montant_centimes AS montantCentimes, f.mention_tva AS mentionTva,
   f.patient_id AS patientId, f.seance_id AS seanceId,
   annulee.id AS annuleId, annulee.numero AS annuleNumero,
-  avoir.id AS avoirId, avoir.numero AS avoirNumero
+  avoir.id AS avoirId, avoir.numero AS avoirNumero,
+  reglement.date AS reglementDate, reglement.mode AS reglementMode
   FROM facture f
+  LEFT JOIN reglement ON reglement.facture_id = f.id
   LEFT JOIN facture annulee ON annulee.id = f.annule_id
   LEFT JOIN facture avoir ON avoir.annule_id = f.id`;
 
@@ -29,13 +32,15 @@ const reference = (id: unknown, numero: unknown) =>
   id === null ? null : { id: Number(id), numero: String(numero) };
 
 function depuisLigne(ligne: Record<string, unknown>): Facture {
-  const { annuleId, annuleNumero, avoirId, avoirNumero, ...facture } = ligne;
+  const { annuleId, annuleNumero, avoirId, avoirNumero, reglementDate, reglementMode, ...facture } = ligne;
   return {
     ...(facture as unknown as Facture),
     praticien: JSON.parse(String(ligne.praticien)),
     destinataire: JSON.parse(String(ligne.destinataire)),
     annule: reference(annuleId, annuleNumero),
     annuleePar: reference(avoirId, avoirNumero),
+    reglement:
+      reglementDate === null ? null : { date: String(reglementDate), mode: reglementMode as ModeReglement },
   };
 }
 

@@ -5,6 +5,7 @@ import { migrations as migrationsDuProduit } from "./migrations";
 import { gestionPatients } from "./patients";
 import { gestionPraticien } from "./praticien";
 import { gestionReglages } from "./reglages";
+import { gestionReglements } from "./reglements";
 import { restaurer } from "./restauration";
 import { gestionSauvegarde, type Coffre } from "./sauvegarde";
 import { gestionSeances } from "./seances";
@@ -55,6 +56,7 @@ export function ouvrirCoeur({
     completerAdresse: patients.completerAdresse,
     lireSeance: seances.lireSeance,
   });
+  const reglements = gestionReglements(base, horloge, factures);
   // Réservées au cœur : l'interface n'a pas à les appeler.
   const { completerAdresse: _, ...operationsPatients } = patients;
   const { lireSeance: __, ...operationsSeances } = seances;
@@ -66,6 +68,7 @@ export function ouvrirCoeur({
     ...proteger(operationsSeances, acces.exigerOuvert),
     ...proteger(praticien, acces.exigerOuvert),
     ...proteger(factures, acces.exigerOuvert),
+    ...proteger(reglements, acces.exigerOuvert),
     ...proteger(sauvegarde, acces.exigerOuvert),
     /**
      * Appelée en quittant : sauvegarde si une session a été ouverte. Ne lève jamais

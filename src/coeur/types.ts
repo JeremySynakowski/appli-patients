@@ -101,6 +101,21 @@ export interface Facture {
   annule: ReferenceFacture | null;
   /** Renseigné sur une facture annulée : l'avoir correspondant. */
   annuleePar: ReferenceFacture | null;
+  reglement: Reglement | null;
+}
+
+export type ModeReglement = "especes" | "cheque" | "carte" | "virement";
+
+export interface Reglement {
+  /** AAAA-MM-JJ. */
+  date: string;
+  mode: ModeReglement;
+}
+
+/** Les sommes reçues sur une période, avoirs déduits. */
+export interface Encaissements {
+  totalCentimes: number;
+  parMode: Record<ModeReglement, number>;
 }
 
 export interface ReferenceFacture {
