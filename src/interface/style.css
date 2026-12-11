@@ -354,3 +354,46 @@ textarea {
   max-width: 360px;
   margin-bottom: 12px;
 }
+
+.a-imprimer {
+  display: none;
+}
+
+/* Sur le papier et dans le PDF, il ne reste que la facture. */
+@page {
+  margin: 18mm;
+}
+
+@media print {
+  :root {
+    background: #fff;
+  }
+
+  header,
+  nav,
+  button,
+  .non-imprime,
+  .avertissement {
+    display: none !important;
+  }
+
+  .application {
+    display: block;
+    min-height: 0;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  .a-imprimer {
+    display: block;
+    margin: 0 0 24px;
+  }
+
+  .facture {
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+}

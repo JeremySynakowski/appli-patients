@@ -17,6 +17,8 @@ contextBridge.exposeInMainWorld("coeur", pont);
 const systeme: PontSysteme = {
   choisirDossier: () => ipcRenderer.invoke("choisir-dossier"),
   choisirSauvegarde: () => ipcRenderer.invoke("choisir-sauvegarde"),
+  enregistrerPdf: (nomPropose) => ipcRenderer.invoke("enregistrer-pdf", nomPropose),
+  imprimer: () => ipcRenderer.invoke("imprimer"),
 };
 
 contextBridge.exposeInMainWorld("systeme", systeme);

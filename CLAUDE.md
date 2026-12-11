@@ -30,7 +30,7 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 - `src/coeur/restauration.ts` : vérifie tout avant de remplacer la base, puis ferme le cœur, que `main.ts` rouvre.
 - `src/coeur/factures.ts` : numérotation et émission. Une facture émise ne se modifie ni ne se supprime : ne jamais ajouter d'opération qui le permette.
 - `src/coeur/acces.ts` : code à 4 chiffres. `src/coeur/sauvegarde.ts` : format chiffré des sauvegardes (un changement de format doit rester capable de relire les anciennes).
-- `src/main/` : fenêtre Electron ; `pont.ts` liste ce que l'interface peut demander.
+- `src/main/` : fenêtre Electron ; `pont.ts` liste ce que l'interface peut demander ; `impression.ts` : PDF et impression (mise en page dans le `@media print` de `style.css`).
 - `src/interface/` : écrans React ; couleurs et typographie dans `style.css`.
 - `assets/` : logo et icône.
 - `scripts/version.ts` : numéro de version, calculé par `.github/workflows/version.yml` d'après les titres de PR. Ne jamais l'écrire à la main.
