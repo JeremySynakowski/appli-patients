@@ -68,4 +68,12 @@ export const migrations: readonly string[] = [
   DELETE FROM reglage WHERE cle = 'code_empreinte';
   ALTER TABLE seance ADD COLUMN praticien_id INTEGER REFERENCES utilisateur (id);
   UPDATE seance SET praticien_id = 1`,
+  // Antécédents découpés : l'ancien bloc unique devient les antécédents médicaux.
+  `ALTER TABLE patient RENAME COLUMN antecedents TO antecedents_medicaux;
+  ALTER TABLE patient ADD COLUMN antecedents_chirurgicaux TEXT NOT NULL DEFAULT '';
+  ALTER TABLE patient ADD COLUMN antecedents_traumatiques TEXT NOT NULL DEFAULT '';
+  ALTER TABLE patient ADD COLUMN antecedents_familiaux TEXT NOT NULL DEFAULT '';
+  ALTER TABLE patient ADD COLUMN traitements TEXT NOT NULL DEFAULT '';
+  ALTER TABLE patient ADD COLUMN nom_naissance TEXT NOT NULL DEFAULT '';
+  ALTER TABLE patient ADD COLUMN sexe TEXT NOT NULL DEFAULT ''`,
 ];

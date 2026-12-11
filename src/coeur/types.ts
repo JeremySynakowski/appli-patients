@@ -6,16 +6,26 @@ export interface Accueil {
 export interface Patient {
   id: number;
   nom: string;
+  nomNaissance: string;
   prenom: string;
   /** AAAA-MM-JJ, ou vide. */
   dateNaissance: string;
+  /** Âge révolu en mois, ou rien sans date de naissance. */
+  ageEnMois: number | null;
+  sexe: "" | "F" | "M";
+  /** Plus saisis : conservés pour les fiches qui en avaient. */
   adresse: string;
   codePostal: string;
   ville: string;
   telephone: string;
   email: string;
   profession: string;
-  antecedents: string;
+  antecedentsMedicaux: string;
+  antecedentsChirurgicaux: string;
+  antecedentsTraumatiques: string;
+  antecedentsFamiliaux: string;
+  /** Traitements en cours. */
+  traitements: string;
   /** Responsable légal d'un patient mineur, facultatif. */
   responsableNom: string;
   responsablePrenom: string;
@@ -27,7 +37,7 @@ export interface Patient {
 /** Ce que l'on saisit : seuls le nom et le prénom sont obligatoires. */
 export type SaisiePatient = Pick<Patient, "nom" | "prenom"> & Partial<ChampsPatient>;
 
-export type ChampsPatient = Omit<Patient, "id" | "archive">;
+export type ChampsPatient = Omit<Patient, "id" | "archive" | "ageEnMois" | "adresse" | "codePostal">;
 
 export interface Compte {
   id: number;
@@ -94,7 +104,7 @@ export interface ProjetFacture {
 }
 
 /** Ce que l'on peut ajuster avant d'émettre. */
-export type SaisieFacture = Pick<Destinataire, "adresse" | "codePostal" | "ville"> & {
+export type SaisieFacture = Partial<Pick<Destinataire, "adresse" | "codePostal" | "ville">> & {
   montantCentimes: number;
 };
 

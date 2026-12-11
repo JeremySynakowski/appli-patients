@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { SaisiePatient } from "../src/coeur";
-import { coeurNeuf, coeurSansCode } from "./aide";
+import { coeurAncien, coeurNeuf, coeurSansCode } from "./aide";
 
 const praticien = {
   nom: "Dominique Exemple",
@@ -13,7 +13,7 @@ const praticien = {
 };
 const adresse = { adresse: "3 rue des Lilas", codePostal: "69002", ville: "Lyon" };
 
-function cabinet(patient: SaisiePatient = { nom: "Durand", prenom: "Camille", ...adresse }) {
+function cabinet(patient: SaisiePatient = { nom: "Durand", prenom: "Camille", ville: "Lyon" }) {
   const coeur = coeurNeuf("2026-12-11T09:00:00Z");
   coeur.enregistrerPraticien(praticien);
   const { id: patientId } = coeur.creerPatient(patient);
@@ -42,15 +42,33 @@ test.each([
   expect(() => coeurNeuf().enregistrerPraticien({ ...praticien, ...defaut })).toThrow(message);
 });
 
-test("la facture est préremplie avec le tarif par défaut et l'adresse du patient", () => {
+test("la facture est préremplie avec le tarif par défaut et la ville du patient", () => {
   const { coeur, seance } = cabinet();
 
   expect(coeur.preparerFacture(seance())).toEqual({
-    destinataire: { nom: "Camille Durand", ...adresse },
+    destinataire: { nom: "Camille Durand", adresse: "", codePostal: "", ville: "Lyon" },
     patient: "Camille Durand",
     libelle: "Séance d'ostéopathie du 10 décembre 2026",
     montantCentimes: 6000,
   });
+});
+
+test("l'adresse d'une ancienne fiche est encore proposée sur la facture", () => {
+  const coeur = coeurAncien(`INSERT INTO patient (id, nom, prenom, date_naissance, adresse, code_postal, ville,
+      telephone, email, profession, antecedents, responsable_nom, responsable_prenom, responsable_telephone)
+    VALUES (1, 'Durand', 'Camille', '', '3 rue des Lilas', '69002', 'Lyon', '', '', '', '', '', '', '')`);
+  coeur.enregistrerPraticien(praticien);
+  const seance = coeur.creerSeance(1, { date: "2026-12-10", motif: "Suivi" });
+
+  expect(coeur.preparerFacture(seance.id).destinataire).toEqual({ nom: "Camille Durand", ...adresse });
+});
+
+test("l'adresse du destinataire est facultative : son nom suffit", () => {
+  const { coeur, seance } = cabinet({ nom: "Durand", prenom: "Camille" });
+
+  const facture = coeur.emettreFacture(seance(), { montantCentimes: 6000 });
+
+  expect(facture.destinataire).toEqual({ nom: "Camille Durand", adresse: "", codePostal: "", ville: "" });
 });
 
 test("une facture émise porte son numéro, les parties, le montant et la mention de TVA", () => {
@@ -92,7 +110,6 @@ test("pour un mineur, la facture est adressée au responsable légal et nomme l'
     prenom: "Noa",
     responsablePrenom: "Alix",
     responsableNom: "Petit",
-    ...adresse,
   });
 
   const facture = coeur.emettreFacture(seance(), { montantCentimes: 6000, ...adresse });
@@ -146,13 +163,10 @@ test("une séance ne se facture qu'une fois, et une séance facturée ne se supp
 test.each([
   [{ montantCentimes: 0 }, "Le montant doit être supérieur à zéro."],
   [{ montantCentimes: 10.5 }, "Le montant doit être supérieur à zéro."],
-  [{ adresse: "" }, "Renseignez l'adresse."],
-  [{ codePostal: "" }, "Renseignez le code postal."],
-  [{ ville: "" }, "Renseignez la ville."],
 ])("une facture avec %o est refusée", (defaut, message) => {
   const { coeur, seance } = cabinet();
 
-  expect(() => coeur.emettreFacture(seance(), { montantCentimes: 6000, ...adresse, ...defaut })).toThrow(message);
+  expect(() => coeur.emettreFacture(seance(), { ...adresse, ...defaut })).toThrow(message);
   expect(coeur.listerFactures()).toEqual([]);
 });
 
@@ -164,16 +178,6 @@ test("sans informations du praticien, on ne peut pas facturer", () => {
   expect(() => coeur.emettreFacture(seance.id, { montantCentimes: 6000, ...adresse })).toThrow(
     "Renseignez d'abord vos informations professionnelles",
   );
-});
-
-test("l'adresse saisie à la facturation complète une fiche qui n'en avait pas, sans en écraser une", () => {
-  const sans = cabinet({ nom: "Durand", prenom: "Camille" });
-  sans.coeur.emettreFacture(sans.seance(), { montantCentimes: 6000, ...adresse });
-  expect(sans.coeur.lirePatient(sans.patientId)).toMatchObject(adresse);
-
-  const avec = cabinet();
-  avec.coeur.emettreFacture(avec.seance(), { montantCentimes: 6000, ...adresse, ville: "Paris" });
-  expect(avec.coeur.lirePatient(avec.patientId).ville).toBe("Lyon");
 });
 
 test("les factures se listent de la plus récente à la plus ancienne, au besoin par patient", () => {

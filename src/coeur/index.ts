@@ -59,14 +59,13 @@ export function ouvrirCoeur({
   const factures = gestionFactures(base, reglages, horloge, {
     lirePraticien: praticien.lirePraticien,
     lirePatient: patients.lirePatient,
-    completerAdresse: patients.completerAdresse,
     lireSeance: seances.lireSeance,
   });
   const reglements = gestionReglements(base, horloge, factures);
-  // Réservées au cœur : l'interface n'a pas à les appeler.
-  const { completerAdresse: _, archiverPatient, reactiverPatient, supprimerPatient, ...fiches } = patients;
+  const { archiverPatient, reactiverPatient, supprimerPatient, ...fiches } = patients;
   const retraits = { archiverPatient, reactiverPatient, supprimerPatient };
-  const { lireSeance: __, ...operationsSeances } = seances;
+  // Réservée au cœur : l'interface n'a pas à l'appeler.
+  const { lireSeance: _, ...operationsSeances } = seances;
 
   return {
     ...acces.operations,

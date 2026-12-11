@@ -13,7 +13,7 @@ function cabinet() {
     numeroProfessionnel: "RPPS 10000000000",
     tarifCentimes: 6000,
   });
-  const camille = coeur.creerPatient({ nom: "Durand", prenom: "Camille", antecedents: "Entorse" });
+  const camille = coeur.creerPatient({ nom: "Durand", prenom: "Camille", antecedentsTraumatiques: "Entorse" });
   const noa = coeur.creerPatient({ nom: "Petit", prenom: "Noa" });
   const seance = coeur.creerSeance(camille.id, { date: "2026-12-10", motif: "Suivi" });
   return { coeur, camille, noa, seance };

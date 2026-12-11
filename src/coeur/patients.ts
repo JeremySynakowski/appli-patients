@@ -3,35 +3,54 @@ import { estUneDate, jour } from "./dates";
 import { simplifier } from "./texte";
 import type { ChampsPatient, Patient, SaisiePatient } from "./types";
 
-/** Champ de la fiche → colonne de la base. */
+/** Champ saisi → colonne de la base. */
 const colonnes = {
   nom: "nom",
+  nomNaissance: "nom_naissance",
   prenom: "prenom",
   dateNaissance: "date_naissance",
-  adresse: "adresse",
-  codePostal: "code_postal",
+  sexe: "sexe",
   ville: "ville",
   telephone: "telephone",
   email: "email",
   profession: "profession",
-  antecedents: "antecedents",
+  antecedentsMedicaux: "antecedents_medicaux",
+  antecedentsChirurgicaux: "antecedents_chirurgicaux",
+  antecedentsTraumatiques: "antecedents_traumatiques",
+  antecedentsFamiliaux: "antecedents_familiaux",
+  traitements: "traitements",
   responsableNom: "responsable_nom",
   responsablePrenom: "responsable_prenom",
   responsableTelephone: "responsable_telephone",
 } as const;
 
 const champs = Object.keys(colonnes) as Array<keyof typeof colonnes>;
-const selection = `SELECT id, archive, ${champs.map((c) => `${colonnes[c]} AS ${c}`).join(", ")} FROM patient`;
+const selection = `SELECT id, archive, adresse, code_postal AS codePostal,
+  ${champs.map((c) => `${colonnes[c]} AS ${c}`).join(", ")} FROM patient`;
 const alphabetique = new Intl.Collator("fr");
 
-const depuisLigne = (ligne: Record<string, unknown>) =>
-  ({ ...ligne, archive: ligne.archive === 1 }) as unknown as Patient;
+/** Les mois révolus entre deux jours AAAA-MM-JJ. */
+function moisRevolus(du: string, au: string): number {
+  const [a1, m1, j1] = du.split("-").map(Number);
+  const [a2, m2, j2] = au.split("-").map(Number);
+  return (a2! - a1!) * 12 + (m2! - m1!) - (j2! < j1! ? 1 : 0);
+}
 
 export function gestionPatients(base: DatabaseSync, horloge: () => Date) {
+  function depuisLigne(ligne: Record<string, unknown>): Patient {
+    const dateNaissance = String(ligne.dateNaissance);
+    return {
+      ...(ligne as unknown as Patient),
+      ageEnMois: dateNaissance ? moisRevolus(dateNaissance, jour(horloge())) : null,
+      archive: ligne.archive === 1,
+    };
+  }
+
   function normaliser(saisie: SaisiePatient): ChampsPatient {
     const fiche = Object.fromEntries(champs.map((c) => [c, (saisie[c] ?? "").trim()])) as ChampsPatient;
     if (!fiche.nom) throw new Error("Le nom est obligatoire.");
     if (!fiche.prenom) throw new Error("Le prénom est obligatoire.");
+    if (!["", "F", "M"].includes(fiche.sexe)) throw new Error("Le sexe n'est pas valide.");
     if (fiche.dateNaissance) {
       if (!estUneDate(fiche.dateNaissance)) throw new Error("La date de naissance n'est pas valide.");
       if (fiche.dateNaissance > jour(horloge())) throw new Error("La date de naissance est dans le futur.");
@@ -101,7 +120,8 @@ export function gestionPatients(base: DatabaseSync, horloge: () => Date) {
       const fiche = normaliser(saisie);
       const { lastInsertRowid } = base
         .prepare(
-          `INSERT INTO patient (${champs.map((c) => colonnes[c]).join(", ")}) VALUES (${champs.map(() => "?").join(", ")})`,
+          `INSERT INTO patient (adresse, code_postal, ${champs.map((c) => colonnes[c]).join(", ")})
+           VALUES ('', '', ${champs.map(() => "?").join(", ")})`,
         )
         .run(...champs.map((c) => fiche[c]));
       return lirePatient(Number(lastInsertRowid));
@@ -114,15 +134,6 @@ export function gestionPatients(base: DatabaseSync, horloge: () => Date) {
         .prepare(`UPDATE patient SET ${champs.map((c) => `${colonnes[c]} = ?`).join(", ")} WHERE id = ?`)
         .run(...champs.map((c) => fiche[c]), id);
       return lirePatient(id);
-    },
-
-    /** Ajoute une adresse à une fiche qui n'en a aucune. */
-    completerAdresse(id: number, { adresse, codePostal, ville }: Pick<Patient, "adresse" | "codePostal" | "ville">): void {
-      base
-        .prepare(
-          "UPDATE patient SET adresse = ?, code_postal = ?, ville = ? WHERE id = ? AND adresse = '' AND code_postal = '' AND ville = ''",
-        )
-        .run(adresse, codePostal, ville, id);
     },
 
     /** Les autres fiches de même nom, prénom et date de naissance. */

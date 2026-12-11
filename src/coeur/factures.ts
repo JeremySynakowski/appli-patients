@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { jour } from "./dates";
 import { estFacturee } from "./enVigueur";
-import { exigerChamps, verifierMontant } from "./praticien";
+import { verifierMontant } from "./praticien";
 import type { Reglages } from "./reglages";
 import type {
   Facture,
@@ -54,7 +54,6 @@ interface Dependances {
   lirePraticien(): Praticien;
   lirePatient(id: number): Patient;
   lireSeance(id: number): Seance;
-  completerAdresse(patientId: number, adresse: Pick<Patient, "adresse" | "codePostal" | "ville">): void;
 }
 
 export function gestionFactures(
@@ -109,7 +108,7 @@ export function gestionFactures(
    * Attribue le numéro suivant et écrit le document. Tout se passe dans une même
    * transaction : jamais de numéro perdu.
    */
-  function numeroter(preparer: () => Contenu, ensuite?: (contenu: Contenu) => void): Facture {
+  function numeroter(preparer: () => Contenu): Facture {
     const aujourdhui = jour(horloge());
     const annee = Number(aujourdhui.slice(0, 4));
     base.exec("BEGIN IMMEDIATE");
@@ -137,7 +136,6 @@ export function gestionFactures(
           contenu.seanceId,
           contenu.annuleId,
         );
-      ensuite?.(contenu);
       base.exec("COMMIT");
       return lireFacture(Number(lastInsertRowid));
     } catch (erreur) {
@@ -186,34 +184,27 @@ export function gestionFactures(
       if (!praticien.nom) {
         throw new Error("Renseignez d'abord vos informations professionnelles dans les réglages.");
       }
-      const adresse = {
-        adresse: saisie.adresse.trim(),
-        codePostal: saisie.codePostal.trim(),
-        ville: saisie.ville.trim(),
-      };
       verifierMontant(saisie.montantCentimes);
-      exigerChamps([
-        [adresse.adresse, "l'adresse"],
-        [adresse.codePostal, "le code postal"],
-        [adresse.ville, "la ville"],
-      ]);
-      return numeroter(
-        () => {
-          const projet = preparerFacture(seanceId);
-          return {
-            praticien,
-            destinataire: { nom: projet.destinataire.nom, ...adresse },
-            patient: projet.patient,
-            libelle: projet.libelle,
-            montantCentimes: saisie.montantCentimes,
-            mentionTva,
-            patientId: dependances.lireSeance(seanceId).patientId,
-            seanceId,
-            annuleId: null,
-          };
-        },
-        ({ patientId }) => dependances.completerAdresse(patientId!, adresse),
-      );
+      // Facultative : sur une note d'honoraires à un particulier, son nom suffit.
+      const adresse = {
+        adresse: (saisie.adresse ?? "").trim(),
+        codePostal: (saisie.codePostal ?? "").trim(),
+        ville: (saisie.ville ?? "").trim(),
+      };
+      return numeroter(() => {
+        const projet = preparerFacture(seanceId);
+        return {
+          praticien,
+          destinataire: { nom: projet.destinataire.nom, ...adresse },
+          patient: projet.patient,
+          libelle: projet.libelle,
+          montantCentimes: saisie.montantCentimes,
+          mentionTva,
+          patientId: dependances.lireSeance(seanceId).patientId,
+          seanceId,
+          annuleId: null,
+        };
+      });
     },
 
     /** Annule une facture par un avoir du montant opposé. La facture elle-même ne change pas. */

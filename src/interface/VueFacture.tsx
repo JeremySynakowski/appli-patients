@@ -94,8 +94,12 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
           </address>
           <address>
             <strong>{destinataire.nom}</strong>
-            <br />
-            {destinataire.adresse}
+            {destinataire.adresse && (
+              <>
+                <br />
+                {destinataire.adresse}
+              </>
+            )}
             <br />
             {destinataire.codePostal} {destinataire.ville}
           </address>
