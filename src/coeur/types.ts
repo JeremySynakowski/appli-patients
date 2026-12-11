@@ -38,3 +38,14 @@ export type SaisieSeance = Pick<Seance, "date" | "motif"> & Partial<Pick<Seance,
 
 /** « a_creer » : premier lancement, aucun code n'existe encore. */
 export type EtatAcces = "a_creer" | "verrouille" | "ouvert";
+
+export interface EtatSauvegarde {
+  configuree: boolean;
+  dossier: string;
+  /** Date de la dernière sauvegarde réussie, au format ISO 8601. */
+  derniere: string | null;
+  /** Message du dernier échec, vide si la dernière tentative a réussi. */
+  echec: string;
+  /** Aucune sauvegarde réussie depuis plus de 7 jours. */
+  alerte: boolean;
+}

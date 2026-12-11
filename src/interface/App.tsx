@@ -1,6 +1,7 @@
 import { useState } from "react";
 import logo from "../../assets/logo.webp";
 import { Accueil } from "./Accueil";
+import { AlerteSauvegarde } from "./AlerteSauvegarde";
 import { FichePatient } from "./FichePatient";
 import { FormulairePatient } from "./FormulairePatient";
 import { ListePatients } from "./ListePatients";
@@ -26,6 +27,7 @@ const rubriquesAVenir = ["Factures"];
 
 export function App() {
   const [page, aller] = useState<Page>({ nom: "accueil" });
+  const [sauvegardes, setSauvegardes] = useState(0);
   const rubrique = page.nom === "accueil" || page.nom === "reglages" ? page.nom : "patients";
 
   return (
@@ -52,8 +54,9 @@ export function App() {
         </ul>
       </nav>
       <main>
+        <AlerteSauvegarde cles={[page, sauvegardes]} aller={aller} />
         {page.nom === "accueil" && <Accueil aller={aller} />}
-        {page.nom === "reglages" && <Reglages />}
+        {page.nom === "reglages" && <Reglages apresSauvegarde={() => setSauvegardes((n) => n + 1)} />}
         {page.nom === "patients" && <ListePatients aller={aller} />}
         {page.nom === "nouveauPatient" && <FormulairePatient aller={aller} />}
         {page.nom === "patient" && <FichePatient key={page.id} id={page.id} aller={aller} />}

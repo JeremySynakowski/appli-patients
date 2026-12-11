@@ -298,3 +298,14 @@ textarea {
   letter-spacing: 1px;
   user-select: all;
 }
+
+.sauvegarde {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 12px 20px;
+}
+
+.sauvegarde .secondaire {
+  justify-self: start;
+}
