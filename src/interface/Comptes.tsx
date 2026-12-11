@@ -58,8 +58,8 @@ export function Comptes() {
     <section className="carte">
       <h2>Remplaçants</h2>
       <p>
-        Chaque remplaçant se connecte avec son propre code. Il voit les fiches et les séances, mais ni les
-        factures ni les réglages.
+        Chaque remplaçant se connecte avec son propre code. Il voit les fiches et les séances et facture les
+        siennes, mais n'a accès ni à la liste des factures, ni à la compta, ni aux réglages.
       </p>
       {erreurLecture && <p role="alert">{erreurLecture}</p>}
       {erreur && <p role="alert">{erreur}</p>}
