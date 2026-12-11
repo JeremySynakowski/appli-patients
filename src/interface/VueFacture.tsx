@@ -22,8 +22,12 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
             {praticien.adresse}
             <br />
             {praticien.codePostal} {praticien.ville}
-            <br />
-            SIRET : {praticien.siret}
+            {praticien.siret && (
+              <>
+                <br />
+                SIRET : {praticien.siret}
+              </>
+            )}
             <br />
             N° professionnel : {praticien.numeroProfessionnel}
           </address>

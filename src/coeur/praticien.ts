@@ -48,7 +48,10 @@ export function gestionPraticien(reglages: Reglages) {
         [praticien.codePostal, "le code postal"],
         [praticien.ville, "la ville"],
       ]);
-      if (!/^\d{14}$/.test(praticien.siret)) throw new Error("Le SIRET doit comporter 14 chiffres.");
+      // Facultatif, mais complet s'il est saisi.
+      if (praticien.siret && !/^\d{14}$/.test(praticien.siret)) {
+        throw new Error("Le SIRET doit comporter 14 chiffres.");
+      }
       exigerChamps([[praticien.numeroProfessionnel, "le numéro professionnel"]]);
       verifierMontant(praticien.tarifCentimes);
       reglages.ecrire("praticien", JSON.stringify(praticien));

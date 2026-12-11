@@ -26,10 +26,10 @@ export function FormulairePraticien() {
     }
   }
 
-  const champ = (nom: Exclude<keyof Praticien, "tarifCentimes">, libelle: string) => (
+  const champ = (nom: Exclude<keyof Praticien, "tarifCentimes">, libelle: string, obligatoire = true) => (
     <label>
       {libelle}
-      <input name={nom} defaultValue={praticien[nom]} required />
+      <input name={nom} defaultValue={praticien[nom]} required={obligatoire} />
     </label>
   );
 
@@ -41,7 +41,7 @@ export function FormulairePraticien() {
         {champ("adresse", "Adresse")}
         {champ("codePostal", "Code postal")}
         {champ("ville", "Ville")}
-        {champ("siret", "SIRET")}
+        {champ("siret", "SIRET (facultatif)", false)}
         {champ("numeroProfessionnel", "Numéro professionnel (RPPS ou ADELI)")}
         <label>
           Tarif d'une séance (€)

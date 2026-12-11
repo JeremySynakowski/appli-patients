@@ -55,6 +55,7 @@ export interface Praticien {
   adresse: string;
   codePostal: string;
   ville: string;
+  /** 14 chiffres, ou vide : il ne figure alors pas sur les factures. */
   siret: string;
   /** Numéro RPPS ou ADELI. */
   numeroProfessionnel: string;
