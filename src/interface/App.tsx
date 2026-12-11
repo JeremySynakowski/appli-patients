@@ -4,21 +4,29 @@ import { Accueil } from "./Accueil";
 import { FichePatient } from "./FichePatient";
 import { FormulairePatient } from "./FormulairePatient";
 import { ListePatients } from "./ListePatients";
+import { Reglages } from "./Reglages";
 
 export type Page =
   | { nom: "accueil" }
   | { nom: "patients" }
+  | { nom: "reglages" }
   | { nom: "nouveauPatient" }
   | { nom: "patient"; id: number }
   | { nom: "modifierPatient"; id: number };
 
 export type Aller = (page: Page) => void;
 
-const rubriquesAVenir = ["Factures", "Réglages"];
+const rubriques = [
+  { nom: "accueil", libelle: "Accueil" },
+  { nom: "patients", libelle: "Patients" },
+  { nom: "reglages", libelle: "Réglages" },
+] as const;
+
+const rubriquesAVenir = ["Factures"];
 
 export function App() {
   const [page, aller] = useState<Page>({ nom: "accueil" });
-  const rubrique = page.nom === "accueil" ? "accueil" : "patients";
+  const rubrique = page.nom === "accueil" || page.nom === "reglages" ? page.nom : "patients";
 
   return (
     <div className="application">
@@ -27,10 +35,10 @@ export function App() {
       </header>
       <nav aria-label="Menu principal">
         <ul>
-          {(["accueil", "patients"] as const).map((nom) => (
+          {rubriques.map(({ nom, libelle }) => (
             <li key={nom}>
               <button aria-current={rubrique === nom ? "page" : undefined} onClick={() => aller({ nom })}>
-                {nom === "accueil" ? "Accueil" : "Patients"}
+                {libelle}
               </button>
             </li>
           ))}
@@ -45,6 +53,7 @@ export function App() {
       </nav>
       <main>
         {page.nom === "accueil" && <Accueil aller={aller} />}
+        {page.nom === "reglages" && <Reglages />}
         {page.nom === "patients" && <ListePatients aller={aller} />}
         {page.nom === "nouveauPatient" && <FormulairePatient aller={aller} />}
         {page.nom === "patient" && <FichePatient key={page.id} id={page.id} aller={aller} />}

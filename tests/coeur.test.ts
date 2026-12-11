@@ -85,6 +85,7 @@ test("une base de la version 0.1.0 est mise à niveau et accepte des patients", 
 
   const coeur = ouvrirCoeur(options);
 
+  coeur.creerCode("1234");
   expect(coeur.creerPatient({ nom: "Durand", prenom: "Camille" }).nom).toBe("Durand");
   expect(coeur.accueil()).toEqual({ miseEnService: "2026-12-11T09:00:00.000Z" });
   coeur.fermer();

@@ -1,0 +1,139 @@
+import { useState, type FormEvent, type ReactNode } from "react";
+import logo from "../../assets/logo.webp";
+import { ChampCode } from "./ChampCode";
+import { messageDe, useDonnee } from "./outils";
+
+function Ecran({ titre, children }: { titre: string; children: ReactNode }) {
+  return (
+    <main className="verrou">
+      <img src={logo} alt="Emmeline Noe, ostéopathe D.O" width={284} height={66} />
+      <h1>{titre}</h1>
+      {children}
+    </main>
+  );
+}
+
+/** N'affiche l'application qu'une fois le bon code donné. */
+export function Verrou({ children }: { children: ReactNode }) {
+  const { donnee: etatInitial, erreur: erreurLecture } = useDonnee(() => window.coeur.etatAcces(), []);
+  const [ouvert, setOuvert] = useState(false);
+  const [oubli, setOubli] = useState(false);
+  const [codeSecours, setCodeSecours] = useState("");
+  const [erreur, setErreur] = useState("");
+  const [enCours, setEnCours] = useState(false);
+
+  if (erreurLecture) return <p role="alert">{erreurLecture}</p>;
+  if (!etatInitial) return null;
+
+  // Le code de secours reste à l'écran jusqu'à ce qu'il soit noté.
+  if (codeSecours) {
+    return (
+      <Ecran titre="Notez votre code de secours">
+        <p>
+          Recopiez-le sur papier et rangez-le en lieu sûr. Il permet de choisir un nouveau code si vous
+          oubliez le vôtre, et <strong>ne sera plus jamais affiché</strong>.
+        </p>
+        <p className="code-secours">{codeSecours}</p>
+        <button className="principal" onClick={() => (setCodeSecours(""), setOuvert(true))}>
+          J'ai noté mon code de secours
+        </button>
+      </Ecran>
+    );
+  }
+
+  if (ouvert || etatInitial === "ouvert") return children;
+
+  function soumettre(action: (saisie: Record<string, string>) => Promise<void>) {
+    return async (evenement: FormEvent<HTMLFormElement>) => {
+      evenement.preventDefault();
+      const formulaire = evenement.currentTarget;
+      const saisie = Object.fromEntries(new FormData(formulaire)) as Record<string, string>;
+      setEnCours(true);
+      setErreur("");
+      try {
+        await action(saisie);
+      } catch (e) {
+        setErreur(messageDe(e));
+        formulaire.reset();
+        formulaire.querySelector("input")?.focus();
+      } finally {
+        setEnCours(false);
+      }
+    };
+  }
+
+  function confirmer({ code, confirmation }: Record<string, string>) {
+    if (code !== confirmation) throw new Error("Les deux codes sont différents.");
+    return code!;
+  }
+
+  const bas = (libelle: string) => (
+    <>
+      {erreur && <p role="alert">{erreur}</p>}
+      <button className="principal" type="submit" disabled={enCours}>
+        {libelle}
+      </button>
+    </>
+  );
+
+  if (etatInitial === "a_creer") {
+    return (
+      <Ecran titre="Choisissez votre code">
+        <p>Ce code à 4 chiffres sera demandé à chaque ouverture.</p>
+        <form
+          onSubmit={soumettre(async (saisie) => {
+            const { codeSecours } = await window.coeur.creerCode(confirmer(saisie));
+            setCodeSecours(codeSecours);
+          })}
+        >
+          <ChampCode nom="code" libelle="Code" focus />
+          <ChampCode nom="confirmation" libelle="Confirmez le code" />
+          {bas("Créer le code")}
+        </form>
+      </Ecran>
+    );
+  }
+
+  if (oubli) {
+    return (
+      <Ecran titre="Code oublié">
+        <form
+          key="oubli"
+          onSubmit={soumettre(async (saisie) => {
+            const reponse = await window.coeur.reinitialiserCode(saisie.secours!, confirmer(saisie));
+            setCodeSecours(reponse.codeSecours);
+          })}
+        >
+          <label>
+            Code de secours
+            <input name="secours" required autoFocus autoComplete="off" />
+          </label>
+          <ChampCode nom="code" libelle="Nouveau code" />
+          <ChampCode nom="confirmation" libelle="Confirmez le nouveau code" />
+          {bas("Changer le code")}
+        </form>
+        <button className="lien" onClick={() => (setOubli(false), setErreur(""))}>
+          Retour
+        </button>
+      </Ecran>
+    );
+  }
+
+  return (
+    <Ecran titre="Saisissez votre code">
+      <form
+        key="saisie"
+        onSubmit={soumettre(async ({ code }) => {
+          await window.coeur.deverrouiller(code!);
+          setOuvert(true);
+        })}
+      >
+        <ChampCode nom="code" libelle="Code" focus />
+        {bas("Ouvrir")}
+      </form>
+      <button className="lien" onClick={() => (setOubli(true), setErreur(""))}>
+        Code oublié ?
+      </button>
+    </Ecran>
+  );
+}

@@ -3,6 +3,11 @@ import type { Coeur } from "../coeur";
 /** Les opérations du cœur métier que l'interface a le droit d'appeler. */
 export const operations = [
   "accueil",
+  "etatAcces",
+  "creerCode",
+  "deverrouiller",
+  "reinitialiserCode",
+  "changerCode",
   "listerPatients",
   "lirePatient",
   "creerPatient",

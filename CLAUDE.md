@@ -9,6 +9,7 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 - Aucun appel réseau depuis l'application ; polices et images sont embarquées.
 - L'interface n'accède aux données que par le cœur métier (`window.coeur`). Jamais de base ni de fichiers côté interface.
 - Aucune information médicale sur les factures.
+- Toute opération qui lit ou écrit des dossiers passe par `proteger` dans `src/coeur/index.ts` : rien sans le code.
 - Une migration publiée ne se modifie pas : on en ajoute une.
 
 ## Commandes

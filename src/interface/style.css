@@ -260,3 +260,41 @@ textarea {
 .actions {
   align-items: center;
 }
+
+.verrou {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.verrou h1 {
+  margin-top: 32px;
+  font-size: 2rem;
+}
+
+.verrou form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 260px;
+  margin-bottom: 20px;
+}
+
+.verrou input {
+  text-align: center;
+}
+
+.code-secours {
+  padding: 16px 24px;
+  border: 2px dashed var(--ocre);
+  border-radius: 8px;
+  background: var(--jaune);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.4rem;
+  letter-spacing: 1px;
+  user-select: all;
+}
