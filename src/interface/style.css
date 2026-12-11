@@ -160,6 +160,11 @@ button {
   text-decoration: underline;
 }
 
+.lien:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .titre {
   display: flex;
   align-items: center;

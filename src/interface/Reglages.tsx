@@ -4,6 +4,7 @@ import { Comptes } from "./Comptes";
 import { FormulairePraticien } from "./FormulairePraticien";
 import { Restauration } from "./Restauration";
 import { Sauvegarde } from "./Sauvegarde";
+import { TypesSeance } from "./TypesSeance";
 
 export function Reglages({ apresSauvegarde }: { apresSauvegarde: () => void }) {
   const [restauration, setRestauration] = useState(false);
@@ -12,6 +13,7 @@ export function Reglages({ apresSauvegarde }: { apresSauvegarde: () => void }) {
     <>
       <h1>Réglages</h1>
       <FormulairePraticien />
+      <TypesSeance />
       <Sauvegarde apresSauvegarde={apresSauvegarde} />
       <ChangerCode />
       <Comptes />

@@ -61,6 +61,10 @@ Réglages → « Remplaçants » → « Ajouter un remplaçant ». Chacun a son 
 
 Un remplaçant voit et modifie les fiches, saisit ses séances et lit celles des autres. Il n'a accès ni aux factures, ni aux réglages, ni à l'archivage ou la suppression d'un patient. S'il oublie son code, donnez-lui-en un nouveau ; à la fin du remplacement, désactivez son compte.
 
+### Types de consultation
+
+Réglages → « Types de consultation ». Chaque séance peut porter un type (Adulte, Enfant, Bébé…). Vous pouvez en ajouter (« Ajouter un type »), les renommer, les réordonner, les désactiver, et leur donner un tarif proposé : il préremplit la facture, où le montant reste modifiable. Le type n'apparaît jamais sur la facture.
+
 ## 5. Sauvegarder
 
 Sans sauvegarde, une panne du PC fait tout perdre.

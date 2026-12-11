@@ -11,6 +11,7 @@ import type {
   ProjetFacture,
   SaisieFacture,
   Seance,
+  TypeSeance,
   VerificationNumerotation,
 } from "./types";
 
@@ -54,6 +55,7 @@ interface Dependances {
   lirePraticien(): Praticien;
   lirePatient(id: number): Patient;
   lireSeance(id: number): Seance;
+  lireType(id: number): TypeSeance;
 }
 
 export function gestionFactures(
@@ -72,6 +74,7 @@ export function gestionFactures(
     const patient = dependances.lirePatient(seance.patientId);
     const nomPatient = `${patient.prenom} ${patient.nom}`;
     const responsable = `${patient.responsablePrenom} ${patient.responsableNom}`.trim();
+    const tarifDuType = seance.typeId === null ? null : dependances.lireType(seance.typeId).tarifCentimes;
     return {
       destinataire: {
         nom: responsable || nomPatient,
@@ -80,9 +83,9 @@ export function gestionFactures(
         ville: patient.ville,
       },
       patient: nomPatient,
-      // Jamais le motif ni le compte rendu : aucune information médicale sur une facture.
+      // Jamais le motif, le type ni le compte rendu : aucune information médicale sur une facture.
       libelle: `Séance d'ostéopathie du ${dateLongue.format(new Date(`${seance.date}T00:00:00Z`))}`,
-      montantCentimes: dependances.lirePraticien().tarifCentimes,
+      montantCentimes: tarifDuType ?? dependances.lirePraticien().tarifCentimes,
     };
   }
 

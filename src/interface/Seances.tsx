@@ -1,15 +1,17 @@
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
-import type { SaisieSeance, Seance } from "../coeur/types";
+import type { SaisieSeance, Seance, TypeSeance } from "../coeur/types";
 import type { Aller } from "./App";
 import { aujourdhui, formaterJour, messageDe, useDonnee } from "./outils";
 import { useSession } from "./Session";
 
 function FormulaireSeance({
   seance,
+  types,
   enregistrer,
   annuler,
 }: {
   seance?: Seance;
+  types: TypeSeance[];
   enregistrer: (saisie: SaisieSeance) => Promise<void>;
   annuler: () => void;
 }) {
@@ -18,7 +20,8 @@ function FormulaireSeance({
 
   async function envoyer(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
-    const saisie = Object.fromEntries(new FormData(evenement.currentTarget)) as unknown as SaisieSeance;
+    const valeurs = Object.fromEntries(new FormData(evenement.currentTarget)) as Record<string, string>;
+    const saisie = { ...valeurs, typeId: valeurs.typeId ? Number(valeurs.typeId) : null } as unknown as SaisieSeance;
     setEnCours(true);
     try {
       await enregistrer(saisie);
@@ -37,6 +40,19 @@ function FormulaireSeance({
           <input name="date" type="date" required defaultValue={seance?.date ?? aujourdhui()} />
         </label>
         <label>
+          Type de consultation
+          <select name="typeId" defaultValue={seance?.typeId ?? ""}>
+            <option value="">Sans type</option>
+            {types
+              .filter((t) => t.actif || t.id === seance?.typeId)
+              .map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.nom}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label className="large">
           Motif *
           <input name="motif" required autoFocus defaultValue={seance?.motif ?? ""} />
         </label>
@@ -88,10 +104,11 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
       Promise.all([
         window.coeur.listerSeances(patientId),
         estAdmin ? window.coeur.listerFactures(patientId) : [],
+        window.coeur.listerTypesSeance(),
       ]),
     [patientId, version],
   );
-  const [seances, factures] = donnee ?? [];
+  const [seances, factures, types = []] = donnee ?? [];
 
   function terminer() {
     setSaisie(undefined);
@@ -125,6 +142,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
         <FormulaireSeance
           key={seance.id}
           seance={seance}
+          types={types}
           annuler={() => setSaisie(undefined)}
           enregistrer={async (s) => {
             await window.coeur.modifierSeance(seance.id, s);
@@ -136,7 +154,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
     return (
       <details className="seance" key={seance.id}>
         <summary>
-          {formaterJour(seance.date)} · {seance.motif}
+          {[formaterJour(seance.date), seance.typeNom, seance.motif].filter(Boolean).join(" · ")}
         </summary>
         {seance.praticienId !== compte.id && <p>Séance faite par {seance.praticienNom}</p>}
         <p className="texte-libre">{seance.compteRendu || "Pas de compte rendu."}</p>
@@ -187,8 +205,10 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
       <h2>Séances</h2>
       {erreur && <p role="alert">{erreur}</p>}
       {erreurSuppression && <p role="alert">{erreurSuppression}</p>}
-      {saisie === "nouvelle" && (
+      {/* Attendre les types : le choix ne doit pas changer sous la saisie. */}
+      {saisie === "nouvelle" && donnee && (
         <FormulaireSeance
+          types={types}
           annuler={() => setSaisie(undefined)}
           enregistrer={async (s) => {
             await window.coeur.creerSeance(patientId, s);

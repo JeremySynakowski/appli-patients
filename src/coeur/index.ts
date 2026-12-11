@@ -10,6 +10,7 @@ import { gestionReglements } from "./reglements";
 import { restaurer } from "./restauration";
 import { gestionSauvegarde, type Coffre } from "./sauvegarde";
 import { gestionSeances } from "./seances";
+import { gestionTypesSeance } from "./typesSeance";
 import type { Accueil } from "./types";
 
 export type { Coffre } from "./sauvegarde";
@@ -49,7 +50,9 @@ export function ouvrirCoeur({
   const comptes = gestionComptes(base, reglages);
   const acces = gestionAcces(base, reglages, comptes);
   const patients = gestionPatients(base, horloge);
+  const typesSeance = gestionTypesSeance(base);
   const seances = gestionSeances(base, {
+    lireType: typesSeance.lire,
     lirePatient: patients.lirePatient,
     lireCompte: comptes.lire,
     compteConnecte: acces.compte,
@@ -60,6 +63,7 @@ export function ouvrirCoeur({
     lirePraticien: praticien.lirePraticien,
     lirePatient: patients.lirePatient,
     lireSeance: seances.lireSeance,
+    lireType: typesSeance.lire,
   });
   const reglements = gestionReglements(base, horloge, factures);
   const { archiverPatient, reactiverPatient, supprimerPatient, ...fiches } = patients;
@@ -72,6 +76,7 @@ export function ouvrirCoeur({
     // Tout ce qui touche aux dossiers n'est disponible qu'une fois déverrouillé.
     ...proteger(fiches, acces.exigerOuvert),
     ...proteger(operationsSeances, acces.exigerOuvert),
+    ...proteger({ listerTypesSeance: typesSeance.lister }, acces.exigerOuvert),
     // Le reste est réservé au titulaire.
     ...proteger(retraits, acces.exigerAdmin),
     ...proteger(praticien, acces.exigerAdmin),
@@ -79,6 +84,7 @@ export function ouvrirCoeur({
     ...proteger(reglements, acces.exigerAdmin),
     ...proteger(sauvegarde, acces.exigerAdmin),
     ...proteger(comptes.administration, acces.exigerAdmin),
+    ...proteger(typesSeance.administration, acces.exigerAdmin),
     /**
      * Appelée en quittant : sauvegarde si une session a été ouverte. Ne lève jamais
      * d'erreur, pour ne pas empêcher la fermeture ; rend le message d'échec, ou "".
