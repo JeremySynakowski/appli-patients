@@ -1,0 +1,109 @@
+# Appli Patients — notice d'installation et de protection des données
+
+Vos dossiers restent sur votre PC. L'application n'envoie rien sur internet : leur protection, et leur sauvegarde, reposent sur vous. Cette notice dit comment faire.
+
+**À faire le premier jour**
+
+1. Installer l'application.
+2. Activer le chiffrement du disque Windows.
+3. Choisir votre code et noter le code de secours.
+4. Configurer la sauvegarde sur une clé USB ou un disque externe.
+
+## 1. Installer
+
+1. Récupérez le fichier `Appli-Patients-Installation-x.y.z.exe` (page [Releases](../../../releases) du projet, ou transmis par la personne qui s'occupe de l'application).
+2. Double-cliquez dessus.
+3. Si Windows affiche « Windows a protégé votre ordinateur » : cliquez sur « Informations complémentaires », puis « Exécuter quand même ». Ce message apparaît parce que l'application n'est pas signée. Ne le faites que pour un fichier dont vous connaissez la provenance.
+
+Un raccourci « Appli Patients » est ajouté sur le Bureau.
+
+## 2. Mettre à jour
+
+1. Faites une sauvegarde (Réglages → « Sauvegarder maintenant »).
+2. Fermez l'application.
+3. Lancez l'installateur de la nouvelle version.
+
+Vos données sont conservées. Il n'y a rien à désinstaller avant.
+
+## 3. Chiffrer le disque du PC
+
+Le code à 4 chiffres empêche d'ouvrir l'application, mais **ne chiffre pas les fichiers du PC**. En cas de vol, c'est le chiffrement de Windows qui protège vos dossiers. Activez l'une de ces deux options.
+
+**Chiffrement de l'appareil** (la plupart des PC récents, y compris Windows Famille)
+
+- Windows 11 : Paramètres → Confidentialité et sécurité → Chiffrement de l'appareil → Activé.
+- Windows 10 : Paramètres → Mise à jour et sécurité → Chiffrement de l'appareil → Activer.
+
+**BitLocker** (Windows Professionnel)
+
+1. Dans le menu Démarrer, cherchez « Gérer BitLocker ».
+2. En face du disque C:, cliquez sur « Activer BitLocker » et suivez les étapes.
+
+Dans les deux cas, **conservez la clé de récupération** que Windows propose d'enregistrer, ailleurs que sur ce PC. Sans elle, une panne peut rendre le disque illisible.
+
+Si aucune des deux options n'apparaît, votre PC ou votre version de Windows ne la permet pas : demandez conseil avant d'y saisir de vrais dossiers.
+
+Protégez aussi votre session Windows par un mot de passe, et verrouillez-la (touches Windows + L) quand vous vous éloignez. L'application ne se verrouille qu'à sa fermeture.
+
+## 4. Code d'accès et code de secours
+
+Au premier lancement, vous choisissez un **code à 4 chiffres**, demandé à chaque ouverture. L'application affiche ensuite un **code de secours**, une seule fois.
+
+- Recopiez le code de secours sur papier et rangez-le loin du PC.
+- **Code oublié ?** Sur l'écran d'ouverture, cliquez sur « Code oublié ? », saisissez le code de secours et choisissez un nouveau code. Un **nouveau** code de secours vous est donné : notez-le, l'ancien ne marche plus.
+- Pour changer de code : Réglages → « Code d'accès ».
+
+Si vous perdez à la fois le code et le code de secours, l'application ne peut plus être ouverte.
+
+## 5. Sauvegarder
+
+Sans sauvegarde, une panne du PC fait tout perdre.
+
+1. Branchez une clé USB ou un disque externe.
+2. Réglages → « Sauvegarde » → « Choisir… » et désignez un dossier sur ce support.
+3. Choisissez un mot de passe d'au moins 8 caractères.
+4. Cliquez sur « Activer la sauvegarde ».
+
+**Notez ce mot de passe sur papier.** Sans lui, une sauvegarde ne peut pas être relue, et personne ne peut le retrouver.
+
+Ensuite :
+
+- une sauvegarde est faite à chaque fermeture de l'application, si le support est branché ;
+- « Sauvegarder maintenant » en fait une à tout moment ;
+- les 30 dernières sont conservées ;
+- un bandeau vous prévient si une sauvegarde échoue, ou si aucune n'a réussi depuis plus de 7 jours.
+
+Les sauvegardes sont chiffrées. Rangez le support à l'écart du PC : un vol ou un incendie ne doit pas emporter les deux.
+
+## 6. Restaurer
+
+Pour retrouver vos dossiers sur un nouveau PC, ou après un problème.
+
+1. Branchez le support de sauvegarde.
+2. Sur un PC où l'application vient d'être installée : cliquez sur « J'ai une sauvegarde à restaurer ». Sinon : Réglages → « Restaurer une sauvegarde… ».
+3. Choisissez le fichier `.sauvegarde` le plus récent (la date est dans son nom) et saisissez le mot de passe de sauvegarde.
+4. Cliquez sur « Restaurer cette sauvegarde ».
+5. Ouvrez avec le code **que vous utilisiez au moment de cette sauvegarde** (son code de secours est celui de la même époque).
+6. L'application vous demande le numéro de la prochaine facture. Si vous avez remis des factures après la date de la sauvegarde, indiquez le numéro qui suit la dernière remise : un numéro ne doit jamais servir deux fois.
+
+Les données qui étaient sur le PC avant la restauration sont remplacées ; une copie en est gardée.
+
+Essayez une restauration une fois, au calme : c'est la seule façon de savoir que vos sauvegardes fonctionnent.
+
+## 7. Archiver ou supprimer un patient
+
+- **Archiver** retire le patient de la liste courante. Son dossier reste consultable (« Voir les patients archivés ») et peut être réactivé.
+- **Supprimer définitivement** efface sa fiche, ses antécédents et ses séances. Les factures déjà émises sont conservées.
+
+Avant de supprimer, vérifiez la durée pendant laquelle vous devez conserver ses dossiers.
+
+Après une suppression, le dossier existe encore :
+
+- dans les sauvegardes faites auparavant, jusqu'à ce que 30 sauvegardes plus récentes les aient remplacées (ou que vous les effaciez) ;
+- dans les copies de sécurité que l'application fait sur le PC avant une mise à jour ou une restauration. Pour les effacer : tapez `%APPDATA%\Appli Patients\donnees\copies` dans la barre d'adresse de l'Explorateur et supprimez les fichiers de ce dossier. Ne touchez à rien d'autre dans `donnees`.
+
+## 8. Où sont les données
+
+Dans `%APPDATA%\Appli Patients\donnees`, sur ce PC. Désinstaller l'application ne les efface pas.
+
+Ne copiez pas ce dossier à la main pour sauvegarder, et n'envoyez ces fichiers à personne : utilisez la sauvegarde de l'application.
