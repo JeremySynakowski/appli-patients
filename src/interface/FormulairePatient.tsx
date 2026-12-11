@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { ChampsPatient, Patient, SaisiePatient } from "../coeur/types";
 import type { Aller } from "./App";
-import { formaterJour, messageDe, useDonnee } from "./outils";
+import { antecedents, formaterJour, messageDe, sexes, useDonnee } from "./outils";
 
 type Champ = keyof ChampsPatient;
 
@@ -58,14 +58,21 @@ export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) 
         <fieldset>
           <legend>Identité</legend>
           {champ("nom", "Nom", "text", true)}
+          {champ("nomNaissance", "Nom de naissance")}
           {champ("prenom", "Prénom", "text", true)}
           {champ("dateNaissance", "Date de naissance", "date")}
+          <label>
+            Sexe
+            <select name="sexe" defaultValue={patient?.sexe ?? ""}>
+              <option value="">Non précisé</option>
+              <option value="F">{sexes.F}</option>
+              <option value="M">{sexes.M}</option>
+            </select>
+          </label>
           {champ("profession", "Profession")}
         </fieldset>
         <fieldset>
           <legend>Coordonnées</legend>
-          {champ("adresse", "Adresse")}
-          {champ("codePostal", "Code postal")}
           {champ("ville", "Ville")}
           {champ("telephone", "Téléphone", "tel")}
           {champ("email", "E-mail", "email")}
@@ -78,10 +85,12 @@ export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) 
         </fieldset>
         <fieldset>
           <legend>Antécédents</legend>
-          <label className="large">
-            Antécédents médicaux
-            <textarea name="antecedents" rows={6} defaultValue={patient?.antecedents ?? ""} />
-          </label>
+          {antecedents.map(([nom, libelle]) => (
+            <label className="large" key={nom}>
+              {libelle}
+              <textarea name={nom} rows={3} defaultValue={patient?.[nom] ?? ""} />
+            </label>
+          ))}
         </fieldset>
 
         {doublons.length > 0 && (

@@ -61,16 +61,16 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
         <fieldset>
           <legend>Destinataire : {projet.destinataire.nom}</legend>
           <label className="large">
-            Adresse
-            <input name="adresse" required defaultValue={projet.destinataire.adresse} />
+            Adresse (facultative)
+            <input name="adresse" defaultValue={projet.destinataire.adresse} />
           </label>
           <label>
             Code postal
-            <input name="codePostal" required defaultValue={projet.destinataire.codePostal} />
+            <input name="codePostal" defaultValue={projet.destinataire.codePostal} />
           </label>
           <label>
             Ville
-            <input name="ville" required defaultValue={projet.destinataire.ville} />
+            <input name="ville" defaultValue={projet.destinataire.ville} />
           </label>
         </fieldset>
         <fieldset>

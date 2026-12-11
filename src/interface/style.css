@@ -284,6 +284,52 @@ textarea {
   font-size: 1.05rem;
 }
 
+/* Reste visible quand on descend dans la fiche. */
+.entete-fiche {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: 810px;
+  padding: 12px 0;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--peche);
+  background: var(--creme);
+}
+
+.entete-fiche h1,
+.entete-fiche p {
+  margin: 0;
+}
+
+summary {
+  cursor: pointer;
+}
+
+summary h2,
+summary h3 {
+  display: inline-block;
+  margin: 8px 0;
+}
+
+details.section,
+details.annee {
+  padding-bottom: 8px;
+}
+
+.seance {
+  padding: 10px 0;
+  border-top: 1px solid var(--peche);
+}
+
+.seance .actions {
+  margin-top: 8px;
+}
+
 .large {
   grid-column: 1 / -1;
 }

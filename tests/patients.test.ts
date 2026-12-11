@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { coeurNeuf } from "./aide";
+import { coeurAncien, coeurNeuf } from "./aide";
 
 test("une fiche créée avec nom et prénom se relit, les autres champs restant vides", () => {
   const coeur = coeurNeuf();
@@ -10,14 +10,21 @@ test("une fiche créée avec nom et prénom se relit, les autres champs restant 
     id,
     nom: "Durand",
     prenom: "Camille",
+    nomNaissance: "",
     dateNaissance: "",
+    ageEnMois: null,
+    sexe: "",
     adresse: "",
     codePostal: "",
     ville: "",
     telephone: "",
     email: "",
     profession: "",
-    antecedents: "",
+    antecedentsMedicaux: "",
+    antecedentsChirurgicaux: "",
+    antecedentsTraumatiques: "",
+    antecedentsFamiliaux: "",
+    traitements: "",
     responsableNom: "",
     responsablePrenom: "",
     responsableTelephone: "",
@@ -29,15 +36,19 @@ test("tous les champs saisis sont conservés, sans espaces superflus", () => {
   const coeur = coeurNeuf();
   const saisie = {
     nom: "Petit",
+    nomNaissance: "Martin",
     prenom: "Noa",
     dateNaissance: "2020-05-17",
-    adresse: "3 rue des Lilas",
-    codePostal: "69001",
+    sexe: "F" as const,
     ville: "Lyon",
     telephone: "06 00 00 00 00",
     email: "famille.petit@example.org",
     profession: "Élève",
-    antecedents: "Naissance par forceps.\nOtites répétées.",
+    antecedentsMedicaux: "Naissance par forceps.\nOtites répétées.",
+    antecedentsChirurgicaux: "Végétations.",
+    antecedentsTraumatiques: "Chute de vélo.",
+    antecedentsFamiliaux: "Scoliose maternelle.",
+    traitements: "Vitamine D.",
     responsableNom: "Petit",
     responsablePrenom: "Alix",
     responsableTelephone: "06 11 11 11 11",
@@ -45,7 +56,7 @@ test("tous les champs saisis sont conservés, sans espaces superflus", () => {
 
   const { id } = coeur.creerPatient({ ...saisie, nom: "  Petit ", ville: "Lyon  " });
 
-  expect(coeur.lirePatient(id)).toEqual({ id, ...saisie, archive: false });
+  expect(coeur.lirePatient(id)).toEqual({ id, ...saisie, adresse: "", codePostal: "", ageEnMois: 78, archive: false });
 });
 
 test.each([
@@ -108,4 +119,35 @@ test("une fiche n'est pas son propre doublon, et un doublon n'empêche pas la cr
   expect(coeur.chercherDoublons(saisie, premier.id)).toEqual([]);
   coeur.creerPatient(saisie);
   expect(coeur.listerPatients()).toHaveLength(2);
+});
+
+test("une fiche d'avant le remaniement garde son adresse, et ses antécédents deviennent médicaux", () => {
+  const coeur = coeurAncien(`INSERT INTO patient (id, nom, prenom, date_naissance, adresse, code_postal, ville,
+      telephone, email, profession, antecedents, responsable_nom, responsable_prenom, responsable_telephone)
+    VALUES (1, 'Durand', 'Camille', '', '3 rue des Lilas', '69002', 'Lyon', '', '', '', 'Asthme', '', '', '')`);
+
+  expect(coeur.lirePatient(1)).toMatchObject({ antecedentsMedicaux: "Asthme", antecedentsChirurgicaux: "" });
+
+  coeur.modifierPatient(1, { ...coeur.lirePatient(1), ville: "Paris" });
+
+  expect(coeur.lirePatient(1)).toMatchObject({ adresse: "3 rue des Lilas", codePostal: "69002", ville: "Paris" });
+});
+
+test.each([
+  ["2026-12-11", 0],
+  ["2026-11-12", 0],
+  ["2026-11-11", 1],
+  ["1990-12-12", 431],
+  ["1990-12-11", 432],
+  ["", null],
+])("né le « %s », l'âge au 11 décembre 2026 est de %s mois", (dateNaissance, ageEnMois) => {
+  const coeur = coeurNeuf("2026-12-11T09:00:00Z");
+
+  expect(coeur.creerPatient({ nom: "Durand", prenom: "Camille", dateNaissance }).ageEnMois).toBe(ageEnMois);
+});
+
+test("un sexe inconnu est refusé", () => {
+  const saisie = { nom: "Durand", prenom: "Camille", sexe: "X" as "F" };
+
+  expect(() => coeurNeuf().creerPatient(saisie)).toThrow("Le sexe n'est pas valide.");
 });
