@@ -21,4 +21,12 @@ export const migrations: readonly string[] = [
     responsable_prenom TEXT NOT NULL,
     responsable_telephone TEXT NOT NULL
   )`,
+  `CREATE TABLE seance (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    patient_id INTEGER NOT NULL REFERENCES patient (id),
+    date TEXT NOT NULL,
+    motif TEXT NOT NULL,
+    compte_rendu TEXT NOT NULL
+  );
+  CREATE INDEX seance_par_patient ON seance (patient_id, date)`,
 ];

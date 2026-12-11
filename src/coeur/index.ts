@@ -1,9 +1,10 @@
 import { ouvrirBase } from "./base";
 import { migrations as migrationsDuProduit } from "./migrations";
 import { gestionPatients } from "./patients";
+import { gestionSeances } from "./seances";
 import type { Accueil } from "./types";
 
-export type { Accueil, Patient, SaisiePatient } from "./types";
+export type { Accueil, Patient, SaisiePatient, SaisieSeance, Seance } from "./types";
 
 export interface OptionsCoeur {
   dossierDonnees: string;
@@ -25,8 +26,11 @@ export function ouvrirCoeur({
     .prepare("INSERT OR IGNORE INTO reglage (cle, valeur) VALUES ('mise_en_service', ?)")
     .run(horloge().toISOString());
 
+  const patients = gestionPatients(base, horloge);
+
   return {
-    ...gestionPatients(base, horloge),
+    ...patients,
+    ...gestionSeances(base, patients.lirePatient),
     accueil(): Accueil {
       const ligne = base.prepare("SELECT valeur FROM reglage WHERE cle = 'mise_en_service'").get();
       return { miseEnService: String(ligne?.valeur) };

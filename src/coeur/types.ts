@@ -24,3 +24,14 @@ export interface Patient {
 
 /** Ce que l'on saisit : seuls le nom et le prénom sont obligatoires. */
 export type SaisiePatient = Pick<Patient, "nom" | "prenom"> & Partial<Omit<Patient, "id">>;
+
+export interface Seance {
+  id: number;
+  patientId: number;
+  /** AAAA-MM-JJ. */
+  date: string;
+  motif: string;
+  compteRendu: string;
+}
+
+export type SaisieSeance = Pick<Seance, "date" | "motif"> & Partial<Pick<Seance, "compteRendu">>;
