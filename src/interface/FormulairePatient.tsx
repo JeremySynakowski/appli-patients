@@ -90,7 +90,7 @@ export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) 
             {doublons
               .map((d) => `${d.prenom} ${d.nom} ${formaterJour(d.dateNaissance)}`.trim())
               .join(", ")}
-            . Enregistrez à nouveau pour créer quand même cette fiche.
+            . Enregistrez à nouveau pour {id === undefined ? "créer" : "modifier"} quand même cette fiche.
           </div>
         )}
         {erreur && <p role="alert">{erreur}</p>}
