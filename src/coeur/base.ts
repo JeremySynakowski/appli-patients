@@ -42,7 +42,8 @@ function migrer(
     base.exec(`PRAGMA user_version = ${migrations.length}`);
     base.exec("COMMIT");
   } catch (erreur) {
-    base.exec("ROLLBACK");
+    // SQLite annule parfois de lui-même (disque plein) : ne pas masquer l'erreur d'origine.
+    if (base.isTransaction) base.exec("ROLLBACK");
     throw erreur;
   }
 }
