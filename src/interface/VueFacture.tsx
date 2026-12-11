@@ -1,10 +1,13 @@
 import { useState } from "react";
 import logo from "../../assets/logo.webp";
 import type { Aller } from "./App";
+import { Reglement } from "./Reglement";
 import { formaterJour, formaterMontant, messageDe, useDonnee } from "./outils";
 
 export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
-  const { donnee: facture, erreur } = useDonnee(() => window.coeur.lireFacture(id), [id]);
+  // Change après un règlement, pour relire la facture.
+  const [version, setVersion] = useState(0);
+  const { donnee: facture, erreur } = useDonnee(() => window.coeur.lireFacture(id), [id, version]);
   const [message, setMessage] = useState("");
   const [echec, setEchec] = useState("");
   const [confirmation, setConfirmation] = useState(false);
@@ -116,6 +119,7 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
         </table>
         <p>{facture.mentionTva}</p>
       </article>
+      <Reglement facture={facture} apres={() => setVersion(version + 1)} />
       {confirmation && (
         <div className="actions non-imprime" role="alert">
           <span>Annuler la facture {facture.numero} par un avoir ? C'est définitif.</span>

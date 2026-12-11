@@ -74,6 +74,7 @@ test("une facture émise porte son numéro, les parties, le montant et la mentio
     seanceId,
     annule: null,
     annuleePar: null,
+    reglement: null,
   });
 });
 

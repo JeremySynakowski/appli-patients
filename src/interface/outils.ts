@@ -52,3 +52,13 @@ export function formaterMontant(centimes: number): string {
 export function enCentimes(saisie: string): number {
   return Math.round(Number(saisie.replace(",", ".")) * 100);
 }
+
+export const modesDeReglement = {
+  especes: "Espèces",
+  cheque: "Chèque",
+  carte: "Carte",
+  virement: "Virement",
+} as const;
+
+/** La date du jour sur ce poste, au format AAAA-MM-JJ. */
+export const aujourdhui = () => new Date().toLocaleDateString("sv-SE");
