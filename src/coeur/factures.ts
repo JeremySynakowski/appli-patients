@@ -4,7 +4,9 @@ import { estFacturee } from "./enVigueur";
 import { verifierMontant } from "./praticien";
 import type { Reglages } from "./reglages";
 import type {
+  Compte,
   Facture,
+  FactureDeSeance,
   ModeReglement,
   Patient,
   Praticien,
@@ -21,6 +23,7 @@ const dateLongue = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZon
 const selection = `SELECT f.id, f.numero, f.date_emission AS dateEmission, f.praticien, f.destinataire,
   f.patient, f.libelle, f.montant_centimes AS montantCentimes, f.mention_tva AS mentionTva,
   f.patient_id AS patientId, f.seance_id AS seanceId, f.praticien_id AS praticienId,
+  f.remplacant,
   annulee.id AS annuleId, annulee.numero AS annuleNumero,
   avoir.id AS avoirId, avoir.numero AS avoirNumero,
   reglement.date AS reglementDate, reglement.mode AS reglementMode
@@ -57,6 +60,7 @@ type Contenu = Pick<
   | "patientId"
   | "seanceId"
   | "praticienId"
+  | "remplacant"
 > & { annuleId: number | null };
 
 interface Dependances {
@@ -64,6 +68,8 @@ interface Dependances {
   lirePatient(id: number): Patient;
   lireSeance(id: number): Seance;
   lireType(id: number): TypeSeance;
+  lireCompte(id: number): Compte;
+  compteConnecte(): Compte;
 }
 
 export function gestionFactures(
@@ -73,9 +79,16 @@ export function gestionFactures(
   dependances: Dependances,
 ) {
   const anneeEnCours = () => Number(jour(horloge()).slice(0, 4));
+  /** Le titulaire voit tout ; un remplaçant seulement ce qui vient de ses séances. */
+  function aLeDroit(praticienId: number): boolean {
+    const compte = dependances.compteConnecte();
+    return compte.role === "admin" || compte.id === praticienId;
+  }
+
   /** Ce que porterait la facture d'une séance pas encore facturée. */
   function preparerFacture(seanceId: number): ProjetFacture {
     const seance = dependances.lireSeance(seanceId);
+    if (!aLeDroit(seance.praticienId)) throw new Error("Un remplaçant ne facture que ses propres séances.");
     if (estFacturee(base, seanceId)) {
       throw new Error("Cette séance a déjà été facturée.");
     }
@@ -100,7 +113,11 @@ export function gestionFactures(
   function lireFacture(id: number): Facture {
     const ligne = base.prepare(`${selection} WHERE f.id = ?`).get(id);
     if (!ligne) throw new Error("Facture introuvable.");
-    return depuisLigne(ligne);
+    const facture = depuisLigne(ligne);
+    if (!aLeDroit(facture.praticienId)) {
+      throw new Error("Un remplaçant ne voit que les factures de ses propres séances.");
+    }
+    return facture;
   }
 
   /** Le plus grand rang de l'année plus un, ou celui fixé après une restauration s'il est plus loin. */
@@ -129,8 +146,9 @@ export function gestionFactures(
       const { lastInsertRowid } = base
         .prepare(
           `INSERT INTO facture (annee, rang, numero, date_emission, praticien, destinataire,
-            patient, libelle, montant_centimes, mention_tva, patient_id, seance_id, annule_id, praticien_id)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            patient, libelle, montant_centimes, mention_tva, patient_id, seance_id, annule_id, praticien_id,
+            remplacant)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           annee,
@@ -147,6 +165,7 @@ export function gestionFactures(
           contenu.seanceId,
           contenu.annuleId,
           contenu.praticienId,
+          contenu.remplacant,
         );
       base.exec("COMMIT");
       return lireFacture(Number(lastInsertRowid));
@@ -189,6 +208,17 @@ export function gestionFactures(
         .map(depuisLigne);
     },
 
+    /** Pour l'historique d'un patient : les séances déjà facturées, parmi celles qu'on peut facturer. */
+    facturesDesSeances(patientId: number): FactureDeSeance[] {
+      const lignes = base
+        .prepare(`${selection} WHERE f.patient_id = ? ORDER BY f.annee DESC, f.rang DESC`)
+        .all(patientId)
+        .map(depuisLigne);
+      return lignes
+        .filter((f) => f.seanceId !== null && !f.annule && !f.annuleePar && aLeDroit(f.praticienId))
+        .map((f) => ({ id: f.id, numero: f.numero, seanceId: f.seanceId! }));
+    },
+
     /** Émet la facture. Elle ne pourra plus être modifiée, seulement annulée par un avoir. */
     emettreFacture(seanceId: number, saisie: SaisieFacture): Facture {
       exigerNumerotationConfirmee();
@@ -206,6 +236,7 @@ export function gestionFactures(
       return numeroter(() => {
         const projet = preparerFacture(seanceId);
         const { patientId, praticienId } = dependances.lireSeance(seanceId);
+        const auteur = dependances.lireCompte(praticienId);
         return {
           praticien,
           destinataire: { nom: projet.destinataire.nom, ...adresse },
@@ -215,6 +246,7 @@ export function gestionFactures(
           mentionTva,
           patientId,
           praticienId,
+          remplacant: auteur.role === "remplacant" ? auteur.nom : "",
           seanceId,
           annuleId: null,
         };

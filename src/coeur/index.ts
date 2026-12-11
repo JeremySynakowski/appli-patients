@@ -65,11 +65,16 @@ export function ouvrirCoeur({
     lirePatient: patients.lirePatient,
     lireSeance: seances.lireSeance,
     lireType: typesSeance.lire,
+    lireCompte: comptes.lire,
+    compteConnecte: acces.compte,
   });
   const reglements = gestionReglements(base, horloge, factures);
   const compta = gestionCompta({ listerFactures: factures.listerFactures, listerComptes: comptes.lister });
   const { archiverPatient, reactiverPatient, supprimerPatient, ...fiches } = patients;
   const retraits = { archiverPatient, reactiverPatient, supprimerPatient };
+  // Ouvertes aux remplaçants pour leurs propres séances : le droit est vérifié dans les factures.
+  const { preparerFacture, emettreFacture, lireFacture, facturesDesSeances, ...gestionDesFactures } = factures;
+  const facturation = { preparerFacture, emettreFacture, lireFacture, facturesDesSeances };
   // Réservée au cœur : l'interface n'a pas à l'appeler.
   const { lireSeance: _, ...operationsSeances } = seances;
 
@@ -79,10 +84,11 @@ export function ouvrirCoeur({
     ...proteger(fiches, acces.exigerOuvert),
     ...proteger(operationsSeances, acces.exigerOuvert),
     ...proteger({ listerTypesSeance: typesSeance.lister }, acces.exigerOuvert),
+    ...proteger(facturation, acces.exigerOuvert),
     // Le reste est réservé au titulaire.
     ...proteger(retraits, acces.exigerAdmin),
     ...proteger(praticien, acces.exigerAdmin),
-    ...proteger(factures, acces.exigerAdmin),
+    ...proteger(gestionDesFactures, acces.exigerAdmin),
     ...proteger(reglements, acces.exigerAdmin),
     ...proteger(compta, acces.exigerAdmin),
     ...proteger(sauvegarde, acces.exigerAdmin),

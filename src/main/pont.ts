@@ -45,6 +45,7 @@ export const operations = [
   "emettreFacture",
   "listerFactures",
   "lireFacture",
+  "facturesDesSeances",
   "annulerFacture",
   "enregistrerReglement",
   "facturesEnAttente",

@@ -138,6 +138,8 @@ export interface Facture {
   seanceId: number | null;
   /** Le compte de la personne qui a fait la séance. */
   praticienId: number;
+  /** Le nom du remplaçant qui a fait la séance ; vide pour une séance du titulaire. */
+  remplacant: string;
   /** Renseigné sur un avoir : la facture qu'il annule. */
   annule: ReferenceFacture | null;
   /** Renseigné sur une facture annulée : l'avoir correspondant. */
@@ -190,6 +192,11 @@ export interface Compta {
     factureCentimes: number;
     encaisseCentimes: number;
   }>;
+}
+
+/** La facture en vigueur d'une séance. */
+export interface FactureDeSeance extends ReferenceFacture {
+  seanceId: number;
 }
 
 export interface ReferenceFacture {

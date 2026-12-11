@@ -103,7 +103,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
     () =>
       Promise.all([
         window.coeur.listerSeances(patientId),
-        estAdmin ? window.coeur.listerFactures(patientId) : [],
+        window.coeur.facturesDesSeances(patientId),
         window.coeur.listerTypesSeance(),
       ]),
     [patientId, version],
@@ -134,8 +134,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
   }
 
   function ligne(seance: Seance) {
-    // La facture en vigueur : ni un avoir, ni annulée par un avoir.
-    const facture = factures?.find((f) => f.seanceId === seance.id && !f.annule && !f.annuleePar);
+    const facture = factures?.find((f) => f.seanceId === seance.id);
     const modifiable = estAdmin || seance.praticienId === compte.id;
     if (saisie === seance.id) {
       return (
@@ -173,7 +172,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
           saisie === undefined &&
           modifiable && (
             <div className="actions">
-              {!estAdmin ? null : facture ? (
+              {facture ? (
                 <button className="lien" onClick={() => aller({ nom: "facture", id: facture.id })}>
                   Facture {facture.numero}
                 </button>
