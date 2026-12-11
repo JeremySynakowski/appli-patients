@@ -60,9 +60,16 @@ export interface Seance {
   /** Le type de consultation ; rien pour une séance saisie sans. */
   typeId: number | null;
   typeNom: string;
+  /** HH:MM, ou vide. */
+  heure: string;
+  /** Douleur de 0 à 10 sur l'échelle visuelle analogique, ou rien. */
+  evaAvant: number | null;
+  evaApres: number | null;
+  importante: boolean;
 }
 
-export type SaisieSeance = Pick<Seance, "date" | "motif"> & Partial<Pick<Seance, "compteRendu" | "typeId">>;
+export type SaisieSeance = Pick<Seance, "date" | "motif"> &
+  Partial<Pick<Seance, "compteRendu" | "typeId" | "heure" | "evaAvant" | "evaApres" | "importante">>;
 
 export interface TypeSeance {
   id: number;

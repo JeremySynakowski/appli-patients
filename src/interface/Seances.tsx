@@ -21,7 +21,14 @@ function FormulaireSeance({
   async function envoyer(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
     const valeurs = Object.fromEntries(new FormData(evenement.currentTarget)) as Record<string, string>;
-    const saisie = { ...valeurs, typeId: valeurs.typeId ? Number(valeurs.typeId) : null } as unknown as SaisieSeance;
+    const nombre = (valeur?: string) => (valeur ? Number(valeur) : null);
+    const saisie = {
+      ...valeurs,
+      typeId: nombre(valeurs.typeId),
+      evaAvant: nombre(valeurs.evaAvant),
+      evaApres: nombre(valeurs.evaApres),
+      importante: "importante" in valeurs,
+    } as unknown as SaisieSeance;
     setEnCours(true);
     try {
       await enregistrer(saisie);
@@ -40,6 +47,10 @@ function FormulaireSeance({
           <input name="date" type="date" required defaultValue={seance?.date ?? aujourdhui()} />
         </label>
         <label>
+          Heure
+          <input name="heure" type="time" defaultValue={seance?.heure ?? ""} />
+        </label>
+        <label>
           Type de consultation
           <select name="typeId" defaultValue={seance?.typeId ?? ""}>
             <option value="">Sans type</option>
@@ -56,6 +67,21 @@ function FormulaireSeance({
           Motif *
           <input name="motif" required autoFocus defaultValue={seance?.motif ?? ""} />
         </label>
+        {(
+          [
+            ["evaAvant", "EVA avant (0 à 10)"],
+            ["evaApres", "EVA après (0 à 10)"],
+          ] as const
+        ).map(([nom, libelle]) => (
+          <label key={nom}>
+            {libelle}
+            <input name={nom} type="number" min="0" max="10" step="1" defaultValue={seance?.[nom] ?? ""} />
+          </label>
+        ))}
+        <label className="case large">
+          <input name="importante" type="checkbox" defaultChecked={seance?.importante} />
+          Séance importante
+        </label>
         <label className="large">
           Compte rendu
           <textarea name="compteRendu" rows={8} defaultValue={seance?.compteRendu ?? ""} />
@@ -71,6 +97,45 @@ function FormulaireSeance({
         </div>
       </fieldset>
     </form>
+  );
+}
+
+const eva = (valeur: number | null) => (valeur === null ? "—" : `${valeur}/10`);
+
+/** La douleur d'une séance à l'autre, dans l'ordre du temps. */
+function EvolutionEva({ seances }: { seances: Seance[] }) {
+  const mesurees = seances.filter((s) => s.evaAvant !== null || s.evaApres !== null).reverse();
+  if (mesurees.length === 0) return null;
+  return (
+    <details className="carte section" open>
+      <summary>
+        <h3>Évolution de la douleur (EVA)</h3>
+      </summary>
+      <table className="lecture">
+        <thead>
+          <tr>
+            <th scope="col">Séance</th>
+            <th scope="col">Avant</th>
+            <th scope="col">Après</th>
+          </tr>
+        </thead>
+        <tbody>
+          {mesurees.map((s) => (
+            <tr key={s.id}>
+              <td>{formaterJour(s.date)}</td>
+              {[s.evaAvant, s.evaApres].map((valeur, i) => (
+                <td key={i}>
+                  <span className="eva">
+                    <meter min={0} max={10} value={valeur ?? 0} aria-hidden="true" />
+                    {eva(valeur)}
+                  </span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
   );
 }
 
@@ -151,11 +216,19 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
       );
     }
     return (
-      <details className="seance" key={seance.id}>
+      <details className={seance.importante ? "seance importante" : "seance"} key={seance.id}>
         <summary>
-          {[formaterJour(seance.date), seance.typeNom, seance.motif].filter(Boolean).join(" · ")}
+          {seance.importante && <strong>★ Importante · </strong>}
+          {[formaterJour(seance.date), seance.heure.replace(":", " h "), seance.typeNom, seance.motif]
+            .filter(Boolean)
+            .join(" · ")}
         </summary>
         {seance.praticienId !== compte.id && <p>Séance faite par {seance.praticienNom}</p>}
+        {(seance.evaAvant !== null || seance.evaApres !== null) && (
+          <p>
+            EVA avant : {eva(seance.evaAvant)} · après : {eva(seance.evaApres)}
+          </p>
+        )}
         <p className="texte-libre">{seance.compteRendu || "Pas de compte rendu."}</p>
         {aSupprimer === seance.id ? (
           <div className="actions" role="alert">
@@ -216,6 +289,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
         />
       )}
       {seances?.length === 0 && saisie === undefined && <p>Aucune séance pour le moment.</p>}
+      <EvolutionEva seances={seances ?? []} />
       {parAnnee(seances ?? []).map(([annee, deLAnnee]) => (
         <details className="carte annee" key={annee} open={annee === aujourdhui().slice(0, 4)}>
           <summary>

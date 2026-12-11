@@ -94,4 +94,9 @@ export const migrations: readonly string[] = [
     COALESCE((SELECT s.praticien_id FROM seance s WHERE s.id = facture.seance_id), 1)`,
   // Le nom du remplaçant, figé sur la facture de sa séance ; vide pour une séance du titulaire.
   "ALTER TABLE facture ADD COLUMN remplacant TEXT NOT NULL DEFAULT ''",
+  // L'heure, la douleur (EVA) avant et après, et le repère « séance importante » : tous facultatifs.
+  `ALTER TABLE seance ADD COLUMN heure TEXT NOT NULL DEFAULT '';
+  ALTER TABLE seance ADD COLUMN eva_avant INTEGER;
+  ALTER TABLE seance ADD COLUMN eva_apres INTEGER;
+  ALTER TABLE seance ADD COLUMN importante INTEGER NOT NULL DEFAULT 0`,
 ];
