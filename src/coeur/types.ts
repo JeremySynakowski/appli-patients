@@ -20,10 +20,14 @@ export interface Patient {
   responsableNom: string;
   responsablePrenom: string;
   responsableTelephone: string;
+  /** Retiré de la liste courante, mais conservé. */
+  archive: boolean;
 }
 
 /** Ce que l'on saisit : seuls le nom et le prénom sont obligatoires. */
-export type SaisiePatient = Pick<Patient, "nom" | "prenom"> & Partial<Omit<Patient, "id">>;
+export type SaisiePatient = Pick<Patient, "nom" | "prenom"> & Partial<ChampsPatient>;
+
+export type ChampsPatient = Omit<Patient, "id" | "archive">;
 
 export interface Seance {
   id: number;

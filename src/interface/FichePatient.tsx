@@ -1,5 +1,7 @@
+import { useState } from "react";
 import type { Aller } from "./App";
 import { formaterJour, useDonnee } from "./outils";
+import { RetraitPatient } from "./RetraitPatient";
 import { Seances } from "./Seances";
 
 function Informations({ titre, lignes }: { titre: string; lignes: Array<[string, string]> }) {
@@ -19,7 +21,9 @@ function Informations({ titre, lignes }: { titre: string; lignes: Array<[string,
 }
 
 export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
-  const { donnee: patient, erreur } = useDonnee(() => window.coeur.lirePatient(id), [id]);
+  // Change après un archivage ou une réactivation, pour relire la fiche.
+  const [version, setVersion] = useState(0);
+  const { donnee: patient, erreur } = useDonnee(() => window.coeur.lirePatient(id), [id, version]);
 
   if (erreur) return <p role="alert">{erreur}</p>;
   if (!patient) return null;
@@ -39,6 +43,11 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
           Modifier la fiche
         </button>
       </div>
+      {patient.archive && (
+        <p className="avertissement" role="status">
+          Patient archivé : il n'apparaît plus dans la liste courante.
+        </p>
+      )}
       <Informations
         titre="Identité et coordonnées"
         lignes={[
@@ -63,6 +72,7 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
         <p className="texte-libre">{patient.antecedents || "—"}</p>
       </section>
       <Seances patientId={id} aller={aller} />
+      <RetraitPatient patient={patient} aller={aller} apres={() => setVersion(version + 1)} />
     </>
   );
 }
