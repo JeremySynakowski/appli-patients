@@ -19,7 +19,8 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 | `npm test` | tous les tests (`tests/**/*.test.ts`) |
 | `npx vitest run tests/coeur.test.ts` | un seul fichier |
 | `npm run typecheck` | vérification des types |
-| `npm start` | construit et lance l'application |
+| `npm start` | construit et lance l'application (données dans `donnees-dev`) |
+| `npm run installer` | construit l'installateur Windows (sous Windows) |
 
 ## Index
 
@@ -28,6 +29,8 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 - `src/main/` : fenêtre Electron ; `pont.ts` liste ce que l'interface peut demander.
 - `src/interface/` : écrans React ; couleurs et typographie dans `style.css`.
 - `assets/` : logo et icône.
+- `scripts/version.ts` : numéro de version, calculé par `.github/workflows/version.yml` d'après les titres de PR. Ne jamais l'écrire à la main.
+- `scripts/verifier-installation.ps1` : installation réelle, vérifiée par la CI.
 
 ## Conventions
 

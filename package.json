@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "vite build && node scripts/build.mjs",
-    "start": "npm run build && electron ."
+    "start": "npm run build && electron .",
+    "installer": "npm run build && electron-builder --win --publish never"
   },
   "devDependencies": {
     "@fontsource/fraunces": "^5.3.1",
@@ -20,11 +21,36 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
+  },
+  "author": "Appli Patients",
+  "build": {
+    "appId": "fr.appli-patients",
+    "productName": "Appli Patients",
+    "directories": {
+      "output": "installateur"
+    },
+    "files": [
+      "dist/**",
+      "assets/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icone.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Appli-Patients-Installation-${version}.exe"
+    }
   }
 }
