@@ -55,6 +55,12 @@ Au premier lancement, vous choisissez un **code à 4 chiffres**, demandé à cha
 
 Si vous perdez à la fois le code et le code de secours, l'application ne peut plus être ouverte.
 
+### Remplaçants
+
+Réglages → « Remplaçants » → « Ajouter un remplaçant ». Chacun a son propre code, et l'écran d'ouverture demande alors qui se connecte. Avant de laisser le PC à un remplaçant, cliquez sur « Se déconnecter ».
+
+Un remplaçant voit et modifie les fiches, saisit ses séances et lit celles des autres. Il n'a accès ni aux factures, ni aux réglages, ni à l'archivage ou la suppression d'un patient. S'il oublie son code, donnez-lui-en un nouveau ; à la fin du remplacement, désactivez son compte.
+
 ## 5. Sauvegarder
 
 Sans sauvegarde, une panne du PC fait tout perdre.

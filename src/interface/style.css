@@ -27,8 +27,28 @@ header {
   border-bottom: 1px solid var(--peche);
 }
 
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
 header img {
   display: block;
+}
+.session {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.compte {
+  margin-bottom: 12px;
+}
+.choix {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 260px;
 }
 
 nav {

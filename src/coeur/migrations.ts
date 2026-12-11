@@ -56,4 +56,16 @@ export const migrations: readonly string[] = [
     mode TEXT NOT NULL
   )`,
   "ALTER TABLE patient ADD COLUMN archive INTEGER NOT NULL DEFAULT 0",
+  // Les comptes. Le numéro 1 est le titulaire : il reprend le code existant et les séances déjà saisies.
+  `CREATE TABLE utilisateur (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    code_empreinte TEXT NOT NULL,
+    actif INTEGER NOT NULL DEFAULT 1
+  );
+  INSERT INTO utilisateur (id, nom, code_empreinte)
+    SELECT 1, '', valeur FROM reglage WHERE cle = 'code_empreinte';
+  DELETE FROM reglage WHERE cle = 'code_empreinte';
+  ALTER TABLE seance ADD COLUMN praticien_id INTEGER REFERENCES utilisateur (id);
+  UPDATE seance SET praticien_id = 1`,
 ];

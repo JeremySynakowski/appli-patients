@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChangerCode } from "./ChangerCode";
+import { Comptes } from "./Comptes";
 import { FormulairePraticien } from "./FormulairePraticien";
 import { Restauration } from "./Restauration";
 import { Sauvegarde } from "./Sauvegarde";
@@ -13,6 +14,7 @@ export function Reglages({ apresSauvegarde }: { apresSauvegarde: () => void }) {
       <FormulairePraticien />
       <Sauvegarde apresSauvegarde={apresSauvegarde} />
       <ChangerCode />
+      <Comptes />
       <section className="carte">
         <h2>Restauration</h2>
         {restauration ? (

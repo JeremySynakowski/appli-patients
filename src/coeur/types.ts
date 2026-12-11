@@ -29,9 +29,20 @@ export type SaisiePatient = Pick<Patient, "nom" | "prenom"> & Partial<ChampsPati
 
 export type ChampsPatient = Omit<Patient, "id" | "archive">;
 
+export interface Compte {
+  id: number;
+  nom: string;
+  /** « admin » : le titulaire du cabinet. */
+  role: "admin" | "remplacant";
+  actif: boolean;
+}
+
 export interface Seance {
   id: number;
   patientId: number;
+  /** Le compte de la personne qui a fait la séance. */
+  praticienId: number;
+  praticienNom: string;
   /** AAAA-MM-JJ. */
   date: string;
   motif: string;

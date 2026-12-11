@@ -9,7 +9,7 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 - Aucun appel réseau depuis l'application ; polices et images sont embarquées.
 - L'interface n'accède aux données que par le cœur métier (`window.coeur`). Jamais de base ni de fichiers côté interface.
 - Aucune information médicale sur les factures.
-- Toute opération qui lit ou écrit des dossiers passe par `proteger` dans `src/coeur/index.ts` : rien sans le code.
+- Toute opération qui lit ou écrit des dossiers passe par `proteger` dans `src/coeur/index.ts` : rien sans le code. Ce qu'un remplaçant n'a pas le droit de faire passe par `acces.exigerAdmin`.
 - Une migration publiée ne se modifie pas : on en ajoute une.
 
 ## Commandes
@@ -31,7 +31,7 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 - `src/coeur/factures.ts` : numérotation, émission et avoirs. Une facture émise ne se modifie ni ne se supprime (seul un avoir l'annule) : ne jamais ajouter d'opération qui le permette.
 - `src/coeur/reglements.ts` : règlements, impayés et encaissements.
 - `docs/notice.md` : notice pour l'ostéopathe ; elle cite les libellés des écrans, à tenir à jour avec eux.
-- `src/coeur/acces.ts` : code à 4 chiffres. `src/coeur/sauvegarde.ts` : format chiffré des sauvegardes (un changement de format doit rester capable de relire les anciennes).
+- `src/coeur/acces.ts` : connexion par code à 4 chiffres. `src/coeur/comptes.ts` : titulaire (compte n° 1) et remplaçants. `src/coeur/sauvegarde.ts` : format chiffré des sauvegardes (un changement de format doit rester capable de relire les anciennes).
 - `src/main/` : fenêtre Electron ; `pont.ts` liste ce que l'interface peut demander ; `impression.ts` : PDF et impression (mise en page dans le `@media print` de `style.css`).
 - `src/interface/` : écrans React ; couleurs et typographie dans `style.css`.
 - `assets/` : logo et icône.

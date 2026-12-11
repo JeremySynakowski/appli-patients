@@ -1,5 +1,6 @@
 import { gestionAcces, proteger } from "./acces";
 import { ouvrirBase } from "./base";
+import { gestionComptes } from "./comptes";
 import { gestionFactures } from "./factures";
 import { migrations as migrationsDuProduit } from "./migrations";
 import { gestionPatients } from "./patients";
@@ -45,9 +46,14 @@ export function ouvrirCoeur({
   const reglages = gestionReglages(base);
   if (!reglages.lire("mise_en_service")) reglages.ecrire("mise_en_service", horloge().toISOString());
 
-  const acces = gestionAcces(base, reglages);
+  const comptes = gestionComptes(base, reglages);
+  const acces = gestionAcces(base, reglages, comptes);
   const patients = gestionPatients(base, horloge);
-  const seances = gestionSeances(base, patients.lirePatient);
+  const seances = gestionSeances(base, {
+    lirePatient: patients.lirePatient,
+    lireCompte: comptes.lire,
+    compteConnecte: acces.compte,
+  });
   const sauvegarde = gestionSauvegarde(base, reglages, dossierDonnees, horloge, coffre);
   const praticien = gestionPraticien(reglages);
   const factures = gestionFactures(base, reglages, horloge, {
@@ -58,24 +64,28 @@ export function ouvrirCoeur({
   });
   const reglements = gestionReglements(base, horloge, factures);
   // Réservées au cœur : l'interface n'a pas à les appeler.
-  const { completerAdresse: _, ...operationsPatients } = patients;
+  const { completerAdresse: _, archiverPatient, reactiverPatient, supprimerPatient, ...fiches } = patients;
+  const retraits = { archiverPatient, reactiverPatient, supprimerPatient };
   const { lireSeance: __, ...operationsSeances } = seances;
 
   return {
     ...acces.operations,
     // Tout ce qui touche aux dossiers n'est disponible qu'une fois déverrouillé.
-    ...proteger(operationsPatients, acces.exigerOuvert),
+    ...proteger(fiches, acces.exigerOuvert),
     ...proteger(operationsSeances, acces.exigerOuvert),
-    ...proteger(praticien, acces.exigerOuvert),
-    ...proteger(factures, acces.exigerOuvert),
-    ...proteger(reglements, acces.exigerOuvert),
-    ...proteger(sauvegarde, acces.exigerOuvert),
+    // Le reste est réservé au titulaire.
+    ...proteger(retraits, acces.exigerAdmin),
+    ...proteger(praticien, acces.exigerAdmin),
+    ...proteger(factures, acces.exigerAdmin),
+    ...proteger(reglements, acces.exigerAdmin),
+    ...proteger(sauvegarde, acces.exigerAdmin),
+    ...proteger(comptes.administration, acces.exigerAdmin),
     /**
      * Appelée en quittant : sauvegarde si une session a été ouverte. Ne lève jamais
      * d'erreur, pour ne pas empêcher la fermeture ; rend le message d'échec, ou "".
      */
     sauvegarderALaFermeture(): string {
-      if (acces.operations.etatAcces() !== "ouvert" || !sauvegarde.etatSauvegarde().configuree) return "";
+      if (!acces.aServi() || !sauvegarde.etatSauvegarde().configuree) return "";
       try {
         sauvegarde.sauvegarder();
         return "";
@@ -84,11 +94,11 @@ export function ouvrirCoeur({
       }
     },
     /**
-     * Possible au premier lancement ou une fois déverrouillé. Ferme le cœur :
+     * Possible au premier lancement, ou pour le titulaire. Ferme le cœur :
      * il faut le rouvrir pour lire les données restaurées.
      */
     restaurerSauvegarde(chemin: string, motDePasse: string): void {
-      if (acces.operations.etatAcces() === "verrouille") throw new Error("Application verrouillée.");
+      if (acces.operations.etatAcces() !== "a_creer") acces.exigerAdmin();
       const contexte = { base, dossierDonnees, horloge, coffre, versionDuSchema: migrations.length };
       restaurer(contexte, chemin, motDePasse);
     },

@@ -145,6 +145,22 @@ test("sans sauvegarde configurée, ou sans avoir saisi le code, la fermeture ne 
   expect(fichiers()).toHaveLength(1);
 });
 
+test.each(["un remplaçant est connecté", "tout le monde est déconnecté"])(
+  "la fermeture sauvegarde même quand %s",
+  (cas) => {
+    const coeur = cabinet();
+    coeur.configurerSauvegarde(cle, motDePasse);
+    const remplacant = coeur.creerCompte("Sacha Petit", "5678");
+    coeur.deconnecter();
+    if (cas === "un remplaçant est connecté") coeur.deverrouiller("5678", remplacant.id);
+    maintenant = jours(1);
+
+    expect(coeur.sauvegarderALaFermeture()).toBe("");
+
+    expect(fichiers()).toHaveLength(2);
+  },
+);
+
 test("seules les 30 dernières sauvegardes sont gardées, les autres fichiers sont laissés", () => {
   const coeur = cabinet();
   writeFileSync(join(cle, "photos-de-vacances.jpg"), "x");

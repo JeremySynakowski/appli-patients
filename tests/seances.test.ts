@@ -13,7 +13,7 @@ test("une séance ajoutée apparaît dans l'historique du patient", () => {
 
   const { id } = coeur.creerSeance(patientId, saisie);
 
-  expect(coeur.listerSeances(patientId)).toEqual([{ id, patientId, ...saisie }]);
+  expect(coeur.listerSeances(patientId)).toEqual([{ id, patientId, praticienId: 1, praticienNom: "Titulaire", ...saisie }]);
 });
 
 test("l'historique va de la plus récente à la plus ancienne", () => {

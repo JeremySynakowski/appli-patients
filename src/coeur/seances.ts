@@ -1,12 +1,18 @@
 import type { DatabaseSync } from "node:sqlite";
 import { estUneDate } from "./dates";
 import { estFacturee } from "./enVigueur";
-import type { SaisieSeance, Seance } from "./types";
+import type { Compte, SaisieSeance, Seance } from "./types";
 
-const selection =
-  "SELECT id, patient_id AS patientId, date, motif, compte_rendu AS compteRendu FROM seance";
+const selection = `SELECT id, patient_id AS patientId, praticien_id AS praticienId, date, motif,
+  compte_rendu AS compteRendu FROM seance`;
 
-export function gestionSeances(base: DatabaseSync, verifierPatient: (id: number) => void) {
+interface Dependances {
+  lirePatient(id: number): unknown;
+  lireCompte(id: number): Compte;
+  compteConnecte(): Compte;
+}
+
+export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
   function normaliser(saisie: SaisieSeance): Required<SaisieSeance> {
     if (!estUneDate(saisie.date)) throw new Error("La date de la séance n'est pas valide.");
     const motif = saisie.motif.trim();
@@ -14,10 +20,25 @@ export function gestionSeances(base: DatabaseSync, verifierPatient: (id: number)
     return { date: saisie.date, motif, compteRendu: (saisie.compteRendu ?? "").trim() };
   }
 
+  type Ligne = Omit<Seance, "praticienNom">;
+  const completer = (ligne: Ligne): Seance => ({
+    ...ligne,
+    praticienNom: dependances.lireCompte(ligne.praticienId).nom,
+  });
+
   function lire(id: number): Seance {
-    const seance = base.prepare(`${selection} WHERE id = ?`).get(id) as unknown as Seance | undefined;
-    if (!seance) throw new Error("Séance introuvable.");
-    return { ...seance };
+    const ligne = base.prepare(`${selection} WHERE id = ?`).get(id) as unknown as Ligne | undefined;
+    if (!ligne) throw new Error("Séance introuvable.");
+    return completer(ligne);
+  }
+
+  /** Un remplaçant ne touche qu'à ses propres séances. */
+  function exigerDroitSur(id: number): void {
+    const { praticienId } = lire(id);
+    const compte = dependances.compteConnecte();
+    if (compte.role !== "admin" && compte.id !== praticienId) {
+      throw new Error("Seuls son praticien et le titulaire peuvent modifier ou supprimer cette séance.");
+    }
   }
 
   return {
@@ -25,23 +46,23 @@ export function gestionSeances(base: DatabaseSync, verifierPatient: (id: number)
 
     /** L'historique d'un patient, de la séance la plus récente à la plus ancienne. */
     listerSeances(patientId: number): Seance[] {
-      const seances = base
+      const lignes = base
         .prepare(`${selection} WHERE patient_id = ? ORDER BY date DESC, id DESC`)
-        .all(patientId) as unknown as Seance[];
-      return seances.map((s) => ({ ...s }));
+        .all(patientId) as unknown as Ligne[];
+      return lignes.map(completer);
     },
 
     creerSeance(patientId: number, saisie: SaisieSeance): Seance {
-      verifierPatient(patientId);
+      dependances.lirePatient(patientId);
       const { date, motif, compteRendu } = normaliser(saisie);
       const { lastInsertRowid } = base
-        .prepare("INSERT INTO seance (patient_id, date, motif, compte_rendu) VALUES (?, ?, ?, ?)")
-        .run(patientId, date, motif, compteRendu);
+        .prepare("INSERT INTO seance (patient_id, praticien_id, date, motif, compte_rendu) VALUES (?, ?, ?, ?, ?)")
+        .run(patientId, dependances.compteConnecte().id, date, motif, compteRendu);
       return lire(Number(lastInsertRowid));
     },
 
     modifierSeance(id: number, saisie: SaisieSeance): Seance {
-      lire(id);
+      exigerDroitSur(id);
       const { date, motif, compteRendu } = normaliser(saisie);
       base
         .prepare("UPDATE seance SET date = ?, motif = ?, compte_rendu = ? WHERE id = ?")
@@ -50,7 +71,7 @@ export function gestionSeances(base: DatabaseSync, verifierPatient: (id: number)
     },
 
     supprimerSeance(id: number): void {
-      lire(id);
+      exigerDroitSur(id);
       if (estFacturee(base, id)) {
         throw new Error("Cette séance a été facturée : elle ne peut pas être supprimée.");
       }

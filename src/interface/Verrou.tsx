@@ -1,8 +1,10 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import logo from "../../assets/logo.webp";
+import type { Compte } from "../coeur/types";
 import { ChampCode } from "./ChampCode";
 import { messageDe, useDonnee } from "./outils";
 import { Restauration } from "./Restauration";
+import { Session } from "./Session";
 
 function Ecran({ titre, children }: { titre: string; children: ReactNode }) {
   return (
@@ -16,8 +18,30 @@ function Ecran({ titre, children }: { titre: string; children: ReactNode }) {
 
 /** N'affiche l'application qu'une fois le bon code donné. */
 export function Verrou({ children }: { children: ReactNode }) {
-  const { donnee: etatInitial, erreur: erreurLecture } = useDonnee(() => window.coeur.etatAcces(), []);
-  const [ouvert, setOuvert] = useState(false);
+  // Change à chaque déconnexion : tout repart d'un écran neuf.
+  const [session, setSession] = useState(0);
+
+  async function deconnecter() {
+    await window.coeur.deconnecter();
+    setSession((s) => s + 1);
+  }
+
+  return (
+    <Porte key={session} deconnecter={deconnecter}>
+      {children}
+    </Porte>
+  );
+}
+
+function Porte({ children, deconnecter }: { children: ReactNode; deconnecter: () => void }) {
+  const { donnee, erreur: erreurLecture } = useDonnee(
+    () =>
+      Promise.all([window.coeur.etatAcces(), window.coeur.comptesDeConnexion(), window.coeur.compteConnecte()]),
+    [],
+  );
+  const [connecte, setConnecte] = useState<Compte>();
+  /** La personne qui a dit vouloir se connecter. */
+  const [choisi, setChoisi] = useState<Compte>();
   const [oubli, setOubli] = useState(false);
   const [restauration, setRestauration] = useState(false);
   const [codeSecours, setCodeSecours] = useState("");
@@ -25,7 +49,13 @@ export function Verrou({ children }: { children: ReactNode }) {
   const [enCours, setEnCours] = useState(false);
 
   if (erreurLecture) return <p role="alert">{erreurLecture}</p>;
-  if (!etatInitial) return null;
+  if (!donnee) return null;
+  const [etatInitial, comptes, dejaConnecte] = donnee;
+  const compte = connecte ?? dejaConnecte;
+
+  async function entrer() {
+    setConnecte((await window.coeur.compteConnecte())!);
+  }
 
   // Le code de secours reste à l'écran jusqu'à ce qu'il soit noté.
   if (codeSecours) {
@@ -36,14 +66,14 @@ export function Verrou({ children }: { children: ReactNode }) {
           oubliez le vôtre, et <strong>ne sera plus jamais affiché</strong>.
         </p>
         <p className="code-secours">{codeSecours}</p>
-        <button className="principal" onClick={() => (setCodeSecours(""), setOuvert(true))}>
+        <button className="principal" onClick={() => entrer().then(() => setCodeSecours(""))}>
           J'ai noté mon code de secours
         </button>
       </Ecran>
     );
   }
 
-  if (ouvert || etatInitial === "ouvert") return children;
+  if (compte) return <Session.Provider value={{ compte, deconnecter }}>{children}</Session.Provider>;
 
   function soumettre(action: (saisie: Record<string, string>) => Promise<void>) {
     return async (evenement: FormEvent<HTMLFormElement>) => {
@@ -132,21 +162,48 @@ export function Verrou({ children }: { children: ReactNode }) {
     );
   }
 
+  // Seul sur ce PC, le titulaire n'a pas à se désigner.
+  const personne = comptes.length === 1 ? comptes[0] : choisi;
+
+  if (!personne) {
+    return (
+      <Ecran titre="Qui se connecte ?">
+        <div className="choix">
+          {comptes.map((c) => (
+            <button key={c.id} className="secondaire" onClick={() => setChoisi(c)}>
+              {c.nom}
+            </button>
+          ))}
+        </div>
+      </Ecran>
+    );
+  }
+
   return (
     <Ecran titre="Saisissez votre code">
+      {comptes.length > 1 && <p>{personne.nom}</p>}
       <form
-        key="saisie"
+        key={personne.id}
         onSubmit={soumettre(async ({ code }) => {
-          await window.coeur.deverrouiller(code!);
-          setOuvert(true);
+          await window.coeur.deverrouiller(code!, personne.id);
+          await entrer();
         })}
       >
         <ChampCode nom="code" libelle="Code" focus />
         {bas("Ouvrir")}
       </form>
-      <button className="lien" onClick={() => (setOubli(true), setErreur(""))}>
-        Code oublié ?
-      </button>
+      {personne.role === "admin" ? (
+        <button className="lien" onClick={() => (setOubli(true), setErreur(""))}>
+          Code oublié ?
+        </button>
+      ) : (
+        <p>Code oublié ? Le titulaire peut vous en donner un nouveau.</p>
+      )}
+      {comptes.length > 1 && (
+        <button className="lien" onClick={() => (setChoisi(undefined), setErreur(""))}>
+          Changer de personne
+        </button>
+      )}
     </Ecran>
   );
 }
