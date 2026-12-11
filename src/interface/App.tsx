@@ -2,6 +2,7 @@ import { useState } from "react";
 import logo from "../../assets/logo.webp";
 import { Accueil } from "./Accueil";
 import { AlerteSauvegarde } from "./AlerteSauvegarde";
+import { Compta } from "./Compta";
 import { Facturer } from "./Facturer";
 import { FichePatient } from "./FichePatient";
 import { FormulairePatient } from "./FormulairePatient";
@@ -20,6 +21,7 @@ export type Page =
   | { nom: "patient"; id: number }
   | { nom: "modifierPatient"; id: number }
   | { nom: "factures" }
+  | { nom: "compta" }
   | { nom: "facture"; id: number }
   | { nom: "facturer"; seanceId: number; patientId: number };
 
@@ -29,6 +31,7 @@ const rubriques = [
   { nom: "accueil", libelle: "Accueil" },
   { nom: "patients", libelle: "Patients" },
   { nom: "factures", libelle: "Factures", reservee: true },
+  { nom: "compta", libelle: "Compta", reservee: true },
   { nom: "reglages", libelle: "Réglages", reservee: true },
 ] as const;
 
@@ -37,7 +40,7 @@ export function App() {
   const [sauvegardes, setSauvegardes] = useState(0);
   const { compte, estAdmin, deconnecter } = useSession();
   const rubrique =
-    page.nom === "accueil" || page.nom === "reglages"
+    page.nom === "accueil" || page.nom === "compta" || page.nom === "reglages"
       ? page.nom
       : ["factures", "facture", "facturer"].includes(page.nom)
         ? "factures"
@@ -76,6 +79,7 @@ export function App() {
         {page.nom === "reglages" && <Reglages apresSauvegarde={() => setSauvegardes((n) => n + 1)} />}
         {page.nom === "patients" && <ListePatients aller={aller} />}
         {page.nom === "factures" && <ListeFactures aller={aller} />}
+        {page.nom === "compta" && <Compta aller={aller} />}
         {page.nom === "facture" && <VueFacture key={page.id} id={page.id} aller={aller} />}
         {page.nom === "facturer" && (
           <Facturer key={page.seanceId} seanceId={page.seanceId} patientId={page.patientId} aller={aller} />

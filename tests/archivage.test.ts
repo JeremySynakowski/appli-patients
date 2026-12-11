@@ -90,7 +90,7 @@ test("les factures, avoirs et règlements du patient supprimé restent inchangé
 
   // Seul le lien vers le dossier effacé disparaît.
   expect(coeur.listerFactures()).toEqual(avant.map((f) => ({ ...f, patientId: null, seanceId: null })));
-  expect(coeur.encaissements("2026-12-01", "2026-12-31").totalCentimes).toBe(5000);
+  expect(coeur.compta("2026-12-01", "2026-12-31").encaisse.totalCentimes).toBe(5000);
 });
 
 test("rien de tout cela n'est possible quand l'application est verrouillée", () => {

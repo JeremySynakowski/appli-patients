@@ -117,3 +117,9 @@ Ne copiez pas ce dossier à la main pour sauvegarder, et n'envoyez ces fichiers 
 ## 9. Types de consultation
 
 Réglages → « Types de consultation ». Chaque séance peut porter un type (Adulte, Enfant, Bébé…). Vous pouvez en ajouter (« Ajouter un type »), les renommer, les réordonner, les désactiver, et leur donner un tarif proposé : il préremplit la facture, où le montant reste modifiable. Le type n'apparaît jamais sur la facture.
+
+## 10. Compta
+
+Le menu « Compta » montre, pour la période choisie (le mois en cours par défaut, un raccourci ou les dates « Du » et « Au ») : le total facturé, le total encaissé par mode de règlement (selon la date du règlement), les factures en attente et le détail par praticien. Une facture annulée ne compte dans aucun total : elle est listée à part.
+
+« Exporter en Excel » enregistre la période dans un fichier `.xlsx` pour votre comptable. Il contient les noms des patients, mais aucune information médicale ; il n'est pas chiffré : rangez-le et transmettez-le avec précaution.

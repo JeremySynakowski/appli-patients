@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { Aller } from "./App";
-import { Encaissements } from "./Encaissements";
 import { formaterJour, formaterMontant, useDonnee } from "./outils";
 
 export function ListeFactures({ aller }: { aller: Aller }) {
@@ -13,7 +12,6 @@ export function ListeFactures({ aller }: { aller: Aller }) {
   return (
     <>
       <h1>Factures</h1>
-      <Encaissements />
       <label className="case">
         <input type="checkbox" checked={enAttente} onChange={(e) => setEnAttente(e.target.checked)} />
         Seulement les factures en attente de règlement

@@ -1,5 +1,6 @@
 import { gestionAcces, proteger } from "./acces";
 import { ouvrirBase } from "./base";
+import { gestionCompta } from "./compta";
 import { gestionComptes } from "./comptes";
 import { gestionFactures } from "./factures";
 import { migrations as migrationsDuProduit } from "./migrations";
@@ -66,6 +67,7 @@ export function ouvrirCoeur({
     lireType: typesSeance.lire,
   });
   const reglements = gestionReglements(base, horloge, factures);
+  const compta = gestionCompta({ listerFactures: factures.listerFactures, listerComptes: comptes.lister });
   const { archiverPatient, reactiverPatient, supprimerPatient, ...fiches } = patients;
   const retraits = { archiverPatient, reactiverPatient, supprimerPatient };
   // Réservée au cœur : l'interface n'a pas à l'appeler.
@@ -82,6 +84,7 @@ export function ouvrirCoeur({
     ...proteger(praticien, acces.exigerAdmin),
     ...proteger(factures, acces.exigerAdmin),
     ...proteger(reglements, acces.exigerAdmin),
+    ...proteger(compta, acces.exigerAdmin),
     ...proteger(sauvegarde, acces.exigerAdmin),
     ...proteger(comptes.administration, acces.exigerAdmin),
     ...proteger(typesSeance.administration, acces.exigerAdmin),

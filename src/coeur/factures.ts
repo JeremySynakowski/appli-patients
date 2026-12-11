@@ -20,7 +20,7 @@ const dateLongue = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZon
 
 const selection = `SELECT f.id, f.numero, f.date_emission AS dateEmission, f.praticien, f.destinataire,
   f.patient, f.libelle, f.montant_centimes AS montantCentimes, f.mention_tva AS mentionTva,
-  f.patient_id AS patientId, f.seance_id AS seanceId,
+  f.patient_id AS patientId, f.seance_id AS seanceId, f.praticien_id AS praticienId,
   annulee.id AS annuleId, annulee.numero AS annuleNumero,
   avoir.id AS avoirId, avoir.numero AS avoirNumero,
   reglement.date AS reglementDate, reglement.mode AS reglementMode
@@ -48,7 +48,15 @@ function depuisLigne(ligne: Record<string, unknown>): Facture {
 /** Tout ce qui est écrit sur une facture, hors son numéro et sa date. */
 type Contenu = Pick<
   Facture,
-  "praticien" | "destinataire" | "patient" | "libelle" | "montantCentimes" | "mentionTva" | "patientId" | "seanceId"
+  | "praticien"
+  | "destinataire"
+  | "patient"
+  | "libelle"
+  | "montantCentimes"
+  | "mentionTva"
+  | "patientId"
+  | "seanceId"
+  | "praticienId"
 > & { annuleId: number | null };
 
 interface Dependances {
@@ -121,8 +129,8 @@ export function gestionFactures(
       const { lastInsertRowid } = base
         .prepare(
           `INSERT INTO facture (annee, rang, numero, date_emission, praticien, destinataire,
-            patient, libelle, montant_centimes, mention_tva, patient_id, seance_id, annule_id)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            patient, libelle, montant_centimes, mention_tva, patient_id, seance_id, annule_id, praticien_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           annee,
@@ -138,6 +146,7 @@ export function gestionFactures(
           contenu.patientId,
           contenu.seanceId,
           contenu.annuleId,
+          contenu.praticienId,
         );
       base.exec("COMMIT");
       return lireFacture(Number(lastInsertRowid));
@@ -196,6 +205,7 @@ export function gestionFactures(
       };
       return numeroter(() => {
         const projet = preparerFacture(seanceId);
+        const { patientId, praticienId } = dependances.lireSeance(seanceId);
         return {
           praticien,
           destinataire: { nom: projet.destinataire.nom, ...adresse },
@@ -203,7 +213,8 @@ export function gestionFactures(
           libelle: projet.libelle,
           montantCentimes: saisie.montantCentimes,
           mentionTva,
-          patientId: dependances.lireSeance(seanceId).patientId,
+          patientId,
+          praticienId,
           seanceId,
           annuleId: null,
         };

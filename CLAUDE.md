@@ -29,7 +29,8 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 - `src/coeur/migrations.ts` : schéma de la base.
 - `src/coeur/restauration.ts` : vérifie tout avant de remplacer la base, puis ferme le cœur, que `main.ts` rouvre.
 - `src/coeur/factures.ts` : numérotation, émission et avoirs. Une facture émise ne se modifie ni ne se supprime (seul un avoir l'annule) : ne jamais ajouter d'opération qui le permette.
-- `src/coeur/reglements.ts` : règlements, impayés et encaissements.
+- `src/coeur/reglements.ts` : règlements et impayés.
+- `src/coeur/compta.ts` : totaux d'une période et export Excel (écrit par `xlsx.ts`, sans bibliothèque).
 - `src/coeur/typesSeance.ts` : types de consultation et leur tarif proposé. Un type est une information médicale : jamais sur une facture.
 - `docs/notice.md` : notice pour l'ostéopathe ; elle cite les libellés des écrans, à tenir à jour avec eux.
 - `src/coeur/acces.ts` : connexion par code à 4 chiffres. `src/coeur/comptes.ts` : titulaire (compte n° 1) et remplaçants. `src/coeur/sauvegarde.ts` : format chiffré des sauvegardes (un changement de format doit rester capable de relire les anciennes).
