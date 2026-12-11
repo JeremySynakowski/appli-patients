@@ -61,16 +61,6 @@ Réglages → « Remplaçants » → « Ajouter un remplaçant ». Chacun a son 
 
 Un remplaçant voit et modifie les fiches, saisit ses séances et lit celles des autres. Il n'a accès ni aux factures, ni aux réglages, ni à l'archivage ou la suppression d'un patient. S'il oublie son code, donnez-lui-en un nouveau ; à la fin du remplacement, désactivez son compte.
 
-### Types de consultation
-
-Réglages → « Types de consultation ». Chaque séance peut porter un type (Adulte, Enfant, Bébé…). Vous pouvez en ajouter (« Ajouter un type »), les renommer, les réordonner, les désactiver, et leur donner un tarif proposé : il préremplit la facture, où le montant reste modifiable. Le type n'apparaît jamais sur la facture.
-
-### Compta
-
-Le menu « Compta » montre, pour la période choisie (le mois en cours par défaut, un raccourci ou les dates « Du » et « Au ») : le total facturé, le total encaissé par mode de règlement (selon la date du règlement), les factures en attente et le détail par praticien. Une facture annulée ne compte dans aucun total : elle est listée à part.
-
-« Exporter en Excel » enregistre la période dans un fichier `.xlsx` pour votre comptable. Il contient les noms des patients, mais aucune information médicale ; il n'est pas chiffré : rangez-le et transmettez-le avec précaution.
-
 ## 5. Sauvegarder
 
 Sans sauvegarde, une panne du PC fait tout perdre.
@@ -123,3 +113,13 @@ Après une suppression, le dossier existe encore :
 Dans `%APPDATA%\Appli Patients\donnees`, sur ce PC. Désinstaller l'application ne les efface pas.
 
 Ne copiez pas ce dossier à la main pour sauvegarder, et n'envoyez ces fichiers à personne : utilisez la sauvegarde de l'application.
+
+## 9. Types de consultation
+
+Réglages → « Types de consultation ». Chaque séance peut porter un type (Adulte, Enfant, Bébé…). Vous pouvez en ajouter (« Ajouter un type »), les renommer, les réordonner, les désactiver, et leur donner un tarif proposé : il préremplit la facture, où le montant reste modifiable. Le type n'apparaît jamais sur la facture.
+
+## 10. Compta
+
+Le menu « Compta » montre, pour la période choisie (le mois en cours par défaut, un raccourci ou les dates « Du » et « Au ») : le total facturé, le total encaissé par mode de règlement (selon la date du règlement), les factures en attente et le détail par praticien. Une facture annulée ne compte dans aucun total : elle est listée à part.
+
+« Exporter en Excel » enregistre la période dans un fichier `.xlsx` pour votre comptable. Il contient les noms des patients, mais aucune information médicale ; il n'est pas chiffré : rangez-le et transmettez-le avec précaution.
