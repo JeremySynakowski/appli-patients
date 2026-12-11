@@ -37,3 +37,4 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 - Vocabulaire du domaine en français dans le code (patient, séance, facture, avoir, règlement).
 - Tests uniquement par l'interface du cœur métier, avec une vraie base dans un dossier temporaire et une horloge fournie.
 - Titre de PR en français ; « Correctif », « Correction » ou « Fix » en tête pour un correctif.
+- Fusion en squash uniquement, avec le titre de la PR comme titre du commit : le numéro de version en dépend.
