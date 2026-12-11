@@ -1,6 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, session } from "electron";
 import { join } from "node:path";
 import { ouvrirCoeur, type Coeur } from "../coeur";
+import { coffreDuSysteme } from "./coffre";
 import { operations, type Operation, type Reponse } from "./pont";
 
 const racine = join(import.meta.dirname, "..", "..");
@@ -38,6 +39,7 @@ function demarrer(): void {
       // En développement, un dossier à part : jamais les données de l'application installée.
       dossierDonnees: join(app.getPath("userData"), app.isPackaged ? "donnees" : "donnees-dev"),
       horloge: () => new Date(),
+      coffre: coffreDuSysteme,
     });
   } catch (erreur) {
     dialog.showErrorBox(
@@ -57,7 +59,20 @@ function demarrer(): void {
       return { ok: false, message: erreur instanceof Error ? erreur.message : String(erreur) };
     }
   });
-  app.on("will-quit", () => coeur.fermer());
+  ipcMain.handle("choisir-dossier", async (evenement) => {
+    const fenetre = BrowserWindow.fromWebContents(evenement.sender)!;
+    const choix = await dialog.showOpenDialog(fenetre, {
+      title: "Dossier de sauvegarde",
+      properties: ["openDirectory", "createDirectory"],
+    });
+    return choix.filePaths[0] ?? "";
+  });
+  app.on("will-quit", () => {
+    // Un échec est signalé, puis la fermeture continue.
+    const echec = coeur.sauvegarderALaFermeture();
+    if (echec) dialog.showErrorBox("La sauvegarde a échoué", echec);
+    coeur.fermer();
+  });
 
   Menu.setApplicationMenu(null);
   creerFenetre();

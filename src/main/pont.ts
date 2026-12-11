@@ -17,6 +17,9 @@ export const operations = [
   "creerSeance",
   "modifierSeance",
   "supprimerSeance",
+  "etatSauvegarde",
+  "configurerSauvegarde",
+  "sauvegarder",
 ] as const satisfies ReadonlyArray<keyof Coeur>;
 
 export type Operation = (typeof operations)[number];
@@ -27,3 +30,9 @@ export type PontCoeur = {
 };
 
 export type Reponse = { ok: true; valeur: unknown } | { ok: false; message: string };
+
+/** Ce que l'interface demande au système, hors cœur métier, sous `window.systeme`. */
+export interface PontSysteme {
+  /** Boîte de dialogue de Windows ; rend "" si l'on annule. */
+  choisirDossier(): Promise<string>;
+}

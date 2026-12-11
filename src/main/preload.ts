@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import { operations, type Reponse } from "./pont";
+import { operations, type PontSysteme, type Reponse } from "./pont";
 
 const pont = Object.fromEntries(
   operations.map((operation) => [
@@ -13,3 +13,9 @@ const pont = Object.fromEntries(
 );
 
 contextBridge.exposeInMainWorld("coeur", pont);
+
+const systeme: PontSysteme = {
+  choisirDossier: () => ipcRenderer.invoke("choisir-dossier"),
+};
+
+contextBridge.exposeInMainWorld("systeme", systeme);
