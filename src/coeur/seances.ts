@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { estUneDate } from "./dates";
+import { estFacturee } from "./enVigueur";
 import type { SaisieSeance, Seance } from "./types";
 
 const selection =
@@ -50,7 +51,7 @@ export function gestionSeances(base: DatabaseSync, verifierPatient: (id: number)
 
     supprimerSeance(id: number): void {
       lire(id);
-      if (base.prepare("SELECT 1 FROM facture WHERE seance_id = ?").get(id)) {
+      if (estFacturee(base, id)) {
         throw new Error("Cette séance a été facturée : elle ne peut pas être supprimée.");
       }
       base.prepare("DELETE FROM seance WHERE id = ?").run(id);

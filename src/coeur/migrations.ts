@@ -46,4 +46,7 @@ export const migrations: readonly string[] = [
     seance_id INTEGER REFERENCES seance (id) ON DELETE SET NULL,
     UNIQUE (annee, rang)
   )`,
+  // Un avoir est une facture qui en annule une autre ; une facture n'est annulée qu'une fois.
+  `ALTER TABLE facture ADD COLUMN annule_id INTEGER REFERENCES facture (id);
+  CREATE UNIQUE INDEX facture_annulee_une_fois ON facture (annule_id) WHERE annule_id IS NOT NULL`,
 ];

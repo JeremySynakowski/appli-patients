@@ -120,7 +120,8 @@ export function Seances({ patientId, aller }: { patientId: number; aller: Aller 
       )}
       {seances?.length === 0 && saisie === undefined && <p>Aucune séance pour le moment.</p>}
       {seances?.map((seance) => {
-        const facture = factures?.find((f) => f.seanceId === seance.id);
+        // La facture en vigueur : ni un avoir, ni annulée par un avoir.
+        const facture = factures?.find((f) => f.seanceId === seance.id && !f.annule && !f.annuleePar);
         return saisie === seance.id ? (
           <FormulaireSeance
             key={seance.id}

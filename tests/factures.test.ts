@@ -72,6 +72,8 @@ test("une facture émise porte son numéro, les parties, le montant et la mentio
     mentionTva: "TVA non applicable, article 261-4-1° du CGI",
     patientId,
     seanceId,
+    annule: null,
+    annuleePar: null,
   });
 });
 
