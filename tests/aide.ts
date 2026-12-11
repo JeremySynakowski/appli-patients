@@ -9,13 +9,25 @@ afterEach(() => {
   while (aNettoyer.length) aNettoyer.pop()!();
 });
 
-/** Un cœur sur une base neuve, avec une date du jour fixée. Données toujours fictives. */
-export function coeurNeuf(aujourdhui = "2026-12-11T09:00:00Z"): Coeur {
+/** Un premier lancement : base neuve, aucun code. `rouvrir` simule une relance. */
+export function coeurSansCode(aujourdhui = "2026-12-11T09:00:00Z") {
   const dossier = mkdtempSync(join(tmpdir(), "appli-patients-"));
-  const coeur = ouvrirCoeur({ dossierDonnees: dossier, horloge: () => new Date(aujourdhui) });
+  let ouvert: Coeur | undefined;
+  function rouvrir(): Coeur {
+    ouvert?.fermer();
+    ouvert = ouvrirCoeur({ dossierDonnees: dossier, horloge: () => new Date(aujourdhui) });
+    return ouvert;
+  }
   aNettoyer.push(() => {
-    coeur.fermer();
+    ouvert?.fermer();
     rmSync(dossier, { recursive: true, force: true });
   });
+  return { coeur: rouvrir(), rouvrir, dossier };
+}
+
+/** Un cœur déjà déverrouillé sur une base neuve. Données toujours fictives. */
+export function coeurNeuf(aujourdhui?: string): Coeur {
+  const { coeur } = coeurSansCode(aujourdhui);
+  coeur.creerCode("1234");
   return coeur;
 }

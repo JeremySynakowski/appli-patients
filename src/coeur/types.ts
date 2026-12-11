@@ -35,3 +35,6 @@ export interface Seance {
 }
 
 export type SaisieSeance = Pick<Seance, "date" | "motif"> & Partial<Pick<Seance, "compteRendu">>;
+
+/** « a_creer » : premier lancement, aucun code n'existe encore. */
+export type EtatAcces = "a_creer" | "verrouille" | "ouvert";
