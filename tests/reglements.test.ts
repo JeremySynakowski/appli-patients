@@ -61,7 +61,7 @@ test("on ne règle pas deux fois, ni une facture annulée, ni un avoir", () => {
 
   expect(() => coeur.enregistrerReglement(reglee.id, saisie)).toThrow("déjà réglée");
   expect(() => coeur.enregistrerReglement(annulee.id, saisie)).toThrow("annulée");
-  expect(() => coeur.enregistrerReglement(avoir.id, saisie)).toThrow("Un avoir ne se règle pas.");
+  expect(() => coeur.enregistrerReglement(avoir.id, saisie)).toThrow("Une annulation ne se règle pas.");
   expect(() => coeur.enregistrerReglement(999, saisie)).toThrow("Facture introuvable.");
 });
 

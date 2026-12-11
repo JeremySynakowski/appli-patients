@@ -14,7 +14,7 @@ export function gestionReglements(base: DatabaseSync, horloge: () => Date, factu
     /** Note que la facture a été payée en totalité. */
     enregistrerReglement(factureId: number, { date, mode }: Reglement): void {
       const facture = factures.lireFacture(factureId);
-      if (facture.annule) throw new Error("Un avoir ne se règle pas.");
+      if (facture.annule) throw new Error("Une annulation ne se règle pas.");
       if (facture.annuleePar) throw new Error("Cette facture a été annulée.");
       if (facture.reglement) throw new Error("Cette facture est déjà réglée.");
       if (!estUneDate(date)) throw new Error("La date du règlement n'est pas valide.");

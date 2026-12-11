@@ -226,7 +226,7 @@ export function gestionFactures(
       exigerNumerotationConfirmee();
       return numeroter(() => {
         const facture = lireFacture(id);
-        if (facture.annule) throw new Error("Un avoir ne peut pas être annulé.");
+        if (facture.annule) throw new Error("Une annulation ne peut pas être annulée.");
         if (facture.annuleePar) throw new Error("Cette facture a déjà été annulée.");
         return {
           ...facture,
