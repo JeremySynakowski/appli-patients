@@ -176,6 +176,14 @@ button {
   margin: 16px 0;
 }
 
+.titre .actions {
+  flex-shrink: 0;
+}
+
+.insecable {
+  white-space: nowrap;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

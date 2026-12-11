@@ -52,7 +52,15 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
       </button>
       <img className="a-imprimer" src={logo} alt="" width={284} height={66} />
       <div className="titre">
-        <h1>{titre}</h1>
+        <h1>
+          {annule ? (
+            <>
+              Annulation de la facture <span className="insecable">n° {annule.numero}</span>
+            </>
+          ) : (
+            titre
+          )}
+        </h1>
         <div className="actions non-imprime">
           <button className="principal" onClick={enregistrerPdf}>
             Enregistrer en PDF
