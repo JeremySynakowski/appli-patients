@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import type { Champs } from "./champs";
 import { estUneDate } from "./dates";
 import { estFacturee } from "./enVigueur";
 import type { Compte, SaisieSeance, Seance, TypeSeance } from "./types";
@@ -19,11 +20,12 @@ interface Dependances {
   lireCompte(id: number): Compte;
   compteConnecte(): Compte;
   lireType(id: number): TypeSeance;
+  champs: Champs;
 }
 
 export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
   /** `typeActuel` : celui que la séance porte déjà, qu'elle peut garder même désactivé. */
-  function normaliser(saisie: SaisieSeance, typeActuel: number | null = null): Required<SaisieSeance> {
+  function normaliser(saisie: SaisieSeance, typeActuel: number | null = null) {
     if (!estUneDate(saisie.date)) throw new Error("La date de la séance n'est pas valide.");
     const motif = saisie.motif.trim();
     if (!motif) throw new Error("Le motif est obligatoire.");
@@ -47,7 +49,7 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
 
   /** Les valeurs d'une saisie, dans l'ordre des colonnes ci-dessous. */
   const colonnes = "date, motif, compte_rendu, type_id, heure, eva_avant, eva_apres, importante";
-  const valeurs = (s: Required<SaisieSeance>) => [
+  const valeurs = (s: ReturnType<typeof normaliser>) => [
     s.date,
     s.motif,
     s.compteRendu,
@@ -58,12 +60,13 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
     Number(s.importante),
   ];
 
-  type Ligne = Omit<Seance, "praticienNom" | "typeNom">;
+  type Ligne = Omit<Seance, "praticienNom" | "typeNom" | "personnalises">;
   const completer = (ligne: Ligne): Seance => ({
     ...ligne,
     importante: Boolean(ligne.importante),
     praticienNom: dependances.lireCompte(ligne.praticienId).nom,
     typeNom: ligne.typeId === null ? "" : dependances.lireType(ligne.typeId).nom,
+    personnalises: dependances.champs.lireValeurs("seance", ligne.id),
   });
 
   function lire(id: number): Seance {
@@ -95,18 +98,26 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
 
     creerSeance(patientId: number, saisie: SaisieSeance): Seance {
       dependances.lirePatient(patientId);
-      const champs = valeurs(normaliser(saisie));
-      const { lastInsertRowid } = base
-        .prepare(`INSERT INTO seance (patient_id, praticien_id, ${colonnes}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .run(patientId, dependances.compteConnecte().id, ...champs);
-      return lire(Number(lastInsertRowid));
+      const seance = normaliser(saisie);
+      const praticienId = dependances.compteConnecte().id;
+      const id = dependances.champs.enregistrer("seance", seance.typeId, saisie.personnalises ?? {}, {}, () => {
+        const { lastInsertRowid } = base
+          .prepare(`INSERT INTO seance (patient_id, praticien_id, ${colonnes}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+          .run(patientId, praticienId, ...valeurs(seance));
+        return Number(lastInsertRowid);
+      });
+      return lire(id);
     },
 
     modifierSeance(id: number, saisie: SaisieSeance): Seance {
-      const { typeId: typeActuel } = exigerDroitSur(id);
-      base
-        .prepare(`UPDATE seance SET (${colonnes}) = (?, ?, ?, ?, ?, ?, ?, ?) WHERE id = ?`)
-        .run(...valeurs(normaliser(saisie, typeActuel)), id);
+      const { typeId: typeActuel, personnalises: actuelles } = exigerDroitSur(id);
+      const seance = normaliser(saisie, typeActuel);
+      dependances.champs.enregistrer("seance", seance.typeId, saisie.personnalises ?? {}, actuelles, () => {
+        base
+          .prepare(`UPDATE seance SET (${colonnes}) = (?, ?, ?, ?, ?, ?, ?, ?) WHERE id = ?`)
+          .run(...valeurs(seance), id);
+        return id;
+      });
       return lire(id);
     },
 

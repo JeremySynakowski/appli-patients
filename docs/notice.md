@@ -127,3 +127,9 @@ Le menu « Compta » montre, pour la période choisie (le mois en cours par déf
 ## 11. Séances
 
 Dans « Nouvelle séance », seuls la date et le motif sont obligatoires. Vous pouvez aussi noter l'« Heure », l'« EVA avant (0 à 10) » et l'« EVA après (0 à 10) », et cocher « Séance importante » : la séance ressort alors dans l'historique. Dès qu'une EVA est notée, la fiche du patient montre l'« Évolution de la douleur (EVA) » d'une séance à l'autre.
+
+## 12. Champs personnalisés
+
+Réglages → « Champs personnalisés ». Dans « Champs de », choisissez la fiche patient ou un type de consultation, puis « Ajouter un champ » : un libellé et une nature (texte court, texte long, case à cocher, liste de choix, nombre ou date). Les champs de la fiche patient apparaissent dans « Autres informations » ; ceux d'un type apparaissent dans la séance quand vous choisissez ce type.
+
+Vous pouvez changer le libellé et l'ordre (« Monter », « Descendre »), mais pas la nature. « Masquer » retire le champ des écrans sans effacer ce qui a été saisi ; « Réafficher » le fait revenir avec ses valeurs. Le nom, le prénom, la date de naissance et les coordonnées ne se modifient pas.

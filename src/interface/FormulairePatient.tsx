@@ -2,13 +2,14 @@ import { useState, type FormEvent } from "react";
 import type { ChampsPatient, Patient, SaisiePatient } from "../coeur/types";
 import type { Aller } from "./App";
 import { antecedents, formaterJour, messageDe, sexes, useDonnee } from "./outils";
+import { champsVisibles, lireSaisie, SaisieChamps } from "./Personnalises";
 
 type Champ = keyof ChampsPatient;
 
 /** Création d'une fiche, ou modification si `id` est fourni. */
 export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) {
-  const { donnee: patient, erreur: erreurLecture } = useDonnee(
-    async () => (id === undefined ? null : window.coeur.lirePatient(id)),
+  const { donnee, erreur: erreurLecture } = useDonnee(
+    () => Promise.all([id === undefined ? null : window.coeur.lirePatient(id), window.coeur.listerChamps()]),
     [id],
   );
   const [doublons, setDoublons] = useState<Patient[]>([]);
@@ -16,11 +17,17 @@ export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) 
   const [enCours, setEnCours] = useState(false);
 
   if (erreurLecture) return <p role="alert">{erreurLecture}</p>;
-  if (patient === undefined) return null;
+  if (!donnee) return null;
+  const [patient, champs] = donnee;
+  const ajoutes = champsVisibles(champs, null);
 
   async function enregistrer(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
-    const saisie = Object.fromEntries(new FormData(evenement.currentTarget)) as unknown as SaisiePatient;
+    const formulaire = new FormData(evenement.currentTarget);
+    const saisie = {
+      ...Object.fromEntries(formulaire),
+      personnalises: lireSaisie(ajoutes, formulaire),
+    } as unknown as SaisiePatient;
     setEnCours(true);
     try {
       // Premier envoi : prévenir. Second envoi, avertissement affiché : enregistrer.
@@ -92,6 +99,13 @@ export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) 
             </label>
           ))}
         </fieldset>
+
+        {ajoutes.length > 0 && (
+          <fieldset>
+            <legend>Autres informations</legend>
+            <SaisieChamps champs={ajoutes} valeurs={patient?.personnalises} />
+          </fieldset>
+        )}
 
         {doublons.length > 0 && (
           <div className="avertissement" role="alert">

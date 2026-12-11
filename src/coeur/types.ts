@@ -32,12 +32,41 @@ export interface Patient {
   responsableTelephone: string;
   /** Retiré de la liste courante, mais conservé. */
   archive: boolean;
+  /** Les champs ajoutés par le titulaire qui ont été remplis. */
+  personnalises: ValeursChamps;
 }
 
 /** Ce que l'on saisit : seuls le nom et le prénom sont obligatoires. */
-export type SaisiePatient = Pick<Patient, "nom" | "prenom"> & Partial<ChampsPatient>;
+export type SaisiePatient = Pick<Patient, "nom" | "prenom"> &
+  Partial<ChampsPatient> & { personnalises?: ValeursChamps };
 
-export type ChampsPatient = Omit<Patient, "id" | "archive" | "ageEnMois" | "adresse" | "codePostal">;
+export type ChampsPatient = Omit<
+  Patient,
+  "id" | "archive" | "ageEnMois" | "adresse" | "codePostal" | "personnalises"
+>;
+
+export type NatureChamp = "texte" | "texte_long" | "case" | "liste" | "nombre" | "date";
+
+/** Un champ ajouté par le titulaire. */
+export interface Champ {
+  id: number;
+  /** Le type de séance qui le porte ; rien : la fiche patient. */
+  typeId: number | null;
+  libelle: string;
+  nature: NatureChamp;
+  /** Les valeurs proposées par une liste de choix. */
+  choix: string[];
+  /** Plus affiché, mais ses valeurs sont conservées. */
+  masque: boolean;
+}
+
+export type SaisieChamp = Pick<Champ, "typeId" | "libelle" | "nature"> & { choix?: string[] };
+
+/**
+ * Valeurs par identifiant de champ : une case cochée vaut « oui », une date s'écrit
+ * AAAA-MM-JJ, un nombre avec un point. Un champ vide n'y figure pas.
+ */
+export type ValeursChamps = Record<number, string>;
 
 export interface Compte {
   id: number;
@@ -66,10 +95,12 @@ export interface Seance {
   evaAvant: number | null;
   evaApres: number | null;
   importante: boolean;
+  /** Les champs de son type qui ont été remplis. */
+  personnalises: ValeursChamps;
 }
 
 export type SaisieSeance = Pick<Seance, "date" | "motif"> &
-  Partial<Pick<Seance, "compteRendu" | "typeId" | "heure" | "evaAvant" | "evaApres" | "importante">>;
+  Partial<Pick<Seance, "compteRendu" | "typeId" | "heure" | "evaAvant" | "evaApres" | "importante" | "personnalises">>;
 
 export interface TypeSeance {
   id: number;

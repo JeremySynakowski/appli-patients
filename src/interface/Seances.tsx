@@ -1,26 +1,32 @@
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
-import type { SaisieSeance, Seance, TypeSeance } from "../coeur/types";
+import type { Champ, SaisieSeance, Seance, TypeSeance } from "../coeur/types";
 import type { Aller } from "./App";
 import { aujourdhui, formaterJour, messageDe, useDonnee } from "./outils";
+import { champsVisibles, formaterValeur, lireSaisie, SaisieChamps } from "./Personnalises";
 import { useSession } from "./Session";
 
 function FormulaireSeance({
   seance,
   types,
+  champs,
   enregistrer,
   annuler,
 }: {
   seance?: Seance;
   types: TypeSeance[];
+  champs: Champ[];
   enregistrer: (saisie: SaisieSeance) => Promise<void>;
   annuler: () => void;
 }) {
   const [erreur, setErreur] = useState("");
   const [enCours, setEnCours] = useState(false);
+  const [typeId, setTypeId] = useState(String(seance?.typeId ?? ""));
+  const duType = typeId ? champsVisibles(champs, Number(typeId)) : [];
 
   async function envoyer(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
-    const valeurs = Object.fromEntries(new FormData(evenement.currentTarget)) as Record<string, string>;
+    const formulaire = new FormData(evenement.currentTarget);
+    const valeurs = Object.fromEntries(formulaire) as Record<string, string>;
     const nombre = (valeur?: string) => (valeur ? Number(valeur) : null);
     const saisie = {
       ...valeurs,
@@ -28,6 +34,7 @@ function FormulaireSeance({
       evaAvant: nombre(valeurs.evaAvant),
       evaApres: nombre(valeurs.evaApres),
       importante: "importante" in valeurs,
+      personnalises: lireSaisie(duType, formulaire),
     } as unknown as SaisieSeance;
     setEnCours(true);
     try {
@@ -52,7 +59,7 @@ function FormulaireSeance({
         </label>
         <label>
           Type de consultation
-          <select name="typeId" defaultValue={seance?.typeId ?? ""}>
+          <select name="typeId" value={typeId} onChange={(e) => setTypeId(e.target.value)}>
             <option value="">Sans type</option>
             {types
               .filter((t) => t.actif || t.id === seance?.typeId)
@@ -82,6 +89,7 @@ function FormulaireSeance({
           <input name="importante" type="checkbox" defaultChecked={seance?.importante} />
           Séance importante
         </label>
+        <SaisieChamps key={typeId} champs={duType} valeurs={seance?.personnalises} />
         <label className="large">
           Compte rendu
           <textarea name="compteRendu" rows={8} defaultValue={seance?.compteRendu ?? ""} />
@@ -170,10 +178,11 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
         window.coeur.listerSeances(patientId),
         window.coeur.facturesDesSeances(patientId),
         window.coeur.listerTypesSeance(),
+        window.coeur.listerChamps(),
       ]),
     [patientId, version],
   );
-  const [seances, factures, types = []] = donnee ?? [];
+  const [seances, factures, types = [], champs = []] = donnee ?? [];
 
   function terminer() {
     setSaisie(undefined);
@@ -207,6 +216,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
           key={seance.id}
           seance={seance}
           types={types}
+          champs={champs}
           annuler={() => setSaisie(undefined)}
           enregistrer={async (s) => {
             await window.coeur.modifierSeance(seance.id, s);
@@ -229,6 +239,13 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
             EVA avant : {eva(seance.evaAvant)} · après : {eva(seance.evaApres)}
           </p>
         )}
+        {champsVisibles(champs, seance.typeId)
+          .filter((c) => seance.typeId !== null && seance.personnalises[c.id])
+          .map((c) => (
+            <p className="texte-libre" key={c.id}>
+              <strong>{c.libelle} :</strong> {formaterValeur(c, seance.personnalises[c.id])}
+            </p>
+          ))}
         <p className="texte-libre">{seance.compteRendu || "Pas de compte rendu."}</p>
         {aSupprimer === seance.id ? (
           <div className="actions" role="alert">
@@ -281,6 +298,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
       {saisie === "nouvelle" && donnee && (
         <FormulaireSeance
           types={types}
+          champs={champs}
           annuler={() => setSaisie(undefined)}
           enregistrer={async (s) => {
             await window.coeur.creerSeance(patientId, s);

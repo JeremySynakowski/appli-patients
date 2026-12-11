@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import type { Champs } from "./champs";
 import { estUneDate, jour } from "./dates";
 import { simplifier } from "./texte";
 import type { ChampsPatient, Patient, SaisiePatient } from "./types";
@@ -36,13 +37,14 @@ function moisRevolus(du: string, au: string): number {
   return (a2! - a1!) * 12 + (m2! - m1!) - (j2! < j1! ? 1 : 0);
 }
 
-export function gestionPatients(base: DatabaseSync, horloge: () => Date) {
+export function gestionPatients(base: DatabaseSync, horloge: () => Date, personnalises: Champs) {
   function depuisLigne(ligne: Record<string, unknown>): Patient {
     const dateNaissance = String(ligne.dateNaissance);
     return {
       ...(ligne as unknown as Patient),
       ageEnMois: dateNaissance ? moisRevolus(dateNaissance, jour(horloge())) : null,
       archive: ligne.archive === 1,
+      personnalises: personnalises.lireValeurs("patient", Number(ligne.id)),
     };
   }
 
@@ -118,21 +120,27 @@ export function gestionPatients(base: DatabaseSync, horloge: () => Date) {
 
     creerPatient(saisie: SaisiePatient): Patient {
       const fiche = normaliser(saisie);
-      const { lastInsertRowid } = base
-        .prepare(
-          `INSERT INTO patient (adresse, code_postal, ${champs.map((c) => colonnes[c]).join(", ")})
-           VALUES ('', '', ${champs.map(() => "?").join(", ")})`,
-        )
-        .run(...champs.map((c) => fiche[c]));
-      return lirePatient(Number(lastInsertRowid));
+      const id = personnalises.enregistrer("patient", null, saisie.personnalises ?? {}, {}, () => {
+        const { lastInsertRowid } = base
+          .prepare(
+            `INSERT INTO patient (adresse, code_postal, ${champs.map((c) => colonnes[c]).join(", ")})
+             VALUES ('', '', ${champs.map(() => "?").join(", ")})`,
+          )
+          .run(...champs.map((c) => fiche[c]));
+        return Number(lastInsertRowid);
+      });
+      return lirePatient(id);
     },
 
     modifierPatient(id: number, saisie: SaisiePatient): Patient {
-      lirePatient(id);
+      const { personnalises: actuelles } = lirePatient(id);
       const fiche = normaliser(saisie);
-      base
-        .prepare(`UPDATE patient SET ${champs.map((c) => `${colonnes[c]} = ?`).join(", ")} WHERE id = ?`)
-        .run(...champs.map((c) => fiche[c]), id);
+      personnalises.enregistrer("patient", null, saisie.personnalises ?? {}, actuelles, () => {
+        base
+          .prepare(`UPDATE patient SET ${champs.map((c) => `${colonnes[c]} = ?`).join(", ")} WHERE id = ?`)
+          .run(...champs.map((c) => fiche[c]), id);
+        return id;
+      });
       return lirePatient(id);
     },
 

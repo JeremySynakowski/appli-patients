@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ChampsPersonnalises } from "./ChampsPersonnalises";
 import { ChangerCode } from "./ChangerCode";
 import { Comptes } from "./Comptes";
 import { FormulairePraticien } from "./FormulairePraticien";
@@ -14,6 +15,7 @@ export function Reglages({ apresSauvegarde }: { apresSauvegarde: () => void }) {
       <h1>Réglages</h1>
       <FormulairePraticien />
       <TypesSeance />
+      <ChampsPersonnalises />
       <Sauvegarde apresSauvegarde={apresSauvegarde} />
       <ChangerCode />
       <Comptes />

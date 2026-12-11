@@ -99,4 +99,27 @@ export const migrations: readonly string[] = [
   ALTER TABLE seance ADD COLUMN eva_avant INTEGER;
   ALTER TABLE seance ADD COLUMN eva_apres INTEGER;
   ALTER TABLE seance ADD COLUMN importante INTEGER NOT NULL DEFAULT 0`,
+  // Les champs ajoutés par le titulaire (sans type : sur la fiche patient) et leurs valeurs,
+  // effacées avec la fiche ou la séance qui les porte.
+  `CREATE TABLE champ (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    type_id INTEGER REFERENCES type_seance (id),
+    libelle TEXT NOT NULL,
+    nature TEXT NOT NULL,
+    choix TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    masque INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE TABLE valeur_patient (
+    patient_id INTEGER NOT NULL REFERENCES patient (id) ON DELETE CASCADE,
+    champ_id INTEGER NOT NULL REFERENCES champ (id),
+    valeur TEXT NOT NULL,
+    PRIMARY KEY (patient_id, champ_id)
+  );
+  CREATE TABLE valeur_seance (
+    seance_id INTEGER NOT NULL REFERENCES seance (id) ON DELETE CASCADE,
+    champ_id INTEGER NOT NULL REFERENCES champ (id),
+    valeur TEXT NOT NULL,
+    PRIMARY KEY (seance_id, champ_id)
+  )`,
 ];

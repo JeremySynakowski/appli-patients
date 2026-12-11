@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Aller } from "./App";
 import { antecedents, formaterAge, formaterJour, sexes, useDonnee } from "./outils";
+import { champsVisibles, formaterValeur } from "./Personnalises";
 import { RetraitPatient } from "./RetraitPatient";
 import { Seances, type Saisie } from "./Seances";
 import { useSession } from "./Session";
@@ -19,8 +20,8 @@ function Section({ titre, ouverte, children }: { titre: string; ouverte?: boolea
 function Informations({ lignes }: { lignes: Array<[string, string]> }) {
   return (
     <dl>
-      {lignes.map(([libelle, valeur]) => (
-        <div key={libelle}>
+      {lignes.map(([libelle, valeur], rang) => (
+        <div key={rang}>
           <dt>{libelle}</dt>
           <dd className="texte-libre">{valeur || "—"}</dd>
         </div>
@@ -34,10 +35,15 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
   const [version, setVersion] = useState(0);
   const [saisie, setSaisie] = useState<Saisie>();
   const { estAdmin } = useSession();
-  const { donnee: patient, erreur } = useDonnee(() => window.coeur.lirePatient(id), [id, version]);
+  const { donnee, erreur } = useDonnee(
+    () => Promise.all([window.coeur.lirePatient(id), window.coeur.listerChamps()]),
+    [id, version],
+  );
 
   if (erreur) return <p role="alert">{erreur}</p>;
-  if (!patient) return null;
+  if (!donnee) return null;
+  const [patient, champs] = donnee;
+  const ajoutes = champsVisibles(champs, null);
 
   const responsable = [patient.responsablePrenom, patient.responsableNom].filter(Boolean).join(" ");
   const reperes = [
@@ -84,6 +90,11 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
           ]}
         />
       </Section>
+      {ajoutes.length > 0 && (
+        <Section titre="Autres informations" ouverte={ajoutes.some((c) => patient.personnalises[c.id])}>
+          <Informations lignes={ajoutes.map((c) => [c.libelle, formaterValeur(c, patient.personnalises[c.id])])} />
+        </Section>
+      )}
       <Section titre="Antécédents" ouverte={antecedents.some(([nom]) => patient[nom])}>
         <Informations lignes={antecedents.map(([nom, libelle]) => [libelle, patient[nom]])} />
       </Section>
