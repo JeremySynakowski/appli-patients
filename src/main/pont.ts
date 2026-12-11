@@ -26,6 +26,7 @@ export const operations = [
   "emettreFacture",
   "listerFactures",
   "lireFacture",
+  "annulerFacture",
   "restaurerSauvegarde",
   "verificationNumerotation",
   "confirmerNumerotation",

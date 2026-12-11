@@ -7,10 +7,23 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
   const { donnee: facture, erreur } = useDonnee(() => window.coeur.lireFacture(id), [id]);
   const [message, setMessage] = useState("");
   const [echec, setEchec] = useState("");
+  const [confirmation, setConfirmation] = useState(false);
 
   if (erreur) return <p role="alert">{erreur}</p>;
   if (!facture) return null;
-  const { praticien, destinataire } = facture;
+  const { praticien, destinataire, annule, annuleePar } = facture;
+  const nature = annule ? "Avoir" : "Facture";
+
+  async function annuler() {
+    setEchec("");
+    try {
+      const avoir = await window.coeur.annulerFacture(id);
+      aller({ nom: "facture", id: avoir.id });
+    } catch (e) {
+      setEchec(messageDe(e));
+      setConfirmation(false);
+    }
+  }
 
   async function executer(action: () => Promise<string>) {
     setMessage("");
@@ -24,7 +37,7 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
 
   const enregistrerPdf = () =>
     executer(async () => {
-      const chemin = await window.systeme.enregistrerPdf(`Facture ${facture.numero}`);
+      const chemin = await window.systeme.enregistrerPdf(`${nature} ${facture.numero}`);
       return chemin && `PDF enregistré : ${chemin}`;
     });
   const imprimer = () => executer(async () => (await window.systeme.imprimer(), ""));
@@ -36,7 +49,9 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
       </button>
       <img className="a-imprimer" src={logo} alt="" width={284} height={66} />
       <div className="titre">
-        <h1>Facture {facture.numero}</h1>
+        <h1>
+          {nature} {facture.numero}
+        </h1>
         <div className="actions non-imprime">
           <button className="principal" onClick={enregistrerPdf}>
             Enregistrer en PDF
@@ -48,6 +63,15 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
       </div>
       {message && <p role="status" className="non-imprime">{message}</p>}
       {echec && <p role="alert" className="non-imprime">{echec}</p>}
+      {annuleePar && (
+        <p className="avertissement non-imprime">
+          Cette facture a été annulée par{" "}
+          <button className="lien" onClick={() => aller({ nom: "facture", id: annuleePar.id })}>
+            l'avoir {annuleePar.numero}
+          </button>
+          .
+        </p>
+      )}
       <article className="carte facture">
         <div className="parties">
           <address>
@@ -69,7 +93,10 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
             {destinataire.codePostal} {destinataire.ville}
           </address>
         </div>
-        <p>Émise le {formaterJour(facture.dateEmission)}</p>
+        <p>
+          {annule ? "Émis" : "Émise"} le {formaterJour(facture.dateEmission)}
+        </p>
+        {annule && <p>Annule la facture {annule.numero}</p>}
         {facture.patient !== destinataire.nom && <p>Patient : {facture.patient}</p>}
         <table>
           <tbody>
@@ -85,11 +112,29 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
         </table>
         <p>{facture.mentionTva}</p>
       </article>
-      {facture.patientId !== null && (
-        <button className="secondaire" onClick={() => aller({ nom: "patient", id: facture.patientId! })}>
-          Voir la fiche du patient
-        </button>
+      {confirmation && (
+        <div className="actions non-imprime" role="alert">
+          <span>Annuler la facture {facture.numero} par un avoir ? C'est définitif.</span>
+          <button className="principal" onClick={annuler}>
+            Oui, créer l'avoir
+          </button>
+          <button className="secondaire" onClick={() => setConfirmation(false)}>
+            Non
+          </button>
+        </div>
       )}
+      <div className="actions">
+        {facture.patientId !== null && (
+          <button className="secondaire" onClick={() => aller({ nom: "patient", id: facture.patientId! })}>
+            Voir la fiche du patient
+          </button>
+        )}
+        {!annule && !annuleePar && !confirmation && (
+          <button className="lien" onClick={() => setConfirmation(true)}>
+            Annuler par un avoir
+          </button>
+        )}
+      </div>
     </>
   );
 }
