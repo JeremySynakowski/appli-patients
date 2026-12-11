@@ -3,6 +3,7 @@ import type { Aller } from "./App";
 import { formaterJour, useDonnee } from "./outils";
 import { RetraitPatient } from "./RetraitPatient";
 import { Seances } from "./Seances";
+import { useSession } from "./Session";
 
 function Informations({ titre, lignes }: { titre: string; lignes: Array<[string, string]> }) {
   return (
@@ -23,6 +24,7 @@ function Informations({ titre, lignes }: { titre: string; lignes: Array<[string,
 export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
   // Change après un archivage ou une réactivation, pour relire la fiche.
   const [version, setVersion] = useState(0);
+  const { estAdmin } = useSession();
   const { donnee: patient, erreur } = useDonnee(() => window.coeur.lirePatient(id), [id, version]);
 
   if (erreur) return <p role="alert">{erreur}</p>;
@@ -72,7 +74,7 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
         <p className="texte-libre">{patient.antecedents || "—"}</p>
       </section>
       <Seances patientId={id} aller={aller} />
-      <RetraitPatient patient={patient} aller={aller} apres={() => setVersion(version + 1)} />
+      {estAdmin && <RetraitPatient patient={patient} aller={aller} apres={() => setVersion(version + 1)} />}
     </>
   );
 }

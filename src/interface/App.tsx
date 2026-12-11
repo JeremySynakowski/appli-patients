@@ -8,6 +8,7 @@ import { FormulairePatient } from "./FormulairePatient";
 import { ListeFactures } from "./ListeFactures";
 import { ListePatients } from "./ListePatients";
 import { Reglages } from "./Reglages";
+import { useSession } from "./Session";
 import { VerificationNumerotation } from "./VerificationNumerotation";
 import { VueFacture } from "./VueFacture";
 
@@ -27,13 +28,14 @@ export type Aller = (page: Page) => void;
 const rubriques = [
   { nom: "accueil", libelle: "Accueil" },
   { nom: "patients", libelle: "Patients" },
-  { nom: "factures", libelle: "Factures" },
-  { nom: "reglages", libelle: "Réglages" },
+  { nom: "factures", libelle: "Factures", reservee: true },
+  { nom: "reglages", libelle: "Réglages", reservee: true },
 ] as const;
 
 export function App() {
   const [page, aller] = useState<Page>({ nom: "accueil" });
   const [sauvegardes, setSauvegardes] = useState(0);
+  const { compte, estAdmin, deconnecter } = useSession();
   const rubrique =
     page.nom === "accueil" || page.nom === "reglages"
       ? page.nom
@@ -45,10 +47,16 @@ export function App() {
     <div className="application">
       <header>
         <img src={logo} alt="Emmeline Noe, ostéopathe D.O" width={284} height={66} />
+        <div className="session">
+          <span>{compte.nom}</span>
+          <button className="lien" onClick={deconnecter}>
+            Se déconnecter
+          </button>
+        </div>
       </header>
       <nav aria-label="Menu principal">
         <ul>
-          {rubriques.map(({ nom, libelle }) => (
+          {rubriques.filter((r) => estAdmin || !("reservee" in r)).map(({ nom, libelle }) => (
             <li key={nom}>
               <button aria-current={rubrique === nom ? "page" : undefined} onClick={() => aller({ nom })}>
                 {libelle}
@@ -58,8 +66,12 @@ export function App() {
         </ul>
       </nav>
       <main>
-        <VerificationNumerotation cles={[page]} />
-        <AlerteSauvegarde cles={[page, sauvegardes]} aller={aller} />
+        {estAdmin && (
+          <>
+            <VerificationNumerotation cles={[page]} />
+            <AlerteSauvegarde cles={[page, sauvegardes]} aller={aller} />
+          </>
+        )}
         {page.nom === "accueil" && <Accueil aller={aller} />}
         {page.nom === "reglages" && <Reglages apresSauvegarde={() => setSauvegardes((n) => n + 1)} />}
         {page.nom === "patients" && <ListePatients aller={aller} />}

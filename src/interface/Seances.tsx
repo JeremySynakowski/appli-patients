@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import type { SaisieSeance, Seance } from "../coeur/types";
 import type { Aller } from "./App";
 import { formaterJour, messageDe, useDonnee } from "./outils";
+import { useSession } from "./Session";
 
 /** Le jour d'aujourd'hui, au format attendu par un champ date. */
 function aujourdhui(): string {
@@ -64,12 +65,17 @@ function FormulaireSeance({
 
 export function Seances({ patientId, aller }: { patientId: number; aller: Aller }) {
   const [version, setVersion] = useState(0);
+  const { compte, estAdmin } = useSession();
   /** La séance en cours de saisie : "nouvelle", l'identifiant d'une séance, ou aucune. */
   const [saisie, setSaisie] = useState<"nouvelle" | number>();
   const [aSupprimer, setASupprimer] = useState<number>();
   const [erreurSuppression, setErreurSuppression] = useState("");
   const { donnee, erreur } = useDonnee(
-    () => Promise.all([window.coeur.listerSeances(patientId), window.coeur.listerFactures(patientId)]),
+    () =>
+      Promise.all([
+        window.coeur.listerSeances(patientId),
+        estAdmin ? window.coeur.listerFactures(patientId) : [],
+      ]),
     [patientId, version],
   );
   const [seances, factures] = donnee ?? [];
@@ -122,6 +128,7 @@ export function Seances({ patientId, aller }: { patientId: number; aller: Aller 
       {seances?.map((seance) => {
         // La facture en vigueur : ni un avoir, ni annulée par un avoir.
         const facture = factures?.find((f) => f.seanceId === seance.id && !f.annule && !f.annuleePar);
+        const modifiable = estAdmin || seance.praticienId === compte.id;
         return saisie === seance.id ? (
           <FormulaireSeance
             key={seance.id}
@@ -137,6 +144,7 @@ export function Seances({ patientId, aller }: { patientId: number; aller: Aller 
             <h3>
               {formaterJour(seance.date)} · {seance.motif}
             </h3>
+            {seance.praticienId !== compte.id && <p>Séance faite par {seance.praticienNom}</p>}
             {seance.compteRendu && <p className="texte-libre">{seance.compteRendu}</p>}
             {aSupprimer === seance.id ? (
               <div className="actions" role="alert">
@@ -150,9 +158,10 @@ export function Seances({ patientId, aller }: { patientId: number; aller: Aller 
               </div>
             ) : (
               // Une seule saisie à la fois, pour ne pas perdre un compte rendu en cours.
-              saisie === undefined && (
+              saisie === undefined &&
+              modifiable && (
                 <div className="actions">
-                  {facture ? (
+                  {!estAdmin ? null : facture ? (
                     <button className="lien" onClick={() => aller({ nom: "facture", id: facture.id })}>
                       Facture {facture.numero}
                     </button>
