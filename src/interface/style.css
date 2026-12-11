@@ -238,3 +238,8 @@ textarea {
   display: flex;
   gap: 12px;
 }
+
+.recherche {
+  max-width: 360px;
+  margin-bottom: 16px;
+}
