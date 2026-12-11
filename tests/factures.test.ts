@@ -201,3 +201,13 @@ test("les factures ne sont pas accessibles quand l'application est verrouillée"
     expect(operation).toThrow("Application verrouillée.");
   }
 });
+
+test("le SIRET est facultatif : sans lui, on facture et la facture n'en porte pas", () => {
+  const { coeur, seance } = cabinet();
+  coeur.enregistrerPraticien({ ...praticien, siret: "  " });
+
+  const facture = coeur.emettreFacture(seance(), { montantCentimes: 6000, ...adresse });
+
+  expect(coeur.lirePraticien().siret).toBe("");
+  expect(facture.praticien.siret).toBe("");
+});
