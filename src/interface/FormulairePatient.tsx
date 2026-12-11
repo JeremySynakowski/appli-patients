@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
-import type { Patient, SaisiePatient } from "../coeur/types";
+import type { ChampsPatient, Patient, SaisiePatient } from "../coeur/types";
 import type { Aller } from "./App";
 import { formaterJour, messageDe, useDonnee } from "./outils";
 
-type Champ = keyof Omit<Patient, "id">;
+type Champ = keyof ChampsPatient;
 
 /** Création d'une fiche, ou modification si `id` est fourni. */
 export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) {

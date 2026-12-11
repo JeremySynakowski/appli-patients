@@ -241,6 +241,15 @@ textarea {
   gap: 12px;
 }
 
+.retrait {
+  max-width: 760px;
+  margin-top: 32px;
+}
+
+.retrait form {
+  margin-top: 16px;
+}
+
 .recherche {
   max-width: 360px;
   margin-bottom: 16px;

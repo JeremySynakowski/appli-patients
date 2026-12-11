@@ -4,9 +4,10 @@ import { formaterJour, useDonnee } from "./outils";
 
 export function ListePatients({ aller }: { aller: Aller }) {
   const [recherche, setRecherche] = useState("");
+  const [archives, setArchives] = useState(false);
   const { donnee: patients, erreur } = useDonnee(
-    () => window.coeur.listerPatients(recherche),
-    [recherche],
+    () => (archives ? window.coeur.listerPatientsArchives(recherche) : window.coeur.listerPatients(recherche)),
+    [recherche, archives],
   );
 
   return (
@@ -29,11 +30,17 @@ export function ListePatients({ aller }: { aller: Aller }) {
           onChange={(e) => setRecherche(e.target.value)}
         />
       </label>
+      <label className="case">
+        <input type="checkbox" checked={archives} onChange={(e) => setArchives(e.target.checked)} />
+        Voir les patients archivés
+      </label>
       {patients?.length === 0 && (
         <p className="encadre" role="status">
           {recherche.trim()
             ? `Aucun patient ne correspond à « ${recherche.trim()} ».`
-            : "Aucun patient pour le moment."}
+            : archives
+              ? "Aucun patient archivé."
+              : "Aucun patient pour le moment."}
         </p>
       )}
       {patients && patients.length > 0 && (

@@ -21,6 +21,7 @@ test("une fiche créée avec nom et prénom se relit, les autres champs restant 
     responsableNom: "",
     responsablePrenom: "",
     responsableTelephone: "",
+    archive: false,
   });
 });
 
@@ -44,7 +45,7 @@ test("tous les champs saisis sont conservés, sans espaces superflus", () => {
 
   const { id } = coeur.creerPatient({ ...saisie, nom: "  Petit ", ville: "Lyon  " });
 
-  expect(coeur.lirePatient(id)).toEqual({ id, ...saisie });
+  expect(coeur.lirePatient(id)).toEqual({ id, ...saisie, archive: false });
 });
 
 test.each([

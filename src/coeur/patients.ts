@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { estUneDate, jour } from "./dates";
 import { simplifier } from "./texte";
-import type { Patient, SaisiePatient } from "./types";
+import type { ChampsPatient, Patient, SaisiePatient } from "./types";
 
 /** Champ de la fiche → colonne de la base. */
 const colonnes = {
@@ -21,12 +21,15 @@ const colonnes = {
 } as const;
 
 const champs = Object.keys(colonnes) as Array<keyof typeof colonnes>;
-const selection = `SELECT id, ${champs.map((c) => `${colonnes[c]} AS ${c}`).join(", ")} FROM patient`;
+const selection = `SELECT id, archive, ${champs.map((c) => `${colonnes[c]} AS ${c}`).join(", ")} FROM patient`;
 const alphabetique = new Intl.Collator("fr");
 
+const depuisLigne = (ligne: Record<string, unknown>) =>
+  ({ ...ligne, archive: ligne.archive === 1 }) as unknown as Patient;
+
 export function gestionPatients(base: DatabaseSync, horloge: () => Date) {
-  function normaliser(saisie: SaisiePatient): Omit<Patient, "id"> {
-    const fiche = Object.fromEntries(champs.map((c) => [c, (saisie[c] ?? "").trim()])) as Omit<Patient, "id">;
+  function normaliser(saisie: SaisiePatient): ChampsPatient {
+    const fiche = Object.fromEntries(champs.map((c) => [c, (saisie[c] ?? "").trim()])) as ChampsPatient;
     if (!fiche.nom) throw new Error("Le nom est obligatoire.");
     if (!fiche.prenom) throw new Error("Le prénom est obligatoire.");
     if (fiche.dateNaissance) {
@@ -37,28 +40,61 @@ export function gestionPatients(base: DatabaseSync, horloge: () => Date) {
   }
 
   function tous(): Patient[] {
-    const patients = base.prepare(selection).all() as unknown as Patient[];
-    return patients
-      .map((p) => ({ ...p }))
+    return base
+      .prepare(selection)
+      .all()
+      .map(depuisLigne)
       .sort((a, b) => alphabetique.compare(a.nom, b.nom) || alphabetique.compare(a.prenom, b.prenom));
   }
 
   function lirePatient(id: number): Patient {
-    const patient = base.prepare(`${selection} WHERE id = ?`).get(id) as unknown as Patient | undefined;
-    if (!patient) throw new Error("Patient introuvable.");
-    return { ...patient };
+    const ligne = base.prepare(`${selection} WHERE id = ?`).get(id);
+    if (!ligne) throw new Error("Patient introuvable.");
+    return depuisLigne(ligne);
+  }
+
+  /** Parmi les patients archivés ou non, ceux dont le nom ou le prénom contient chaque mot cherché. */
+  function chercher(archive: boolean, recherche: string): Patient[] {
+    const mots = simplifier(recherche).split(/\s+/);
+    return tous().filter((p) => {
+      const identite = simplifier(`${p.prenom} ${p.nom}`);
+      return p.archive === archive && mots.every((mot) => identite.includes(mot));
+    });
+  }
+
+  function archiver(id: number, archive: boolean): void {
+    lirePatient(id);
+    base.prepare("UPDATE patient SET archive = ? WHERE id = ?").run(archive ? 1 : 0, id);
   }
 
   return {
     lirePatient,
 
-    /** Tous les patients, ou ceux dont le nom ou le prénom contient chaque mot cherché. */
-    listerPatients(recherche = ""): Patient[] {
-      const mots = simplifier(recherche).split(/\s+/);
-      return tous().filter((p) => {
-        const identite = simplifier(`${p.prenom} ${p.nom}`);
-        return mots.every((mot) => identite.includes(mot));
-      });
+    listerPatients: (recherche = ""): Patient[] => chercher(false, recherche),
+    listerPatientsArchives: (recherche = ""): Patient[] => chercher(true, recherche),
+    archiverPatient: (id: number): void => archiver(id, true),
+    reactiverPatient: (id: number): void => archiver(id, false),
+
+    /**
+     * Efface pour de bon la fiche et les séances. Les factures émises restent :
+     * elles portent leur propre copie de tout. La confirmation est le nom du patient.
+     */
+    supprimerPatient(id: number, confirmation: string): void {
+      const { nom } = lirePatient(id);
+      if (simplifier(confirmation.trim()) !== simplifier(nom)) {
+        throw new Error(`Pour supprimer définitivement ce patient, saisissez son nom : ${nom}`);
+      }
+      // Les données effacées sont réécrites dans le fichier, pas seulement oubliées.
+      base.exec("PRAGMA secure_delete = ON");
+      base.exec("BEGIN IMMEDIATE");
+      try {
+        base.prepare("DELETE FROM seance WHERE patient_id = ?").run(id);
+        base.prepare("DELETE FROM patient WHERE id = ?").run(id);
+        base.exec("COMMIT");
+      } catch (erreur) {
+        if (base.isTransaction) base.exec("ROLLBACK");
+        throw erreur;
+      }
     },
 
     creerPatient(saisie: SaisiePatient): Patient {

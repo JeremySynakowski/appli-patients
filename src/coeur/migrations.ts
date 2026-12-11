@@ -55,4 +55,5 @@ export const migrations: readonly string[] = [
     date TEXT NOT NULL,
     mode TEXT NOT NULL
   )`,
+  "ALTER TABLE patient ADD COLUMN archive INTEGER NOT NULL DEFAULT 0",
 ];
