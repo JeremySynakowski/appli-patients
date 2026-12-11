@@ -32,6 +32,7 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 - `src/coeur/reglements.ts` : règlements et impayés.
 - `src/coeur/compta.ts` : totaux d'une période et export Excel (écrit par `xlsx.ts`, sans bibliothèque).
 - `src/coeur/typesSeance.ts` : types de consultation et leur tarif proposé. Un type est une information médicale : jamais sur une facture.
+- `src/coeur/champs.ts` : champs ajoutés par le titulaire à la fiche patient et aux séances. Un champ se masque, ne se supprime jamais. Leurs valeurs sont médicales : jamais sur une facture.
 - `docs/notice.md` : notice pour l'ostéopathe ; elle cite les libellés des écrans, à tenir à jour avec eux.
 - `src/coeur/acces.ts` : connexion par code à 4 chiffres. `src/coeur/comptes.ts` : titulaire (compte n° 1) et remplaçants. `src/coeur/sauvegarde.ts` : format chiffré des sauvegardes (un changement de format doit rester capable de relire les anciennes).
 - `src/main/` : fenêtre Electron ; `pont.ts` liste ce que l'interface peut demander ; `impression.ts` : PDF et impression (mise en page dans le `@media print` de `style.css`).
