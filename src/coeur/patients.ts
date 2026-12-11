@@ -52,8 +52,13 @@ export function gestionPatients(base: DatabaseSync, horloge: () => Date) {
   return {
     lirePatient,
 
-    listerPatients(): Patient[] {
-      return tous();
+    /** Tous les patients, ou ceux dont le nom ou le prénom contient chaque mot cherché. */
+    listerPatients(recherche = ""): Patient[] {
+      const mots = simplifier(recherche).split(/\s+/);
+      return tous().filter((p) => {
+        const identite = simplifier(`${p.prenom} ${p.nom}`);
+        return mots.every((mot) => identite.includes(mot));
+      });
     },
 
     creerPatient(saisie: SaisiePatient): Patient {

@@ -1,8 +1,13 @@
+import { useState } from "react";
 import type { Aller } from "./App";
 import { formaterJour, useDonnee } from "./outils";
 
 export function ListePatients({ aller }: { aller: Aller }) {
-  const { donnee: patients, erreur } = useDonnee(() => window.coeur.listerPatients(), []);
+  const [recherche, setRecherche] = useState("");
+  const { donnee: patients, erreur } = useDonnee(
+    () => window.coeur.listerPatients(recherche),
+    [recherche],
+  );
 
   return (
     <>
@@ -13,7 +18,24 @@ export function ListePatients({ aller }: { aller: Aller }) {
         </button>
       </div>
       {erreur && <p role="alert">{erreur}</p>}
-      {patients?.length === 0 && <p className="encadre">Aucun patient pour le moment.</p>}
+      <label className="recherche">
+        Rechercher un patient
+        <input
+          type="search"
+          name="recherche"
+          placeholder="Nom ou prénom"
+          autoFocus
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+        />
+      </label>
+      {patients?.length === 0 && (
+        <p className="encadre" role="status">
+          {recherche.trim()
+            ? `Aucun patient ne correspond à « ${recherche.trim()} ».`
+            : "Aucun patient pour le moment."}
+        </p>
+      )}
       {patients && patients.length > 0 && (
         <table>
           <thead>
