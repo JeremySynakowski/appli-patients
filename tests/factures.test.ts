@@ -47,6 +47,7 @@ test("la facture est préremplie avec le tarif par défaut et la ville du patien
 
   expect(coeur.preparerFacture(seance())).toEqual({
     destinataire: { nom: "Camille Durand", adresse: "", codePostal: "", ville: "Lyon" },
+    parents: [],
     patient: "Camille Durand",
     libelle: "Séance d'ostéopathie du 10 décembre 2026",
     montantCentimes: 6000,
@@ -106,15 +107,14 @@ test("une facture ne contient aucune information médicale", () => {
   expect(JSON.stringify(facture)).not.toMatch(/Lombalgie|Secret médical/);
 });
 
-test("pour un mineur, la facture est adressée au responsable légal et nomme l'enfant", () => {
-  const { coeur, seance } = cabinet({
-    nom: "Petit",
-    prenom: "Noa",
-    responsablePrenom: "Alix",
-    responsableNom: "Petit",
-  });
+test("une ancienne fiche garde son responsable légal, à qui la facture est adressée, et nomme l'enfant", () => {
+  const coeur = coeurAncien(`INSERT INTO patient (id, nom, prenom, date_naissance, adresse, code_postal, ville,
+      telephone, email, profession, antecedents, responsable_nom, responsable_prenom, responsable_telephone)
+    VALUES (1, 'Petit', 'Noa', '', '', '', '', '', '', '', '', 'Petit', 'Alix', '06 11 11 11 11')`);
+  coeur.enregistrerPraticien(praticien);
+  const seance = coeur.creerSeance(1, { date: "2026-12-10", motif: "Suivi" });
 
-  const facture = coeur.emettreFacture(seance(), { montantCentimes: 6000, ...adresse });
+  const facture = coeur.emettreFacture(seance.id, { montantCentimes: 6000, ...adresse });
 
   expect(facture.destinataire.nom).toBe("Alix Petit");
   expect(facture.patient).toBe("Noa Petit");

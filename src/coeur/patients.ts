@@ -20,13 +20,12 @@ const colonnes = {
   antecedentsTraumatiques: "antecedents_traumatiques",
   antecedentsFamiliaux: "antecedents_familiaux",
   traitements: "traitements",
-  responsableNom: "responsable_nom",
-  responsablePrenom: "responsable_prenom",
-  responsableTelephone: "responsable_telephone",
 } as const;
 
 const champs = Object.keys(colonnes) as Array<keyof typeof colonnes>;
 const selection = `SELECT id, archive, adresse, code_postal AS codePostal,
+  responsable_nom AS responsableNom, responsable_prenom AS responsablePrenom,
+  responsable_telephone AS responsableTelephone,
   ${champs.map((c) => `${colonnes[c]} AS ${c}`).join(", ")} FROM patient`;
 const alphabetique = new Intl.Collator("fr");
 
@@ -116,8 +115,9 @@ export function gestionPatients(base: DatabaseSync, horloge: () => Date, personn
       const id = personnalises.enregistrer("patient", null, saisie.personnalises ?? {}, {}, () => {
         const { lastInsertRowid } = base
           .prepare(
-            `INSERT INTO patient (adresse, code_postal, ${champs.map((c) => colonnes[c]).join(", ")})
-             VALUES ('', '', ${champs.map(() => "?").join(", ")})`,
+            `INSERT INTO patient (adresse, code_postal, responsable_nom, responsable_prenom, responsable_telephone,
+               ${champs.map((c) => colonnes[c]).join(", ")})
+             VALUES ('', '', '', '', '', ${champs.map(() => "?").join(", ")})`,
           )
           .run(...champs.map((c) => fiche[c]));
         return Number(lastInsertRowid);

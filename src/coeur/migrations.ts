@@ -165,4 +165,15 @@ export const migrations: readonly string[] = [
     ajoute_le TEXT NOT NULL,
     contenu BLOB NOT NULL
   )`,
+  // Les liens entre fiches. « source <nature> cible » : « parent » (la source est un parent de la cible),
+  // « recommande » (la source a recommandé la cible), « conjoint » et « fratrie » (sans sens : la plus
+  // petite fiche d'abord). Effacés avec l'une ou l'autre fiche.
+  `CREATE TABLE lien (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source_id INTEGER NOT NULL REFERENCES patient (id) ON DELETE CASCADE,
+    cible_id INTEGER NOT NULL REFERENCES patient (id) ON DELETE CASCADE,
+    nature TEXT NOT NULL,
+    CHECK (source_id <> cible_id),
+    UNIQUE (source_id, cible_id, nature)
+  )`,
 ];

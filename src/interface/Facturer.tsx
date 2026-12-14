@@ -13,12 +13,16 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
   );
   const [erreur, setErreur] = useState("");
   const [enCours, setEnCours] = useState(false);
+  /** Un parent lié à qui adresser la facture ; vide : le destinataire proposé. */
+  const [parentId, setParentId] = useState("");
 
   const retour = () => aller({ nom: "patient", id: patientId });
 
   if (erreurLecture) return <p role="alert">{erreurLecture}</p>;
   if (!donnee) return null;
   const [projet, praticien] = donnee;
+  const parent = projet.parents.find((p) => String(p.patientId) === parentId);
+  const destinataire = parent ?? projet.destinataire;
 
   if (praticien && !praticien.nom) {
     return (
@@ -49,6 +53,7 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
         adresse: adresse!,
         codePostal: codePostal!,
         ville: ville!,
+        destinataireId: parent?.patientId,
       });
       aller({ nom: "facture", id: facture.id });
     } catch (e) {
@@ -61,19 +66,33 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
     <>
       <h1>Nouvelle facture</h1>
       <form onSubmit={emettre} onChange={() => setErreur("")}>
-        <fieldset>
-          <legend>Destinataire : {projet.destinataire.nom}</legend>
+        {/* Changer de destinataire repart de son adresse : la clé remet les champs à neuf. */}
+        <fieldset key={parentId}>
+          <legend>Destinataire : {destinataire.nom}</legend>
+          {projet.parents.length > 0 && (
+            <label className="large">
+              Adresser la facture à
+              <select value={parentId} onChange={(e) => setParentId(e.target.value)}>
+                <option value="">{projet.destinataire.nom}</option>
+                {projet.parents.map((p) => (
+                  <option key={p.patientId} value={p.patientId}>
+                    {p.nom} (parent)
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="large">
             Adresse (facultative)
-            <input name="adresse" defaultValue={projet.destinataire.adresse} />
+            <input name="adresse" defaultValue={destinataire.adresse} />
           </label>
           <label>
             Code postal
-            <input name="codePostal" defaultValue={projet.destinataire.codePostal} />
+            <input name="codePostal" defaultValue={destinataire.codePostal} />
           </label>
           <label>
             Ville
-            <input name="ville" defaultValue={projet.destinataire.ville} />
+            <input name="ville" defaultValue={destinataire.ville} />
           </label>
         </fieldset>
         <fieldset>

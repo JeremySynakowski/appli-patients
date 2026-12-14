@@ -183,3 +183,11 @@ Sur la fiche d'un patient, la section « Documents » garde ses PDF et ses image
 « Ouvrir » le montre dans le lecteur de Windows (une copie temporaire, effacée à la fermeture de l'application) ; « Renommer » change son nom (l'extension est conservée) ; « Retirer » l'efface définitivement. Un remplaçant ne renomme et ne retire que ses propres documents.
 
 Les documents sont rangés dans les données de l'application, avec les dossiers : ils sont donc dans chaque sauvegarde chiffrée et reviennent avec la restauration. Ils alourdissent les sauvegardes : évitez les fichiers inutilement gros. Archiver un patient garde ses documents ; la suppression définitive d'un patient les efface avec lui, sans pouvoir les récupérer. Si vous supprimez une séance, ses documents restent attachés au patient.
+
+## 19. Liens entre fiches
+
+Sur une fiche, la section « Liens et proches » relie ce patient à d'autres : « Ajouter un lien », choisissez ce qu'est l'autre fiche (« Parent », « Enfant », « Conjoint », « Frère ou sœur », « Recommandé par » ou « A recommandé »), cherchez-la par son nom, puis « Ajouter le lien ». Le lien apparaît sur les deux fiches, vu de chacune : relier Noa à Alix comme « Parent » montre « Enfant : Noa » sur la fiche d'Alix. De même, « Recommandé par » sur la fiche d'un patient montre « A recommandé » sur celle de l'autre. Cliquez sur un nom pour passer à l'autre fiche ; « Retirer le lien » l'enlève des deux fiches, qui, elles, ne changent pas.
+
+Quand un patient a un parent lié, « Facturer » propose « Adresser la facture à » ce parent : la facture est à son nom et porte son adresse, et nomme toujours l'enfant. Rien du lien lui-même (famille, recommandation) n'est écrit sur la facture.
+
+Les anciens champs « Responsable légal » ne se saisissent plus : remplacez-les par un lien « Parent ». Ce qui avait été saisi est conservé, affiché dans « Liens et proches », et sert encore de destinataire proposé tant qu'aucun parent n'est lié. La suppression définitive d'un patient efface aussi ses liens ; archiver le garde.
