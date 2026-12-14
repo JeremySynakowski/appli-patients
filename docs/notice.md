@@ -126,9 +126,9 @@ Configuration → « Types de consultation ». Chaque séance peut porter un typ
 
 Chaque type a aussi un « Modèle de compte rendu », qui se règle dans le modèle de séance (« Champs et modèle » sur le type, ou « Personnaliser cette séance » dans une séance). C'est un texte dont part le compte rendu d'une nouvelle séance de ce type : à la création, dès que vous choisissez le type, il remplit « Compte rendu », et vous le modifiez librement. Les repères entre accolades sont remplacés automatiquement : `{patient}` (prénom et nom), `{age}`, `{date}` (de la séance), `{antecedents}`, `{traitements}` et `{champ:Libellé}` (un champ de ce type de consultation, tel qu'il est saisi dans la séance). Une information absente donne « […] », à compléter ; écrivez vous-même « […] » là où vous voulez une zone à remplir. Un repère inconnu est refusé à l'enregistrement. Changer de type ne remplace jamais un texte que vous avez saisi ; « Insérer le modèle » le reprend à la demande, à la date et aux champs actuels (il s'ajoute à la suite d'un texte déjà saisi).
 
-## 10. Compta
+## 10. Comptabilité
 
-Le menu « Compta » montre, pour la période choisie (le mois en cours par défaut, un raccourci ou les dates « Du » et « Au ») : le total facturé, le total encaissé par mode de règlement (selon la date du règlement), les factures en attente et le détail par praticien. Une facture annulée ne compte dans aucun total : elle est listée à part.
+Le menu « Comptabilité » montre, pour la « Période » choisie (le mois en cours par défaut ; la liste propose des raccourcis, et les dates « Du » et « Au » permettent une période libre, comme dans « Statistiques ») : en tuiles, le total facturé, le total encaissé, l'en-attente de règlement et l'encaissé par mode de règlement (selon la date du règlement) ; puis le détail par praticien et la liste « Factures de la période ». Cette liste, la même que le menu « Factures », se filtre par « État » (toutes, en attente de règlement, réglées, annulées et avoirs), par « Praticien » et par « Numéro ou destinataire » (sans tenir compte des accents), et se parcourt par pages. Une facture n'y figure qu'une fois. Une facture annulée ne compte dans aucun total : le filtre « Annulées et avoirs » la montre.
 
 Plus bas, « Rétrocession des remplaçants » donne, pour le « Mois » choisi (le mois en cours par défaut) et pour chaque remplaçant, le nombre de séances, l'encaissé et la rétrocession, c'est-à-dire ce que vous lui devez. Le « Taux (%) » est réglable par remplaçant (70 % par défaut) : modifiez-le dans la case, il s'enregistre en la quittant. Le taux en vigueur s'applique à tous les mois affichés ; notez donc ce que vous avez déjà versé avant de le changer. L'encaissé suit la date de règlement, et une facture annulée n'y figure pas, même si elle avait été réglée.
 
@@ -136,7 +136,7 @@ Plus bas, « Rétrocession des remplaçants » donne, pour le « Mois » choisi 
 
 ### Remises en banque
 
-Dans « Compta », « Remises en banque » liste les « Chèques et espèces à remettre » : les règlements par chèque ou en espèces pas encore portés à la banque (les cartes et virements n'y figurent pas, ni les factures annulées). Cochez ceux que vous déposez (« Tout sélectionner » les prend tous), vérifiez la « Date de la remise », puis « Créer la remise » : ces règlements sont alors marqués remis et ne réapparaissent plus. Le « Bordereau » de la remise s'ouvre : « Imprimer » ou « Enregistrer en PDF » pour le joindre au dépôt. Il liste chaque chèque et chaque espèce (patient, facture, montant) avec les totaux, sans aucune information médicale. Les remises déjà faites se rouvrent dans « Remises faites ». Une remise ne se modifie pas.
+Dans « Comptabilité », « Remises en banque » liste les « Chèques et espèces à remettre » : les règlements par chèque ou en espèces pas encore portés à la banque (les cartes et virements n'y figurent pas, ni les factures annulées). Cochez ceux que vous déposez (« Tout sélectionner » les prend tous), vérifiez la « Date de la remise », puis « Créer la remise » : ces règlements sont alors marqués remis et ne réapparaissent plus. Le « Bordereau » de la remise s'ouvre : « Imprimer » ou « Enregistrer en PDF » pour le joindre au dépôt. Il liste chaque chèque et chaque espèce (patient, facture, montant) avec les totaux, sans aucune information médicale. Les remises déjà faites se rouvrent dans « Remises faites ». Une remise ne se modifie pas.
 
 ## 11. Séances
 
@@ -179,7 +179,7 @@ Le titulaire voit tout le cabinet et peut choisir un « Praticien » pour ne voi
 
 ## 14. Statistiques
 
-Le menu « Statistiques » détaille l'activité sur la période choisie (les « 12 derniers mois » par défaut, un raccourci ou les dates « Du » et « Au ») : les patients vus (une fois chacun, même vus plusieurs fois), le nombre de séances, les « Patients par tranche d'âge » (0-5, 5-20, 20-40, 40-60, plus de 60 ans), les « Patients par sexe » et les « Séances par type de consultation ». L'âge est celui du patient à sa dernière séance de la période ; les fiches sans date de naissance ou sans sexe sont comptées en « Non renseigné ». Ce sont des nombres, jamais des montants.
+Le menu « Statistiques » détaille l'activité sur la période choisie (les « 12 derniers mois » par défaut, un raccourci ou les dates « Du » et « Au ») : les patients vus (une fois chacun, même vus plusieurs fois), le nombre de séances, les « Patients par tranche d'âge » (0-5, 5-20, 20-40, 40-60, plus de 60 ans), les « Patients par sexe » et les « Séances par type de consultation ». L'âge est celui du patient à sa dernière séance de la période ; les fiches sans date de naissance ou sans sexe sont comptées en « Non renseigné ». Ce sont des nombres, jamais des montants. Une ligne sans donnée (par exemple « Non renseigné » à 0) n'est pas affichée.
 
 Le titulaire voit tout le cabinet et peut choisir un « Praticien » ; un remplaçant ne voit que ses séances.
 
@@ -191,7 +191,7 @@ Sur une séance pas encore facturée, « Facturer et encaisser » (réservé au 
 
 Le menu à gauche reste affiché pendant que vous faites défiler la page. En haut, « Rechercher un patient » : dès les premières lettres du nom ou du prénom, les patients trouvés s'affichent dessous ; un clic ouvre la fiche. La touche Entrée ouvre la fiche s'il n'y a qu'un résultat ; sinon elle ouvre la liste « Patients », filtrée par votre recherche (« Effacer la recherche » la retire). C'est la seule recherche de patient de l'application. Quand la recherche est vide, les « Patients récents » montrent les 5 derniers patients ouverts, le plus récent en premier, en un clic. Cette liste est propre à la session : elle est vidée à la déconnexion, pour que le remplaçant suivant ne voie pas les patients du précédent.
 
-Viennent ensuite « Accueil », « Nouveau patient », « Patients » (avec le nombre de patients non archivés), « Factures », « Compta », « Statistiques » et « Configuration ». « Factures », « Compta » et « Configuration » sont réservées au titulaire : un remplaçant ne les voit pas. Il n'y a qu'une fiche ouverte à la fois.
+Viennent ensuite « Accueil », « Nouveau patient », « Patients » (avec le nombre de patients non archivés), « Factures », « Comptabilité », « Statistiques » et « Configuration ». « Factures », « Comptabilité » et « Configuration » sont réservées au titulaire : un remplaçant ne les voit pas. Il n'y a qu'une fiche ouverte à la fois.
 
 ## 17. Exporter un compte rendu en PDF
 

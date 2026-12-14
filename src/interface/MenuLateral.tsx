@@ -8,7 +8,7 @@ const rubriques = [
   { nom: "nouveauPatient", libelle: "Nouveau patient", icone: "nouveauPatient" },
   { nom: "patients", libelle: "Patients", icone: "patients" },
   { nom: "factures", libelle: "Factures", icone: "factures", reservee: true },
-  { nom: "compta", libelle: "Compta", icone: "compta", reservee: true },
+  { nom: "compta", libelle: "Comptabilité", icone: "compta", reservee: true },
   { nom: "statistiques", libelle: "Statistiques", icone: "statistiques" },
   { nom: "reglages", libelle: "Configuration", icone: "configuration", reservee: true },
 ] as const satisfies ReadonlyArray<{ nom: string; libelle: string; icone: NomIcone; reservee?: true }>;

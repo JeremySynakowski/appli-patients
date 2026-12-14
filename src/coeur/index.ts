@@ -19,6 +19,7 @@ import { gestionRetrocessions } from "./retrocessions";
 import { restaurer } from "./restauration";
 import { gestionSauvegarde, type Coffre } from "./sauvegarde";
 import { gestionSeances } from "./seances";
+import { gestionRechercheFactures } from "./rechercheFactures";
 import { gestionStatistiques } from "./statistiques";
 import { gestionTableauDeBord } from "./tableauDeBord";
 import { gestionTypesSeance } from "./typesSeance";
@@ -100,6 +101,7 @@ export function ouvrirCoeur({
     compteConnecte: acces.compte,
   });
   const { nettoyer: nettoyerDocuments, extraireDocument, ...operationsDocuments } = documents;
+  const rechercheFactures = gestionRechercheFactures({ listerFactures: factures.listerFactures });
   const remises = gestionRemises(base, horloge);
   const retrocessions = gestionRetrocessions(base, {
     compta: compta.compta,
@@ -162,6 +164,7 @@ export function ouvrirCoeur({
     ...proteger(gestionDesFactures, acces.exigerAdmin),
     ...proteger(reglements, acces.exigerAdmin),
     ...proteger(compta, acces.exigerAdmin),
+    ...proteger(rechercheFactures, acces.exigerAdmin),
     ...proteger(retrocessions, acces.exigerAdmin),
     ...proteger(remises, acces.exigerAdmin),
     ...proteger(sauvegarde, acces.exigerAdmin),
