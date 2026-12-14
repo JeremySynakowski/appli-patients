@@ -126,6 +126,10 @@ Plus bas, « Rétrocession des remplaçants » donne, pour le « Mois » choisi 
 
 « Exporter en Excel » enregistre la période dans un fichier `.xlsx` pour votre comptable. Il contient les noms des patients, mais aucune information médicale ; il n'est pas chiffré : rangez-le et transmettez-le avec précaution.
 
+### Remises en banque
+
+Dans « Compta », « Remises en banque » liste les « Chèques et espèces à remettre » : les règlements par chèque ou en espèces pas encore portés à la banque (les cartes et virements n'y figurent pas, ni les factures annulées). Cochez ceux que vous déposez (« Tout sélectionner » les prend tous), vérifiez la « Date de la remise », puis « Créer la remise » : ces règlements sont alors marqués remis et ne réapparaissent plus. Le « Bordereau » de la remise s'ouvre : « Imprimer » ou « Enregistrer en PDF » pour le joindre au dépôt. Il liste chaque chèque et chaque espèce (patient, facture, montant) avec les totaux, sans aucune information médicale. Les remises déjà faites se rouvrent dans « Remises faites ». Une remise ne se modifie pas.
+
 ## 11. Séances
 
 Dans « Nouvelle séance », seuls la date et le motif sont obligatoires. Vous pouvez aussi noter l'« Heure », l'« EVA avant (0 à 10) » et l'« EVA après (0 à 10) », et cocher « Séance importante » : la séance ressort alors dans l'historique. Dès qu'une EVA est notée, la fiche du patient montre l'« Évolution de la douleur (EVA) » d'une séance à l'autre.

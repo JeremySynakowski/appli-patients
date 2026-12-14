@@ -124,4 +124,10 @@ export const migrations: readonly string[] = [
   )`,
   // Le taux de rétrocession de chaque remplaçant sur ce qu'il encaisse, en pourcents (70 par défaut).
   "ALTER TABLE utilisateur ADD COLUMN retrocession_pourcent INTEGER NOT NULL DEFAULT 70",
+  // Les remises en banque de chèques et d'espèces : un règlement ne figure que dans une remise.
+  `CREATE TABLE remise (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL
+  );
+  ALTER TABLE reglement ADD COLUMN remise_id INTEGER REFERENCES remise (id)`,
 ];

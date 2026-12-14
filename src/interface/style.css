@@ -539,7 +539,8 @@ label.case {
     margin: 0 0 24px;
   }
 
-  .facture {
+  .facture,
+  .bordereau {
     max-width: none;
     padding: 0;
     border: 0;
@@ -588,4 +589,13 @@ label.case {
   height: 12px;
   background: var(--vert);
   border-radius: 6px;
+}
+
+/* Lu par les lecteurs d'écran, absent de la page. */
+.invisible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
