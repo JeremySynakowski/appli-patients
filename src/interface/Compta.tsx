@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { LigneCompta } from "../coeur/types";
 import type { Aller } from "./App";
 import { formaterJour, formaterMontant, messageDe, modesDeReglement, useDonnee } from "./outils";
+import { Retrocessions } from "./Retrocessions";
 import { periodeDe, raccourcis, type Raccourci } from "./periodes";
 
 function Pastille({ ligne }: { ligne: LigneCompta }) {
@@ -159,6 +160,8 @@ export function Compta({ aller }: { aller: Aller }) {
               ))}
             </tbody>
           </table>
+
+          <Retrocessions />
 
           <h2>En attente de règlement</h2>
           {compta.enAttente.length === 0 ? (

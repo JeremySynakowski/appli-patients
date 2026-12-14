@@ -122,4 +122,6 @@ export const migrations: readonly string[] = [
     valeur TEXT NOT NULL,
     PRIMARY KEY (seance_id, champ_id)
   )`,
+  // Le taux de rétrocession de chaque remplaçant sur ce qu'il encaisse, en pourcents (70 par défaut).
+  "ALTER TABLE utilisateur ADD COLUMN retrocession_pourcent INTEGER NOT NULL DEFAULT 70",
 ];

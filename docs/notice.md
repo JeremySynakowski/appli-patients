@@ -122,6 +122,8 @@ Réglages → « Types de consultation ». Chaque séance peut porter un type (A
 
 Le menu « Compta » montre, pour la période choisie (le mois en cours par défaut, un raccourci ou les dates « Du » et « Au ») : le total facturé, le total encaissé par mode de règlement (selon la date du règlement), les factures en attente et le détail par praticien. Une facture annulée ne compte dans aucun total : elle est listée à part.
 
+Plus bas, « Rétrocession des remplaçants » donne, pour le « Mois » choisi (le mois en cours par défaut) et pour chaque remplaçant, le nombre de séances, l'encaissé et la rétrocession, c'est-à-dire ce que vous lui devez. Le « Taux (%) » est réglable par remplaçant (70 % par défaut) : modifiez-le dans la case, il s'enregistre en la quittant. Le taux en vigueur s'applique à tous les mois affichés ; notez donc ce que vous avez déjà versé avant de le changer. L'encaissé suit la date de règlement, et une facture annulée n'y figure pas, même si elle avait été réglée.
+
 « Exporter en Excel » enregistre la période dans un fichier `.xlsx` pour votre comptable. Il contient les noms des patients, mais aucune information médicale ; il n'est pas chiffré : rangez-le et transmettez-le avec précaution.
 
 ## 11. Séances
