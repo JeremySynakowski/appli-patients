@@ -78,12 +78,11 @@ test("la suppression définitive efface la fiche et les séances, et elles seule
   expect(coeur.listerSeances(noa.id)).toEqual([autre]);
 });
 
-test("les factures, avoirs et règlements du patient supprimé restent inchangés", () => {
+test("les factures et règlements du patient supprimé restent inchangés", () => {
   const { coeur, camille, seance } = cabinet();
-  const annulee = coeur.emettreFacture(seance.id, { montantCentimes: 6000, ...adresse });
+  const annulee = coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes: 6000, ...adresse });
   coeur.annulerFacture(annulee.id);
-  const reglee = coeur.emettreFacture(seance.id, { montantCentimes: 5000, ...adresse });
-  coeur.enregistrerReglement(reglee.id, { date: "2026-12-11", mode: "carte" });
+  const reglee = coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes: 5000, ...adresse });
   const avant = coeur.listerFactures();
 
   coeur.supprimerPatient(camille.id, "Durand");

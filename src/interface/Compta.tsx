@@ -87,10 +87,6 @@ export function Compta({ aller }: { aller: Aller }) {
             <Tuile libelle="Séances" valeur={compta.seances.nombre} />
             <Tuile libelle="Total facturé" valeur={formaterMontant(compta.totalFactureCentimes)} />
             <Tuile libelle="Total encaissé" valeur={formaterMontant(compta.encaisse.totalCentimes)} />
-            <Tuile
-              libelle="En attente de règlement"
-              valeur={formaterMontant(compta.totalEnAttenteCentimes)}
-            />
           </Tuiles>
           <Tuiles>
             {Object.entries(modesDeReglement).map(([mode, libelle]) => (

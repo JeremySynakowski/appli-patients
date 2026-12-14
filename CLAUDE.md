@@ -28,8 +28,8 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 - `src/coeur/` : cœur métier (règles, base SQLite via `node:sqlite`). Ne dépend ni d'Electron ni de React.
 - `src/coeur/migrations.ts` : schéma de la base.
 - `src/coeur/restauration.ts` : vérifie tout avant de remplacer la base, puis ferme le cœur, que `main.ts` rouvre.
-- `src/coeur/factures.ts` : numérotation, émission et avoirs. Une facture émise ne se modifie ni ne se supprime (seul un avoir l'annule) : ne jamais ajouter d'opération qui le permette.
-- `src/coeur/reglements.ts` : règlements et impayés.
+- `src/coeur/factures.ts` : numérotation, émission et annulations. Une facture émise ne se modifie ni ne se supprime (seule une annulation, sans avoir, la marque « annulée » : le numéro reste en base et ne sert plus) : ne jamais ajouter d'opération qui le permette. Il n'y a pas de facture « en attente » : elle est toujours réglée à l'émission.
+- `src/coeur/reglements.ts` : règles d'un règlement (mode, date), écrit avec la facture.
 - `src/coeur/compta.ts` : totaux d'une période et export Excel (écrit par `xlsx.ts`, sans bibliothèque).
 - `src/coeur/typesSeance.ts` : types de consultation et leur tarif proposé. Un type est une information médicale : jamais sur une facture.
 - `src/coeur/champs.ts` : champs ajoutés par le titulaire à la fiche patient et aux séances. Un champ se masque, ne se supprime jamais. Leurs valeurs sont médicales : jamais sur une facture.
@@ -43,7 +43,7 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 
 ## Conventions
 
-- Vocabulaire du domaine en français dans le code (patient, séance, facture, avoir, règlement).
+- Vocabulaire du domaine en français dans le code (patient, séance, facture, règlement).
 - Tests uniquement par l'interface du cœur métier, avec une vraie base dans un dossier temporaire et une horloge fournie.
 - Titre de PR en français ; « Correctif », « Correction » ou « Fix » en tête pour un correctif.
 - Fusion en squash uniquement, avec le titre de la PR comme titre du commit : le numéro de version en dépend.

@@ -122,7 +122,7 @@ test("le type ne figure jamais sur la facture, dont le montant reste libre", () 
   const { coeur, seance } = cabinet();
   const enceinte = typeNomme(coeur, "Femme enceinte").id;
 
-  const facture = coeur.emettreFacture(seance(enceinte).id, { montantCentimes: 5200 });
+  const facture = coeur.emettreFacture(seance(enceinte).id, { reglement: "carte", montantCentimes: 5200 });
 
   expect(facture.montantCentimes).toBe(5200);
   expect(JSON.stringify(facture)).not.toMatch(/enceinte/i);

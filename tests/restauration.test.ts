@@ -35,7 +35,7 @@ function ouvrir(poste = "cabinet", schema = migrations): Coeur {
 function facturer(coeur: Coeur): string {
   const patient = coeur.listerPatients()[0]!;
   const seance = coeur.creerSeance(patient.id, { date: "2026-12-10", motif: "Suivi" });
-  return coeur.emettreFacture(seance.id, { montantCentimes: 6000, ...adresse }).numero;
+  return coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes: 6000, ...adresse }).numero;
 }
 
 /** Un cabinet avec un patient et une facture, puis sa sauvegarde sur la clé. */

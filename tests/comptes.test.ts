@@ -175,8 +175,6 @@ test("ce qui est réservé au titulaire est refusé à un remplaçant", () => {
     () => coeur.annulerFacture(1),
     () => coeur.verificationNumerotation(),
     () => coeur.confirmerNumerotation(1),
-    () => coeur.enregistrerReglement(1, { date: "2026-12-11", mode: "especes" }),
-    () => coeur.facturesEnAttente(),
     () => coeur.compta("2026-01-01", "2026-12-31"),
     () => coeur.lirePraticien(),
     () => coeur.enregistrerPraticien(praticien),
@@ -234,7 +232,7 @@ test("un remplaçant facture sa séance au nom du titulaire, avec la mention de 
   const { coeur, sienne } = cabinetQuiFacture();
 
   expect(coeur.preparerFacture(sienne.id).montantCentimes).toBe(6000);
-  const facture = coeur.emettreFacture(sienne.id, { montantCentimes: 6000 });
+  const facture = coeur.emettreFacture(sienne.id, { reglement: "carte", montantCentimes: 6000 });
 
   expect(facture).toMatchObject({
     numero: "2026-0001",
@@ -247,10 +245,10 @@ test("un remplaçant facture sa séance au nom du titulaire, avec la mention de 
 
 test("la numérotation est unique, et seule la séance d'un remplaçant porte une mention", () => {
   const { coeur, seance, sienne, passerAuTitulaire } = cabinetQuiFacture();
-  coeur.emettreFacture(sienne.id, { montantCentimes: 6000 });
+  coeur.emettreFacture(sienne.id, { reglement: "carte", montantCentimes: 6000 });
   passerAuTitulaire();
 
-  expect(coeur.emettreFacture(seance.id, { montantCentimes: 6000 })).toMatchObject({
+  expect(coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes: 6000 })).toMatchObject({
     numero: "2026-0002",
     remplacant: "",
   });
@@ -258,7 +256,7 @@ test("la numérotation est unique, et seule la séance d'un remplaçant porte un
 
 test("la mention est une copie figée, reprise sur l'annulation", () => {
   const { coeur, remplacant, sienne, passerAuTitulaire } = cabinetQuiFacture();
-  const { id } = coeur.emettreFacture(sienne.id, { montantCentimes: 6000 });
+  const { id } = coeur.emettreFacture(sienne.id, { reglement: "carte", montantCentimes: 6000 });
   passerAuTitulaire();
   coeur.renommerCompte(remplacant.id, "Autre Nom");
 
@@ -270,17 +268,17 @@ test("la mention suit le praticien de la séance, même si le titulaire facture"
   const { coeur, sienne, passerAuTitulaire } = cabinetQuiFacture();
   passerAuTitulaire();
 
-  expect(coeur.emettreFacture(sienne.id, { montantCentimes: 6000 }).remplacant).toBe("Sacha Petit");
+  expect(coeur.emettreFacture(sienne.id, { reglement: "carte", montantCentimes: 6000 }).remplacant).toBe("Sacha Petit");
 });
 
 test("un remplaçant ne facture ni ne lit les séances des autres", () => {
   const { coeur, seance, passerAuTitulaire, passerAuRemplacant } = cabinetQuiFacture();
   const refus = "Un remplaçant ne facture que ses propres séances.";
   expect(() => coeur.preparerFacture(seance.id)).toThrow(refus);
-  expect(() => coeur.emettreFacture(seance.id, { montantCentimes: 6000 })).toThrow(refus);
+  expect(() => coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes: 6000 })).toThrow(refus);
 
   passerAuTitulaire();
-  const { id } = coeur.emettreFacture(seance.id, { montantCentimes: 6000 });
+  const { id } = coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes: 6000 });
   passerAuRemplacant();
 
   expect(() => coeur.lireFacture(id)).toThrow("Un remplaçant ne voit que les factures de ses propres séances.");
@@ -288,9 +286,9 @@ test("un remplaçant ne facture ni ne lit les séances des autres", () => {
 
 test("chacun retrouve les factures en vigueur des séances qu'il a le droit de facturer", () => {
   const { coeur, patient, seance, sienne, passerAuTitulaire, passerAuRemplacant } = cabinetQuiFacture();
-  const aLui = coeur.emettreFacture(sienne.id, { montantCentimes: 6000 });
+  const aLui = coeur.emettreFacture(sienne.id, { reglement: "carte", montantCentimes: 6000 });
   passerAuTitulaire();
-  const autre = coeur.emettreFacture(seance.id, { montantCentimes: 6000 });
+  const autre = coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes: 6000 });
 
   expect(coeur.facturesDesSeances(patient.id)).toEqual([
     { id: autre.id, numero: "2026-0002", seanceId: seance.id },

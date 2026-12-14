@@ -33,8 +33,6 @@ test("un cabinet vide : des zéros et des listes vides", () => {
     seancesDuMois: 0,
     seancesMoisPrecedent: 0,
     encaisseDuMoisCentimes: 0,
-    facturesEnAttente: 0,
-    impayes: [],
     derniersPatients: [],
   });
 });
@@ -48,28 +46,19 @@ test("les séances du mois sont comptées avec celles du mois précédent, sur l
   expect(coeur.tableauDeBord()).toMatchObject({ seancesDuMois: 2, seancesMoisPrecedent: 2 });
 });
 
-test("l'encaissé du mois suit la date du règlement, les factures en attente et les impayés les plus anciens", () => {
+test("l'encaissé du mois suit la date d'émission : les factures sont réglées à l'émission", () => {
   const { coeur, durand, martin } = cabinet();
-  const ancienne = coeur.creerSeance(durand, { date: "2026-09-01", motif: "A" });
-  const reglee = coeur.creerSeance(durand, { date: "2026-12-02", motif: "B" });
-  const recente = coeur.creerSeance(martin, { date: "2026-12-10", motif: "C" });
-  const f1 = coeur.emettreFacture(ancienne.id, { montantCentimes: 6000 });
-  const f2 = coeur.emettreFacture(reglee.id, { montantCentimes: 5500 });
-  const f3 = coeur.emettreFacture(recente.id, { montantCentimes: 7000 });
-  coeur.enregistrerReglement(f2.id, { date: "2026-12-05", mode: "carte" });
+  const a = coeur.creerSeance(durand, { date: "2026-09-01", motif: "A" });
+  const b = coeur.creerSeance(martin, { date: "2026-12-10", motif: "B" });
+  coeur.emettreFacture(a.id, { reglement: "carte", montantCentimes: 6000 });
+  coeur.emettreFacture(b.id, { reglement: "cheque", montantCentimes: 5500 });
+  coeur.annulerFacture(coeur.emettreFacture(coeur.creerSeance(durand, { date: "2026-12-11", motif: "C" }).id, { reglement: "carte", montantCentimes: 7000 }).id);
 
   const tableau = coeur.tableauDeBord();
 
-  expect(tableau.encaisseDuMoisCentimes).toBe(5500);
-  expect(tableau.facturesEnAttente).toBe(2);
-  expect(tableau.impayes!.map((i) => i.numero)).toEqual([f1.numero, f3.numero]);
-  expect(tableau.impayes![0]).toEqual({
-    id: f1.id,
-    numero: f1.numero,
-    patient: "Camille Durand",
-    dateEmission: f1.dateEmission,
-    montantCentimes: 6000,
-  });
+  expect(tableau.encaisseDuMoisCentimes).toBe(11500);
+  expect(tableau).not.toHaveProperty("facturesEnAttente");
+  expect(tableau).not.toHaveProperty("impayes");
 });
 
 test("les derniers patients vus : le plus récent d'abord, sans doublon, cinq au plus", () => {
@@ -123,7 +112,7 @@ test("un remplaçant ne voit dans la répartition que les patients qu'il a suivi
 test("un remplaçant ne voit que ses séances et ses patients, et aucun chiffre d'argent", () => {
   const { coeur, durand, martin, enRemplacant } = cabinet();
   const siennes = coeur.creerSeance(durand, { date: "2026-12-03", motif: "Titulaire" });
-  coeur.emettreFacture(siennes.id, { montantCentimes: 6000 });
+  coeur.emettreFacture(siennes.id, { reglement: "carte", montantCentimes: 6000 });
   enRemplacant();
   coeur.creerSeance(martin, { date: "2026-12-09", motif: "Remplaçant" });
 
@@ -133,8 +122,6 @@ test("un remplaçant ne voit que ses séances et ses patients, et aucun chiffre 
     seancesDuMois: 1,
     seancesMoisPrecedent: 0,
     encaisseDuMoisCentimes: null,
-    facturesEnAttente: null,
-    impayes: null,
     derniersPatients: [{ id: martin, nom: "Martin", prenom: "Paul", derniereSeance: "2026-12-09" }],
   });
 });

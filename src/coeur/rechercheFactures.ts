@@ -1,7 +1,7 @@
 import { estUneDate } from "./dates";
 import type { Facture } from "./types";
 
-export type EtatRecherche = "toutes" | "attente" | "reglees" | "annulees";
+export type EtatRecherche = "toutes" | "reglees" | "annulees";
 
 export interface CriteresFactures {
   /** AAAA-MM-JJ, sur la date d'émission ; l'un ou l'autre peut manquer. */
@@ -30,14 +30,11 @@ const simplifier = (texte: string) =>
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
 
-/** Une facture « en attente » : en vigueur et pas encore réglée. Un avoir et une facture annulée n'y sont pas. */
-const enAttente = (f: Facture) => !f.annule && !f.annuleePar && !f.reglement;
-
+/** Deux états seulement : une facture est réglée, ou annulée. */
 const etats: Record<EtatRecherche, (f: Facture) => boolean> = {
   toutes: () => true,
-  attente: enAttente,
-  reglees: (f) => !f.annule && !f.annuleePar && f.reglement !== null,
-  annulees: (f) => f.annule !== null || f.annuleePar !== null,
+  reglees: (f) => !f.annuleeLe,
+  annulees: (f) => f.annuleeLe !== null,
 };
 
 export function gestionRechercheFactures({ listerFactures }: { listerFactures(): Facture[] }) {

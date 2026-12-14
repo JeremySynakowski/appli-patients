@@ -18,28 +18,24 @@ function cabinet() {
   coeur.creerCode("1234");
   coeur.enregistrerPraticien(praticien);
   const { id: patientId } = coeur.creerPatient({ nom: "Durand", prenom: "Camille" });
-  /** Facture une séance et la règle ; rend l'identifiant de la facture. */
-  const encaisser = (montantCentimes: number, mode: ModeReglement, date = "2026-12-10") => {
+  /** Facture une séance, réglée aujourd'hui (14 décembre) ; rend l'identifiant de la facture. */
+  const encaisser = (montantCentimes: number, mode: ModeReglement) => {
     const seance = coeur.creerSeance(patientId, { date: "2026-12-01", motif: "Lombalgie secrète" });
-    const facture = coeur.emettreFacture(seance.id, { montantCentimes });
-    coeur.enregistrerReglement(facture.id, { date, mode });
-    return facture.id;
+    return coeur.emettreFacture(seance.id, { reglement: mode, montantCentimes }).id;
   };
   return { coeur, patientId, encaisser };
 }
 
-test("seuls les chèques et espèces non remis sont à remettre, du plus ancien au plus récent", () => {
+test("seuls les chèques et espèces non remis sont à remettre, dans l'ordre des factures", () => {
   const { coeur, encaisser } = cabinet();
-  const tardif = encaisser(5000, "especes", "2026-12-12");
-  const cheque = encaisser(6000, "cheque", "2026-12-10");
+  const especes = encaisser(5000, "especes");
+  const cheque = encaisser(6000, "cheque");
   encaisser(4000, "carte");
   encaisser(3000, "virement");
-  const facture = coeur.facturesEnAttente(); // une facture non réglée n'y figure pas
-  expect(facture).toEqual([]);
 
   expect(coeur.reglementsARemettre()).toEqual([
-    { factureId: cheque, numero: "2026-0002", patient: "Camille Durand", date: "2026-12-10", mode: "cheque", montantCentimes: 6000 },
-    { factureId: tardif, numero: "2026-0001", patient: "Camille Durand", date: "2026-12-12", mode: "especes", montantCentimes: 5000 },
+    { factureId: especes, numero: "2026-0001", patient: "Camille Durand", date: "2026-12-14", mode: "especes", montantCentimes: 5000 },
+    { factureId: cheque, numero: "2026-0002", patient: "Camille Durand", date: "2026-12-14", mode: "cheque", montantCentimes: 6000 },
   ]);
 });
 
@@ -89,13 +85,13 @@ test("carte, virement, facture annulée ou inconnue : refusés, et rien n'est re
 
 test("la date doit être valide, passée ou du jour, et postérieure aux règlements", () => {
   const { coeur, encaisser } = cabinet();
-  const a = encaisser(6000, "cheque", "2026-12-10");
+  const a = encaisser(6000, "cheque");
 
   expect(() => coeur.creerRemise("demain", [a])).toThrow("date");
   expect(() => coeur.creerRemise("2026-12-15", [a])).toThrow("futur");
-  expect(() => coeur.creerRemise("2026-12-09", [a])).toThrow("précéder");
+  expect(() => coeur.creerRemise("2026-12-13", [a])).toThrow("précéder");
   expect(() => coeur.creerRemise("2026-12-14", [])).toThrow("au moins un");
-  expect(coeur.creerRemise("2026-12-10", [a]).totalCentimes).toBe(6000);
+  expect(coeur.creerRemise("2026-12-14", [a]).totalCentimes).toBe(6000);
 });
 
 test("le bordereau garde ce qui a été remis, même si la facture est annulée ensuite", () => {

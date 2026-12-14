@@ -20,39 +20,37 @@ function cabinet() {
   const durand = coeur.creerPatient({ nom: "Durand", prenom: "Camille" }).id;
   const elise = coeur.creerPatient({ nom: "Éloï", prenom: "Zoé" }).id;
   const emettre = (patientId: number, date: string) =>
-    coeur.emettreFacture(coeur.creerSeance(patientId, { date, motif: "Suivi" }).id, { montantCentimes: 6000 });
+    coeur.emettreFacture(coeur.creerSeance(patientId, { date, motif: "Suivi" }).id, { reglement: "carte", montantCentimes: 6000 });
   const f1 = emettre(durand, "2026-10-01");
   const f2 = emettre(elise, "2026-11-10");
   const f3 = emettre(durand, "2026-12-01");
-  coeur.enregistrerReglement(f2.id, { date: "2026-11-12", mode: "carte" });
-  const avoir = coeur.annulerFacture(f3.id);
-  return { coeur, remplacant, f1, f2, f3, avoir, durand };
+  coeur.annulerFacture(f3.id);
+  return { coeur, remplacant, f1, f2, f3, durand };
 }
 
 const numeros = (r: { factures: Array<{ numero: string }> }) => r.factures.map((f) => f.numero);
 
-test("sans critère, toutes les factures, la plus récente d'abord, chacune une seule fois", () => {
-  const { coeur, f1, f2, f3, avoir } = cabinet();
+test("sans critère, toutes les factures, annulées comprises, la plus récente d'abord, chacune une seule fois", () => {
+  const { coeur, f1, f2, f3 } = cabinet();
 
   const resultat = coeur.rechercherFactures();
 
-  expect(numeros(resultat)).toEqual([avoir.numero, f3.numero, f2.numero, f1.numero]);
-  expect(resultat).toMatchObject({ total: 4, page: 1, pages: 1 });
+  expect(numeros(resultat)).toEqual([f3.numero, f2.numero, f1.numero]);
+  expect(resultat).toMatchObject({ total: 3, page: 1, pages: 1 });
 });
 
-test("filtrer par état : en attente, réglées, annulées (avoirs compris)", () => {
-  const { coeur, f1, f2, f3, avoir } = cabinet();
+test("deux états : réglées et annulées", () => {
+  const { coeur, f1, f2, f3 } = cabinet();
 
-  expect(numeros(coeur.rechercherFactures({ etat: "attente" }))).toEqual([f1.numero]);
-  expect(numeros(coeur.rechercherFactures({ etat: "reglees" }))).toEqual([f2.numero]);
-  expect(numeros(coeur.rechercherFactures({ etat: "annulees" }))).toEqual([avoir.numero, f3.numero]);
-  expect(() => coeur.rechercherFactures({ etat: "autre" as never })).toThrow("État de facture inconnu.");
+  expect(numeros(coeur.rechercherFactures({ etat: "reglees" }))).toEqual([f2.numero, f1.numero]);
+  expect(numeros(coeur.rechercherFactures({ etat: "annulees" }))).toEqual([f3.numero]);
+  expect(() => coeur.rechercherFactures({ etat: "attente" as never })).toThrow("État de facture inconnu.");
 });
 
 test("filtrer par période d'émission (le 14 décembre), bornes comprises", () => {
   const { coeur } = cabinet();
 
-  expect(coeur.rechercherFactures({ du: "2026-12-14", au: "2026-12-14" }).total).toBe(4);
+  expect(coeur.rechercherFactures({ du: "2026-12-14", au: "2026-12-14" }).total).toBe(3);
   expect(coeur.rechercherFactures({ du: "2026-12-15" }).total).toBe(0);
   expect(coeur.rechercherFactures({ au: "2026-12-13" }).total).toBe(0);
   expect(() => coeur.rechercherFactures({ du: "2026-12-02", au: "2026-12-01" })).toThrow("La période n'est pas valide.");
@@ -63,7 +61,7 @@ test("chercher par numéro ou par destinataire, sans tenir compte des accents ni
   const { coeur, f1, f2 } = cabinet();
 
   expect(numeros(coeur.rechercherFactures({ texte: "eloi" }))).toEqual([f2.numero]);
-  expect(numeros(coeur.rechercherFactures({ texte: "  DURAND " })).length).toBe(3);
+  expect(numeros(coeur.rechercherFactures({ texte: "  DURAND " })).length).toBe(2);
   expect(numeros(coeur.rechercherFactures({ texte: f1.numero }))).toEqual([f1.numero]);
   expect(coeur.rechercherFactures({ texte: "personne" })).toMatchObject({ factures: [], total: 0, page: 1, pages: 1 });
 });
@@ -72,21 +70,21 @@ test("filtrer par praticien", () => {
   const { coeur, remplacant } = cabinet();
 
   expect(coeur.rechercherFactures({ praticienId: remplacant.id }).total).toBe(0);
-  expect(coeur.rechercherFactures({ praticienId: 1 }).total).toBe(4);
+  expect(coeur.rechercherFactures({ praticienId: 1 }).total).toBe(3);
 });
 
 test("la pagination découpe sans doublon ni oubli, et ramène une page hors limites à la dernière", () => {
   const { coeur } = cabinet();
 
-  const premiere = coeur.rechercherFactures({ parPage: 3 });
-  const seconde = coeur.rechercherFactures({ parPage: 3, page: 2 });
+  const premiere = coeur.rechercherFactures({ parPage: 2 });
+  const seconde = coeur.rechercherFactures({ parPage: 2, page: 2 });
 
-  expect(premiere).toMatchObject({ total: 4, page: 1, pages: 2 });
-  expect(premiere.factures).toHaveLength(3);
+  expect(premiere).toMatchObject({ total: 3, page: 1, pages: 2 });
+  expect(premiere.factures).toHaveLength(2);
   expect(seconde.factures).toHaveLength(1);
-  expect(new Set([...numeros(premiere), ...numeros(seconde)]).size).toBe(4);
-  expect(coeur.rechercherFactures({ parPage: 3, page: 99 }).page).toBe(2);
-  expect(coeur.rechercherFactures({ parPage: 3, page: 0 }).page).toBe(1);
+  expect(new Set([...numeros(premiere), ...numeros(seconde)]).size).toBe(3);
+  expect(coeur.rechercherFactures({ parPage: 2, page: 99 }).page).toBe(2);
+  expect(coeur.rechercherFactures({ parPage: 2, page: 0 }).page).toBe(1);
   expect(() => coeur.rechercherFactures({ parPage: 0 })).toThrow("Taille de page invalide.");
 });
 
