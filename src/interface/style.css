@@ -576,7 +576,8 @@ label.case {
   }
 
   .facture,
-  .bordereau {
+  .bordereau,
+  .compte-rendu {
     max-width: none;
     padding: 0;
     border: 0;

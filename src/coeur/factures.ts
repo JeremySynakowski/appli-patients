@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { jour } from "./dates";
+import { dateLongue, jour } from "./dates";
 import { estFacturee } from "./enVigueur";
 import { verifierMontant } from "./praticien";
 import type { Reglages } from "./reglages";
@@ -19,7 +19,6 @@ import type {
 } from "./types";
 
 const mentionTva = "TVA non applicable, article 261-4-1° du CGI";
-const dateLongue = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
 
 const selection = `SELECT f.id, f.numero, f.date_emission AS dateEmission, f.praticien, f.destinataire,
   f.patient, f.libelle, f.montant_centimes AS montantCentimes, f.mention_tva AS mentionTva,

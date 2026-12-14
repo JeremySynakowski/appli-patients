@@ -32,6 +32,8 @@ export const operations = [
   "creerSeance",
   "modifierSeance",
   "supprimerSeance",
+  "preremplirCompteRendu",
+  "compteRendu",
   "listerTypesSeance",
   "creerTypeSeance",
   "modifierTypeSeance",

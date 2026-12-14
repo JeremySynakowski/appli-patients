@@ -109,9 +109,12 @@ export interface TypeSeance {
   tarifCentimes: number | null;
   /** Un type désactivé n'est plus proposé pour les nouvelles séances. */
   actif: boolean;
+  /** Le texte dont part le compte rendu d'une séance de ce type, avec ses {repères} ; vide : aucun. */
+  modele: string;
 }
 
-export type SaisieTypeSeance = Pick<TypeSeance, "nom" | "tarifCentimes">;
+/** `modele` absent : à la modification, le modèle actuel est gardé. */
+export type SaisieTypeSeance = Pick<TypeSeance, "nom" | "tarifCentimes"> & { modele?: string };
 
 /** « a_creer » : premier lancement, aucun code n'existe encore. */
 export type EtatAcces = "a_creer" | "verrouille" | "ouvert";
@@ -322,4 +325,17 @@ export interface Remise {
   chequesCentimes: number;
   especesCentimes: number;
   totalCentimes: number;
+}
+
+/** Un compte rendu prêt à être remis : l'en-tête du cabinet, la séance et son texte. */
+export interface CompteRendu {
+  cabinet: Omit<Praticien, "tarifCentimes">;
+  patient: string;
+  /** AAAA-MM-JJ. */
+  date: string;
+  typeNom: string;
+  motif: string;
+  texte: string;
+  /** Qui a fait la séance. */
+  praticienNom: string;
 }

@@ -3,8 +3,8 @@ import type { SaisieTypeSeance, TypeSeance } from "../coeur/types";
 import { enCentimes, formaterMontant, messageDe, useDonnee } from "./outils";
 
 function saisieDe(formulaire: HTMLFormElement): SaisieTypeSeance {
-  const { nom, tarif } = Object.fromEntries(new FormData(formulaire)) as Record<string, string>;
-  return { nom: nom!, tarifCentimes: tarif ? enCentimes(tarif) : null };
+  const { nom, tarif, modele } = Object.fromEntries(new FormData(formulaire)) as Record<string, string>;
+  return { nom: nom!, tarifCentimes: tarif ? enCentimes(tarif) : null, modele: modele ?? "" };
 }
 
 /** Les types de consultation et leurs tarifs, gérés par le titulaire. */
@@ -59,6 +59,16 @@ export function TypesSeance() {
               defaultValue={type?.tarifCentimes ? type.tarifCentimes / 100 : ""}
             />
           </label>
+          <label className="large">
+            Modèle de compte rendu
+            <textarea name="modele" rows={8} defaultValue={type?.modele ?? ""} />
+          </label>
+          <p className="large">
+            Le compte rendu d'une nouvelle séance de ce type part de ce texte, que vous modifiez ensuite. Repères
+            remplacés automatiquement : {"{patient}"} (prénom et nom), {"{age}"}, {"{date}"} (de la séance),{" "}
+            {"{antecedents}"}, {"{traitements}"} et {"{champ:Libellé}"} (un champ de ce type de consultation). Une
+            information absente donne […], à compléter.
+          </p>
           <div className="actions large">
             <button className="principal" type="submit">
               Enregistrer le type
