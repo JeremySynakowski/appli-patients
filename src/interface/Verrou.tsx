@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import logo from "../../assets/logo.webp";
+import logo from "../../assets/logo-osteosuivi.webp";
 import type { Compte } from "../coeur/types";
 import { ChampCode } from "./ChampCode";
 import { messageDe, useDonnee } from "./outils";
@@ -9,7 +9,7 @@ import { Session } from "./Session";
 function Ecran({ titre, children }: { titre: string; children: ReactNode }) {
   return (
     <main className="verrou">
-      <img src={logo} alt="Emmeline Noe, ostéopathe D.O" width={284} height={66} />
+      <img src={logo} alt="OstéoSuivi" width={284} height={66} />
       <h1>{titre}</h1>
       {children}
     </main>

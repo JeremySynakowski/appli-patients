@@ -1,4 +1,4 @@
-# Appli Patients
+# OstéoSuivi
 
 Gestion locale des dossiers patients et de la facturation d'un cabinet d'ostéopathie.
 
@@ -8,7 +8,7 @@ La [notice d'installation et de protection des données](docs/notice.md) est des
 
 ## Installer
 
-Télécharger `Appli-Patients-Installation-x.y.z.exe` depuis la page [Releases](../../releases) et le lancer. L'application n'étant pas signée, Windows peut afficher « Windows a protégé votre ordinateur » : choisir « Informations complémentaires » puis « Exécuter quand même ».
+Télécharger `OsteoSuivi-Installation-x.y.z.exe` depuis la page [Releases](../../releases) et le lancer. L'application n'étant pas signée, Windows peut afficher « Windows a protégé votre ordinateur » : choisir « Informations complémentaires » puis « Exécuter quand même ».
 
 Pour mettre à jour, lancer l'installateur de la nouvelle version : les données sont conservées.
 

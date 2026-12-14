@@ -1,4 +1,4 @@
-# Appli Patients
+# OstéoSuivi
 
 Application Windows, entièrement locale, de gestion des patients d'un cabinet d'ostéopathie.
 Spec : issue GitHub #1. Tickets : sous-issues de #1.
@@ -37,7 +37,7 @@ Spec : issue GitHub #1. Tickets : sous-issues de #1.
 - `src/coeur/acces.ts` : connexion par code à 4 chiffres. `src/coeur/comptes.ts` : titulaire (compte n° 1) et remplaçants. `src/coeur/sauvegarde.ts` : format chiffré des sauvegardes (un changement de format doit rester capable de relire les anciennes).
 - `src/main/` : fenêtre Electron ; `pont.ts` liste ce que l'interface peut demander ; `impression.ts` : PDF et impression (mise en page dans le `@media print` de `style.css`).
 - `src/interface/` : écrans React ; couleurs et typographie dans `style.css`.
-- `assets/` : logo et icône.
+- `assets/` : logo de l'application (`logo-osteosuivi.webp`), logo du cabinet pour les documents imprimés (`logo.webp`) et icône.
 - `scripts/version.ts` : numéro de version, calculé par `.github/workflows/version.yml` d'après les titres de PR. Ne jamais l'écrire à la main.
 - `scripts/verifier-installation.ps1` : installation réelle, vérifiée par la CI.
 

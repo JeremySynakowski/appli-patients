@@ -1,6 +1,6 @@
 {
   "name": "appli-patients",
-  "productName": "Appli Patients",
+  "productName": "OstéoSuivi",
   "version": "0.1.0",
   "private": true,
   "description": "Gestion locale des dossiers patients d'un cabinet d'ostéopathie",
@@ -29,10 +29,10 @@
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
-  "author": "Appli Patients",
+  "author": "OstéoSuivi",
   "build": {
     "appId": "fr.appli-patients",
-    "productName": "Appli Patients",
+    "productName": "OstéoSuivi",
     "directories": {
       "output": "installateur"
     },
@@ -50,7 +50,7 @@
       "perMachine": false,
       "createDesktopShortcut": "always",
       "deleteAppDataOnUninstall": false,
-      "artifactName": "Appli-Patients-Installation-${version}.exe"
+      "artifactName": "OsteoSuivi-Installation-${version}.exe"
     }
   }
 }

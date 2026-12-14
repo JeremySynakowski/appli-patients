@@ -7,13 +7,17 @@ import { operations, type Operation, type Reponse } from "./pont";
 
 const racine = join(import.meta.dirname, "..", "..");
 
+// Les données restent dans le dossier d'origine (%APPDATA%\Appli Patients), quel que soit le nom
+// affiché de l'application : le renommage en OstéoSuivi ne doit pas les faire disparaître.
+app.setPath("userData", join(app.getPath("appData"), "Appli Patients"));
+
 function creerFenetre(): void {
   const fenetre = new BrowserWindow({
     width: 1200,
     height: 800,
     minWidth: 900,
     minHeight: 600,
-    title: "Appli Patients",
+    title: "OstéoSuivi",
     icon: join(racine, "assets", "icone.png"),
     backgroundColor: "#FFFAF5",
     webPreferences: {
