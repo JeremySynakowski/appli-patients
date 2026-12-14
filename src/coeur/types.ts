@@ -97,10 +97,43 @@ export interface Seance {
   importante: boolean;
   /** Les champs de son type qui ont été remplis. */
   personnalises: ValeursChamps;
+  /** Les appareils où quelque chose a été noté, dans l'ordre de la liste. */
+  bilan: LigneBilan[];
 }
 
 export type SaisieSeance = Pick<Seance, "date" | "motif"> &
-  Partial<Pick<Seance, "compteRendu" | "typeId" | "heure" | "evaAvant" | "evaApres" | "importante" | "personnalises">>;
+  Partial<
+    Pick<Seance, "compteRendu" | "typeId" | "heure" | "evaAvant" | "evaApres" | "importante" | "personnalises">
+  > & { bilan?: SaisieBilan };
+
+/** Un appareil du bilan. Il se masque, il ne se supprime pas : des séances l'ont noté. */
+export interface Appareil {
+  id: number;
+  nom: string;
+  /** Plus proposé dans les nouvelles séances, mais ce qui a été noté est conservé. */
+  masque: boolean;
+}
+
+export interface LigneBilan {
+  appareilId: number;
+  coche: boolean;
+  note: string;
+  /** Un point à surveiller : il s'affiche sur la fiche du patient jusqu'à ce qu'on le lève. */
+  alerte: boolean;
+}
+
+/** Seuls les appareils cités changent ; les autres gardent ce qui a été noté. */
+export type SaisieBilan = Record<number, Partial<Omit<LigneBilan, "appareilId">>>;
+
+/** Un point en alerte sur un patient, avec la séance qui l'a noté. */
+export interface AlerteBilan {
+  seanceId: number;
+  /** AAAA-MM-JJ. */
+  date: string;
+  appareilId: number;
+  appareil: string;
+  note: string;
+}
 
 export interface TypeSeance {
   id: number;

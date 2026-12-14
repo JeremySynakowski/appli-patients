@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { Aller } from "./App";
-import { antecedents, formaterAge, formaterJour, sexes, useDonnee } from "./outils";
+import { antecedents, formaterAge, formaterJour, messageDe, sexes, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur } from "./Personnalises";
 import { RetraitPatient } from "./RetraitPatient";
 import { Seances, type Saisie } from "./Seances";
@@ -34,15 +34,26 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
   // Change après un archivage ou une réactivation, pour relire la fiche.
   const [version, setVersion] = useState(0);
   const [saisie, setSaisie] = useState<Saisie>();
+  const [echecAlerte, setEchecAlerte] = useState("");
   const { estAdmin } = useSession();
   const { donnee, erreur } = useDonnee(
-    () => Promise.all([window.coeur.lirePatient(id), window.coeur.listerChamps()]),
+    () => Promise.all([window.coeur.lirePatient(id), window.coeur.listerChamps(), window.coeur.alertesPatient(id)]),
     [id, version],
   );
 
+  async function lever(seanceId: number, appareilId: number) {
+    setEchecAlerte("");
+    try {
+      await window.coeur.leverAlerte(seanceId, appareilId);
+      setVersion((v) => v + 1);
+    } catch (e) {
+      setEchecAlerte(messageDe(e));
+    }
+  }
+
   if (erreur) return <p role="alert">{erreur}</p>;
   if (!donnee) return null;
-  const [patient, champs] = donnee;
+  const [patient, champs, alertes] = donnee;
   const ajoutes = champsVisibles(champs, null);
 
   const responsable = [patient.responsablePrenom, patient.responsableNom].filter(Boolean).join(" ");
@@ -73,6 +84,23 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
           </button>
         </div>
       </div>
+      {alertes.length > 0 && (
+        <section className="alertes" aria-label="Alertes du patient">
+          <h2>Alertes</h2>
+          {echecAlerte && <p role="alert">{echecAlerte}</p>}
+          <ul>
+            {alertes.map((a) => (
+              <li key={`${a.seanceId}-${a.appareilId}`}>
+                <strong>{a.appareil}</strong>
+                {a.note && ` : ${a.note}`} <small>(séance du {formaterJour(a.date)})</small>{" "}
+                <button className="lien" onClick={() => lever(a.seanceId, a.appareilId)}>
+                  Lever l'alerte
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {patient.archive && (
         <p className="avertissement" role="status">
           Patient archivé : il n'apparaît plus dans la liste courante.
@@ -113,7 +141,7 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
       <Section titre="Documents">
         <p>L'ajout de documents n'est pas encore disponible.</p>
       </Section>
-      <Seances patientId={id} aller={aller} saisie={saisie} setSaisie={setSaisie} />
+      <Seances patientId={id} aller={aller} saisie={saisie} setSaisie={setSaisie} apres={() => setVersion((v) => v + 1)} />
       {estAdmin && <RetraitPatient patient={patient} aller={aller} apres={() => setVersion(version + 1)} />}
     </>
   );

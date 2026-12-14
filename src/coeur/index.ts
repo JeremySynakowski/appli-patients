@@ -1,4 +1,5 @@
 import { gestionAcces, proteger } from "./acces";
+import { gestionBilan } from "./bilan";
 import { ouvrirBase } from "./base";
 import { gestionChamps } from "./champs";
 import { gestionCompta } from "./compta";
@@ -59,12 +60,14 @@ export function ouvrirCoeur({
   const typesSeance = gestionTypesSeance(base);
   const champs = gestionChamps(base, { lireType: typesSeance.lire });
   const patients = gestionPatients(base, horloge, champs);
+  const bilan = gestionBilan(base);
   const seances = gestionSeances(base, {
     lireType: typesSeance.lire,
     lirePatient: patients.lirePatient,
     lireCompte: comptes.lire,
     compteConnecte: acces.compte,
     champs,
+    bilan,
   });
   const sauvegarde = gestionSauvegarde(base, reglages, dossierDonnees, horloge, coffre);
   const praticien = gestionPraticien(reglages);
@@ -114,6 +117,11 @@ export function ouvrirCoeur({
     ...proteger(fiches, acces.exigerOuvert),
     ...proteger(operationsSeances, acces.exigerOuvert),
     ...proteger({ listerTypesSeance: typesSeance.lister, listerChamps: champs.lister }, acces.exigerOuvert),
+    // Lever une alerte est un geste sur la fiche du patient : tout praticien connecté le peut.
+    ...proteger(
+      { listerAppareils: bilan.listerAppareils, alertesPatient: bilan.alertesPatient, leverAlerte: bilan.leverAlerte },
+      acces.exigerOuvert,
+    ),
     ...proteger(facturation, acces.exigerOuvert),
     ...proteger(compteRendu, acces.exigerOuvert),
     // Ouverte aux remplaçants, qui ne voient que leurs séances : le droit est vérifié dans le calcul.
@@ -131,6 +139,7 @@ export function ouvrirCoeur({
     ...proteger(comptes.administration, acces.exigerAdmin),
     ...proteger(typesSeance.administration, acces.exigerAdmin),
     ...proteger(champs.administration, acces.exigerAdmin),
+    ...proteger(bilan.administration, acces.exigerAdmin),
     /**
      * Appelée en quittant : sauvegarde si une session a été ouverte. Ne lève jamais
      * d'erreur, pour ne pas empêcher la fermeture ; rend le message d'échec, ou "".
