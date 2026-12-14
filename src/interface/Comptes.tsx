@@ -59,7 +59,7 @@ export function Comptes() {
       <h2>Remplaçants</h2>
       <p>
         Chaque remplaçant se connecte avec son propre code. Il voit les fiches et les séances et facture les
-        siennes, mais n'a accès ni à la liste des factures, ni à la compta, ni aux réglages.
+        siennes, mais n'a accès ni à la liste des factures, ni à la compta, ni à la configuration.
       </p>
       {erreurLecture && <p role="alert">{erreurLecture}</p>}
       {erreur && <p role="alert">{erreur}</p>}

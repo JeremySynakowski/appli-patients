@@ -7,7 +7,7 @@ import { useSession } from "./Session";
 export function Facturer({ seanceId, patientId, aller }: { seanceId: number; patientId: number; aller: Aller }) {
   const { estAdmin } = useSession();
   const { donnee, erreur: erreurLecture } = useDonnee(
-    // Un remplaçant n'a pas accès aux réglages : le cœur refusera s'ils sont vides.
+    // Un remplaçant n'a pas accès à la configuration : le cœur refusera s'ils sont vides.
     () => Promise.all([window.coeur.preparerFacture(seanceId), estAdmin ? window.coeur.lirePraticien() : null]),
     [seanceId],
   );
@@ -27,7 +27,7 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
         <p className="encadre">Renseignez d'abord vos informations professionnelles : elles figurent sur chaque facture.</p>
         <div className="actions">
           <button className="principal" onClick={() => aller({ nom: "reglages" })}>
-            Ouvrir les réglages
+            Ouvrir la configuration
           </button>
           <button className="secondaire" onClick={retour}>
             Annuler
