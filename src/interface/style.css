@@ -53,8 +53,44 @@ header img {
 
 nav {
   grid-area: menu;
+  /* Fixe : le menu reste affiché quand la page défile. */
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100vh;
+  overflow-y: auto;
   background: var(--vert);
   color: var(--creme);
+}
+
+.menu-recherche {
+  padding: 16px 16px 0;
+}
+
+.menu-recherche input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.menu-recherche ul {
+  padding: 0;
+}
+
+.menu-recherche button {
+  padding: 8px 8px;
+}
+
+.menu-titre {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+}
+
+.menu-vide {
+  padding: 8px;
+  opacity: 0.8;
 }
 
 nav ul {

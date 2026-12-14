@@ -182,7 +182,7 @@ export function gestionFactures(
     exigerNumerotationConfirmee();
     const { tarifCentimes: _, ...praticien } = dependances.lirePraticien();
     if (!praticien.nom) {
-      throw new Error("Renseignez d'abord vos informations professionnelles dans les réglages.");
+      throw new Error("Renseignez d'abord vos informations professionnelles dans la configuration.");
     }
     verifierMontant(saisie.montantCentimes);
     // Facultative : sur une note d'honoraires à un particulier, son nom suffit.

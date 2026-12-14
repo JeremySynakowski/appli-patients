@@ -19,7 +19,7 @@ Un raccourci « Appli Patients » est ajouté sur le Bureau.
 
 ## 2. Mettre à jour
 
-1. Faites une sauvegarde (Réglages → « Sauvegarder maintenant »).
+1. Faites une sauvegarde (Configuration → « Sauvegarder maintenant »).
 2. Fermez l'application.
 3. Lancez l'installateur de la nouvelle version.
 
@@ -51,22 +51,22 @@ Au premier lancement, vous choisissez un **code à 4 chiffres**, demandé à cha
 
 - Recopiez le code de secours sur papier et rangez-le loin du PC.
 - **Code oublié ?** Sur l'écran d'ouverture, cliquez sur « Code oublié ? », saisissez le code de secours et choisissez un nouveau code. Un **nouveau** code de secours vous est donné : notez-le, l'ancien ne marche plus.
-- Pour changer de code : Réglages → « Code d'accès ».
+- Pour changer de code : Configuration → « Code d'accès ».
 
 Si vous perdez à la fois le code et le code de secours, l'application ne peut plus être ouverte.
 
 ### Remplaçants
 
-Réglages → « Remplaçants » → « Ajouter un remplaçant ». Chacun a son propre code, et l'écran d'ouverture demande alors qui se connecte. Avant de laisser le PC à un remplaçant, cliquez sur « Se déconnecter ».
+Configuration → « Remplaçants » → « Ajouter un remplaçant ». Chacun a son propre code, et l'écran d'ouverture demande alors qui se connecte. Avant de laisser le PC à un remplaçant, cliquez sur « Se déconnecter ».
 
-Un remplaçant voit et modifie les fiches, saisit ses séances et lit celles des autres. Il peut facturer ses propres séances (« Facturer »), puis imprimer la facture ou l'enregistrer en PDF : elle est à votre nom, sur la même numérotation, et mentionne le sien. Les règlements et les annulations restent les vôtres. Il n'a accès ni à la liste des factures, ni à la compta, ni aux réglages, ni à l'archivage ou la suppression d'un patient. S'il oublie son code, donnez-lui-en un nouveau ; à la fin du remplacement, désactivez son compte.
+Un remplaçant voit et modifie les fiches, saisit ses séances et lit celles des autres. Il peut facturer ses propres séances (« Facturer »), puis imprimer la facture ou l'enregistrer en PDF : elle est à votre nom, sur la même numérotation, et mentionne le sien. Les règlements et les annulations restent les vôtres. Il n'a accès ni à la liste des factures, ni à la compta, ni à la configuration, ni à l'archivage ou la suppression d'un patient. S'il oublie son code, donnez-lui-en un nouveau ; à la fin du remplacement, désactivez son compte.
 
 ## 5. Sauvegarder
 
 Sans sauvegarde, une panne du PC fait tout perdre.
 
 1. Branchez une clé USB ou un disque externe.
-2. Réglages → « Sauvegarde » → « Choisir… » et désignez un dossier sur ce support.
+2. Configuration → « Sauvegarde » → « Choisir… » et désignez un dossier sur ce support.
 3. Choisissez un mot de passe d'au moins 8 caractères.
 4. Cliquez sur « Activer la sauvegarde ».
 
@@ -86,7 +86,7 @@ Les sauvegardes sont chiffrées. Rangez le support à l'écart du PC : un vol ou
 Pour retrouver vos dossiers sur un nouveau PC, ou après un problème.
 
 1. Branchez le support de sauvegarde.
-2. Sur un PC où l'application vient d'être installée : cliquez sur « J'ai une sauvegarde à restaurer ». Sinon : Réglages → « Restaurer une sauvegarde… ».
+2. Sur un PC où l'application vient d'être installée : cliquez sur « J'ai une sauvegarde à restaurer ». Sinon : Configuration → « Restaurer une sauvegarde… ».
 3. Choisissez le fichier `.sauvegarde` le plus récent (la date est dans son nom) et saisissez le mot de passe de sauvegarde.
 4. Cliquez sur « Restaurer cette sauvegarde ».
 5. Ouvrez avec le code **que vous utilisiez au moment de cette sauvegarde** (son code de secours est celui de la même époque).
@@ -116,7 +116,7 @@ Ne copiez pas ce dossier à la main pour sauvegarder, et n'envoyez ces fichiers 
 
 ## 9. Types de consultation
 
-Réglages → « Types de consultation ». Chaque séance peut porter un type (Adulte, Enfant, Bébé…). Vous pouvez en ajouter (« Ajouter un type »), les renommer, les réordonner, les désactiver, et leur donner un tarif proposé : il préremplit la facture, où le montant reste modifiable. Le type n'apparaît jamais sur la facture.
+Configuration → « Types de consultation ». Chaque séance peut porter un type (Adulte, Enfant, Bébé…). Vous pouvez en ajouter (« Ajouter un type »), les renommer, les réordonner, les désactiver, et leur donner un tarif proposé : il préremplit la facture, où le montant reste modifiable. Le type n'apparaît jamais sur la facture.
 
 ## 10. Compta
 
@@ -136,7 +136,7 @@ Dans « Nouvelle séance », seuls la date et le motif sont obligatoires. Vous p
 
 ## 12. Champs personnalisés
 
-Réglages → « Champs personnalisés ». Dans « Champs de », choisissez la fiche patient ou un type de consultation, puis « Ajouter un champ » : un libellé et une nature (texte court, texte long, case à cocher, liste de choix, nombre ou date). Les champs de la fiche patient apparaissent dans « Autres informations » ; ceux d'un type apparaissent dans la séance quand vous choisissez ce type.
+Configuration → « Champs personnalisés ». Dans « Champs de », choisissez la fiche patient ou un type de consultation, puis « Ajouter un champ » : un libellé et une nature (texte court, texte long, case à cocher, liste de choix, nombre ou date). Les champs de la fiche patient apparaissent dans « Autres informations » ; ceux d'un type apparaissent dans la séance quand vous choisissez ce type.
 
 Vous pouvez changer le libellé et l'ordre (« Monter », « Descendre »), mais pas la nature. « Masquer » retire le champ des écrans sans effacer ce qui a été saisi ; « Réafficher » le fait revenir avec ses valeurs. Le nom, le prénom, la date de naissance et les coordonnées ne se modifient pas.
 
@@ -155,3 +155,9 @@ Le titulaire voit tout le cabinet et peut choisir un « Praticien » ; un rempla
 ## 15. Facturer et encaisser d'un geste
 
 Sur une séance pas encore facturée, « Facturer et encaisser » (réservé au titulaire) propose les quatre modes de règlement : un clic sur l'un d'eux émet la facture au tarif proposé (celui du type de consultation, sinon votre tarif habituel, avec l'adresse de la fiche) et note son règlement à la date du jour. C'est exactement « Facturer » puis « Enregistrer le règlement » en une seule fois : tout est fait, ou rien. Pour changer le montant ou l'adresse avant d'émettre, utilisez « Facturer ». Une facture émise ne se modifie plus : seule une annulation la corrige.
+
+## 16. Menu latéral et patients récents
+
+Le menu à gauche reste affiché pendant que vous faites défiler la page. En haut, « Rechercher un patient » : dès les premières lettres du nom ou du prénom, les patients trouvés s'affichent dessous ; un clic (ou la touche Entrée pour le premier) ouvre la fiche. Quand la recherche est vide, les « Patients récents » montrent les 5 derniers patients ouverts, le plus récent en premier, en un clic. Cette liste est propre à la session : elle est vidée à la déconnexion, pour que le remplaçant suivant ne voie pas les patients du précédent.
+
+Viennent ensuite « Accueil », « Nouveau patient », « Patients » (avec le nombre de patients non archivés), « Factures », « Compta », « Statistiques » et « Configuration ». « Factures », « Compta » et « Configuration » sont réservées au titulaire : un remplaçant ne les voit pas. Il n'y a qu'une fiche ouverte à la fois, sans onglets.

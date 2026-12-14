@@ -12,7 +12,7 @@ export function Reglages({ apresSauvegarde }: { apresSauvegarde: () => void }) {
 
   return (
     <>
-      <h1>Réglages</h1>
+      <h1>Configuration</h1>
       <FormulairePraticien />
       <TypesSeance />
       <ChampsPersonnalises />

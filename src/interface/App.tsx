@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import logo from "../../assets/logo.webp";
 import { Accueil } from "./Accueil";
 import { AlerteSauvegarde } from "./AlerteSauvegarde";
@@ -11,6 +11,7 @@ import { FichePatient } from "./FichePatient";
 import { FormulairePatient } from "./FormulairePatient";
 import { ListeFactures } from "./ListeFactures";
 import { ListePatients } from "./ListePatients";
+import { ajouterRecent, MenuLateral } from "./MenuLateral";
 import { Reglages } from "./Reglages";
 import { useSession } from "./Session";
 import { VerificationNumerotation } from "./VerificationNumerotation";
@@ -33,27 +34,16 @@ export type Page =
 
 export type Aller = (page: Page) => void;
 
-const rubriques = [
-  { nom: "accueil", libelle: "Accueil" },
-  { nom: "patients", libelle: "Patients" },
-  { nom: "factures", libelle: "Factures", reservee: true },
-  { nom: "compta", libelle: "Compta", reservee: true },
-  { nom: "statistiques", libelle: "Statistiques" },
-  { nom: "reglages", libelle: "Réglages", reservee: true },
-] as const;
-
 export function App() {
   const [page, aller] = useState<Page>({ nom: "accueil" });
   const [sauvegardes, setSauvegardes] = useState(0);
+  /** Les derniers patients ouverts : propres à cette session, perdus à la déconnexion. */
+  const [recents, setRecents] = useState<number[]>([]);
   const { compte, estAdmin, deconnecter } = useSession();
-  const rubrique =
-    page.nom === "remises" || page.nom === "remise"
-      ? "compta"
-      : page.nom === "accueil" || page.nom === "compta" || page.nom === "statistiques" || page.nom === "reglages"
-        ? page.nom
-        : estAdmin && ["factures", "facture", "facturer"].includes(page.nom)
-          ? "factures"
-          : "patients";
+  const patientOuvert = page.nom === "patient" ? page.id : undefined;
+  useEffect(() => {
+    if (patientOuvert !== undefined) setRecents((r) => ajouterRecent(r, patientOuvert));
+  }, [patientOuvert]);
 
   return (
     <div className="application">
@@ -66,17 +56,7 @@ export function App() {
           </button>
         </div>
       </header>
-      <nav aria-label="Menu principal">
-        <ul>
-          {rubriques.filter((r) => estAdmin || !("reservee" in r)).map(({ nom, libelle }) => (
-            <li key={nom}>
-              <button aria-current={rubrique === nom ? "page" : undefined} onClick={() => aller({ nom })}>
-                {libelle}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <MenuLateral page={page} aller={aller} recents={recents} />
       <main>
         {estAdmin && (
           <>
