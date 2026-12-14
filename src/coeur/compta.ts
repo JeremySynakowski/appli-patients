@@ -52,12 +52,13 @@ export function gestionCompta(base: DatabaseSync, { listerFactures, listerCompte
     const parMode: Record<ModeReglement, number> = { especes: 0, cheque: 0, carte: 0, virement: 0 };
     for (const l of reglees) parMode[l.reglement!.mode] += l.montantCentimes;
 
-    // Les séances de la période, à comparer à ce qui a été facturé.
+    // Les séances payantes de la période, à comparer à ce qui a été facturé (une séance gratuite n'y est pas).
     const tarifCabinet = tarifCabinetCentimes();
     const seancesDeLaPeriode = base
       .prepare(
         `SELECT s.id, s.praticien_id AS praticienId, t.tarif_centimes AS tarifType
-         FROM seance s LEFT JOIN type_seance t ON t.id = s.type_id WHERE s.date >= ? AND s.date <= ?`,
+         FROM seance s LEFT JOIN type_seance t ON t.id = s.type_id
+         WHERE s.date >= ? AND s.date <= ? AND s.gratuite = 0`,
       )
       .all(du, au) as unknown as Array<{ id: number; praticienId: number; tarifType: number | null }>;
     const facturees = new Set(toutes.map((f) => f.seanceId));

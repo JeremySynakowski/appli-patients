@@ -6,7 +6,7 @@ import type { Compte, SaisieSeance, Seance, TypeSeance } from "./types";
 
 const selection = `SELECT id, patient_id AS patientId, praticien_id AS praticienId, date, motif,
   compte_rendu AS compteRendu, type_id AS typeId, heure, eva_avant AS evaAvant, eva_apres AS evaApres,
-  importante FROM seance`;
+  importante, gratuite, motif_gratuite AS motifGratuite FROM seance`;
 
 function verifierEva(valeur: number | null = null): number | null {
   if (valeur !== null && !(Number.isInteger(valeur) && valeur >= 0 && valeur <= 10)) {
@@ -64,6 +64,7 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
   const completer = (ligne: Ligne): Seance => ({
     ...ligne,
     importante: Boolean(ligne.importante),
+    gratuite: Boolean(ligne.gratuite),
     praticienNom: dependances.lireCompte(ligne.praticienId).nom,
     typeNom: ligne.typeId === null ? "" : dependances.lireType(ligne.typeId).nom,
     personnalises: dependances.champs.lireValeurs("seance", ligne.id),
@@ -118,6 +119,21 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
           .run(...valeurs(seance), id);
         return id;
       });
+      return lire(id);
+    },
+
+    /**
+     * Marque la séance gratuite (avec un commentaire facultatif) ou de nouveau payante, qui efface le commentaire.
+     * Une séance facturée ne devient pas gratuite : il faut d'abord annuler sa facture.
+     */
+    marquerSeanceGratuite(id: number, gratuite: boolean, motif = ""): Seance {
+      exigerDroitSur(id);
+      if (gratuite && estFacturee(base, id)) {
+        throw new Error("Cette séance a été facturée : elle ne peut pas être gratuite. Annulez d'abord sa facture.");
+      }
+      base
+        .prepare("UPDATE seance SET gratuite = ?, motif_gratuite = ? WHERE id = ?")
+        .run(Number(gratuite), gratuite ? motif.trim() : "", id);
       return lire(id);
     },
 

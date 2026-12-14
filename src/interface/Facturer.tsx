@@ -18,6 +18,8 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
   const [enCours, setEnCours] = useState(false);
   /** Un parent lié à qui adresser la facture ; vide : le destinataire proposé. */
   const [parentId, setParentId] = useState("");
+  /** Une séance gratuite ne génère aucune facture : on dit seulement pourquoi. */
+  const [gratuite, setGratuite] = useState(false);
 
   const retour = () => aller({ nom: "patient", id: patientId });
 
@@ -46,6 +48,19 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
 
   async function emettre(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
+    if (gratuite) {
+      setEnCours(true);
+      try {
+        const motif = String(new FormData(evenement.currentTarget).get("motifGratuite") ?? "");
+        await window.coeur.marquerSeanceGratuite(seanceId, true, motif);
+        notifier("Séance enregistrée comme gratuite");
+        retour();
+      } catch (e) {
+        setErreur(messageDe(e));
+        setEnCours(false);
+      }
+      return;
+    }
     const { montant, adresse, codePostal, ville, reglement } = Object.fromEntries(
       new FormData(evenement.currentTarget),
     ) as Record<string, string>;
@@ -76,6 +91,29 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
     <>
       <h1>Nouvelle facture</h1>
       <form onSubmit={emettre} onChange={() => setErreur("")}>
+        <fieldset>
+          <legend>La séance est</legend>
+          <label className="case">
+            <input type="radio" name="tarification" checked={!gratuite} onChange={() => setGratuite(false)} />
+            Payante
+          </label>
+          <label className="case">
+            <input type="radio" name="tarification" checked={gratuite} onChange={() => setGratuite(true)} />
+            Gratuite
+          </label>
+        </fieldset>
+        {gratuite && (
+          <fieldset>
+            <legend>Séance gratuite</legend>
+            <p>Aucune facture n'est créée : la séance reste dans l'historique du patient et les statistiques, mais pas en comptabilité.</p>
+            <label className="large">
+              Pourquoi est-elle gratuite ? (facultatif)
+              <textarea name="motifGratuite" rows={3} />
+            </label>
+          </fieldset>
+        )}
+        {!gratuite && (
+          <>
         {/* Changer de destinataire repart de son adresse : la clé remet les champs à neuf. */}
         <fieldset key={parentId}>
           <legend>Destinataire : {destinataire.nom}</legend>
@@ -134,10 +172,12 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
           </label>
         </fieldset>
         <p>Vérifiez bien : une facture émise ne peut plus être modifiée.</p>
+          </>
+        )}
         {erreur && <p role="alert">{erreur}</p>}
         <div className="actions">
           <button className="principal" type="submit" disabled={enCours}>
-            Émettre la facture
+            {gratuite ? "Enregistrer comme gratuite" : "Émettre la facture"}
           </button>
           <button className="secondaire" type="button" onClick={retour}>
             Annuler

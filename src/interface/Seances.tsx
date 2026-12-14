@@ -259,6 +259,16 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
     }
   }
 
+  async function rendrePayante(seanceId: number) {
+    setErreurEncaissement("");
+    try {
+      await window.coeur.marquerSeanceGratuite(seanceId, false);
+      setVersion((v) => v + 1);
+    } catch (e) {
+      setErreurEncaissement(messageDe(e));
+    }
+  }
+
   async function facturerEtEncaisser(seanceId: number, mode: ModeReglement) {
     setErreurEncaissement("");
     try {
@@ -276,11 +286,18 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
       <details className={seance.importante ? "seance importante" : "seance"} key={seance.id}>
         <summary>
           {seance.importante && <strong>★ Importante · </strong>}
+          {seance.gratuite && <strong>Gratuite · </strong>}
           {[formaterJour(seance.date), seance.heure.replace(":", " h "), seance.typeNom, seance.motif]
             .filter(Boolean)
             .join(" · ")}
         </summary>
         {seance.praticienId !== compte.id && <p>Séance faite par {seance.praticienNom}</p>}
+        {seance.gratuite && (
+          <p>
+            <strong>Séance gratuite</strong>
+            {seance.motifGratuite && <> : {seance.motifGratuite}</>}
+          </p>
+        )}
         {(seance.evaAvant !== null || seance.evaApres !== null) && (
           <p>
             EVA avant : {eva(seance.evaAvant)} · après : {eva(seance.evaApres)}
@@ -317,7 +334,11 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
           saisie === undefined &&
           modifiable && (
             <div className="actions">
-              {facture ? (
+              {seance.gratuite ? (
+                <button className="secondaire" onClick={() => rendrePayante(seance.id)}>
+                  Rendre payante
+                </button>
+              ) : facture ? (
                 <button className="lien" onClick={() => aller({ nom: "facture", id: facture.id })}>
                   Facture {facture.numero}
                 </button>
@@ -330,7 +351,7 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
                 </button>
               )}
               {/* Chacun facture et note le mode de règlement de ses propres séances. */}
-              {!facture && aEncaisser !== seance.id && (
+              {!facture && !seance.gratuite && aEncaisser !== seance.id && (
                 <button
                   className="secondaire"
                   onClick={() => {
@@ -341,7 +362,7 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
                   Facturer et encaisser
                 </button>
               )}
-              {!facture && aEncaisser === seance.id && (
+              {!facture && !seance.gratuite && aEncaisser === seance.id && (
                 <span className="actions" role="group" aria-label="Mode de règlement">
                   Facturer au tarif proposé et encaisser aujourd'hui, par :
                   {Object.entries(modesDeReglement).map(([mode, libelle]) => (

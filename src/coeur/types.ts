@@ -123,6 +123,10 @@ export interface Seance {
   evaAvant: number | null;
   evaApres: number | null;
   importante: boolean;
+  /** Une séance gratuite ne se facture pas et ne compte pas en comptabilité. */
+  gratuite: boolean;
+  /** Pourquoi elle est gratuite (facultatif) ; vide si la séance est payante. */
+  motifGratuite: string;
   /** Les champs de son type qui ont été remplis. */
   personnalises: ValeursChamps;
 }

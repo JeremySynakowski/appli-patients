@@ -37,6 +37,7 @@ export const operations = [
   "listerSeances",
   "creerSeance",
   "modifierSeance",
+  "marquerSeanceGratuite",
   "supprimerSeance",
   "listerDocuments",
   "joindreDocument",
