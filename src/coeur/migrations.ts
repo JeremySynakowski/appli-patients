@@ -176,4 +176,7 @@ export const migrations: readonly string[] = [
     CHECK (source_id <> cible_id),
     UNIQUE (source_id, cible_id, nature)
   )`,
+  // Le bilan à trois états : « RAS » s'ajoute à « à noter » (case, note ou alerte). Un appareil sans ligne
+  // n'a pas été examiné. Les bilans déjà saisis ne changent pas : une ancienne case cochée vaut « à noter ».
+  "ALTER TABLE bilan ADD COLUMN ras INTEGER NOT NULL DEFAULT 0",
 ];

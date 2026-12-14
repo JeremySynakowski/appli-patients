@@ -144,11 +144,15 @@ Sur la fiche d'un patient, l'onglet « Séances » garde l'historique. « Nouvel
 
 ### Bilan par appareil et alertes
 
-Dans une séance, « Bilan par appareil » liste les appareils (cardio-vasculaire, pulmonaire, digestif, urinaire, gynécologique, ORL, neurologique, ostéo-articulaire, endocrinien, sommeil et psychisme). Pour chacun : une case, une « Note » et une case « Alerte ». Un appareil où rien n'est noté n'est pas conservé.
+À quoi ça sert : repérer, séance après séance, les appareils qui posent question chez un patient, et garder visible ce qu'il ne faut pas oublier.
 
-Un point coché « Alerte » apparaît en bandeau rouge « Alertes » en haut de la fiche du patient, avec la note et la date de la séance, et il y reste, d'une séance à l'autre, jusqu'à ce que vous cliquiez sur « Lever l'alerte » (un remplaçant peut aussi le faire). Lever l'alerte la retire du bandeau mais garde la note dans la séance. Rien du bilan ne figure jamais sur une facture.
+Dans une séance, « Bilan par appareil » liste les appareils (cardio-vasculaire, pulmonaire, digestif, urinaire, gynécologique, ORL, neurologique, ostéo-articulaire, endocrinien, sommeil et psychisme). Pour chacun, trois choix : « Non examiné » (rien n'est gardé), « RAS » (rien à signaler) ou « À noter », qui ouvre une note et la case « Alerte ». « Tout marquer RAS » passe d'un geste tous les appareils non examinés à RAS : il ne reste qu'à corriger les exceptions. Les anciens bilans restent lisibles : une case cochée vaut « À noter ».
 
-Configuration → « Bilan par appareil » : ajouter, renommer, réordonner (« Monter », « Descendre ») ou « Masquer » un appareil. Masquer ne supprime rien : ce qui a été noté, alertes comprises, reste et peut se modifier ; l'appareil n'est simplement plus proposé dans les nouvelles séances. « Réafficher » le fait revenir.
+Un point « À noter » avec « Alerte » apparaît en bandeau rouge « Alertes » en haut de la fiche du patient, avec la note et la date de la séance, et il y reste, d'une séance à l'autre, jusqu'à ce que vous cliquiez sur « Lever l'alerte » (la note de la séance reste).
+
+Sur la fiche, onglet « Résumé », la section « Bilan par appareil » donne le dernier état connu de chaque appareil (RAS, À noter, Alerte, Non examiné), avec la date et la dernière note. Cliquez sur un appareil pour voir son historique, séance par séance.
+
+La liste des appareils se personnalise comme les champs (section 12) : « Personnaliser la liste des appareils » dans le bilan d'une séance, ou Configuration → « Bilan par appareil ». Ajouter à une place, renommer, glisser ou ↑ ↓, « Masquer » / « Réafficher ». Chaque appareil indique dans combien de séances il a été noté, pour décider de ceux que l'on masque. Masquer ne supprime rien : ce qui a été noté, alertes comprises, reste.
 
 ## 12. Champs personnalisés
 

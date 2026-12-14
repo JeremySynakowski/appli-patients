@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import type { Champ, NatureChamp, TypeSeance } from "../coeur/types";
+import type { Appareil, Champ, NatureChamp, TypeSeance } from "../coeur/types";
 import type { Aller, Page } from "./App";
 import { useNotifier } from "./Notifications";
 import { messageDe, useDonnee } from "./outils";
@@ -102,8 +102,8 @@ export function Personnaliser({
   retour,
   aller,
 }: {
-  /** La fiche personnalisée : null pour la fiche patient, sinon l'identifiant d'un type de séance. */
-  cible: number | null;
+  /** La fiche personnalisée : null pour la fiche patient, "bilan" pour la liste des appareils, sinon un type de séance. */
+  cible: number | null | "bilan";
   retour: Page;
   aller: Aller;
 }) {
@@ -120,12 +120,18 @@ export function Personnaliser({
   const [glisse, setGlisse] = useState<number>();
   const [survole, setSurvole] = useState<number>();
   const { donnee, erreur: erreurLecture } = useDonnee(
-    () => Promise.all([window.coeur.listerChamps(), window.coeur.listerTypesSeance()]),
+    () =>
+      Promise.all([
+        window.coeur.listerChamps(),
+        window.coeur.listerTypesSeance(),
+        window.coeur.listerAppareils(),
+        window.coeur.compterUtilisationsAppareils(),
+      ]),
     [version],
   );
   if (erreurLecture) return <p role="alert">{erreurLecture}</p>;
   if (!donnee) return null;
-  const [tous, types] = donnee;
+  const [tous, types, appareils, utilisations] = donnee;
   const type: TypeSeance | undefined = types.find((t) => t.id === choisie);
   const champs = tous.filter((c) => c.typeId === choisie);
 
@@ -145,7 +151,10 @@ export function Personnaliser({
   async function annuler() {
     setErreur("");
     try {
-      const defait = await window.coeur.annulerDernierChangementChamp();
+      const defait =
+        choisie === "bilan"
+          ? await window.coeur.annulerDernierChangementAppareil()
+          : await window.coeur.annulerDernierChangementChamp();
       if (defait) notifier(`Annulé : ${defait}`);
       setGestes((n) => Math.max(0, n - 1));
       setVersion((v) => v + 1);
@@ -155,7 +164,7 @@ export function Personnaliser({
   }
 
   function choisir(valeur: string) {
-    setChoisie(valeur === "" ? null : Number(valeur));
+    setChoisie(valeur === "" ? null : valeur === "bilan" ? "bilan" : Number(valeur));
     setAjoutA(undefined);
     setRenomme(undefined);
     setChoixOuverts(undefined);
@@ -167,7 +176,7 @@ export function Personnaliser({
         key={`ajout-${rang}`}
         annuler={() => setAjoutA(undefined)}
         creer={(libelle, nature, choix) =>
-          geste(() => window.coeur.creerChamp({ typeId: choisie, libelle, nature, choix, rang }))
+          geste(() => window.coeur.creerChamp({ typeId: choisie as number | null, libelle, nature, choix, rang }))
         }
       />
     ) : (
@@ -313,7 +322,14 @@ export function Personnaliser({
     <>
       <div className="bandeau-fiche">
         <div>
-          <h1>Personnaliser {choisie === null ? "la fiche patient" : `la séance « ${type?.nom ?? ""} »`}</h1>
+          <h1>
+            Personnaliser{" "}
+            {choisie === null
+              ? "la fiche patient"
+              : choisie === "bilan"
+                ? "le bilan par appareil"
+                : `la séance « ${type?.nom ?? ""} »`}
+          </h1>
           <p>Modèle sans aucune donnée de patient. Chaque changement s'enregistre aussitôt.</p>
         </div>
         <div className="actions">
@@ -329,6 +345,7 @@ export function Personnaliser({
         Personnaliser
         <select value={choisie ?? ""} onChange={(e) => choisir(e.target.value)}>
           <option value="">La fiche patient</option>
+          <option value="bilan">Le bilan par appareil</option>
           {types.map((t) => (
             <option key={t.id} value={t.id}>
               Une séance « {t.nom} »{t.actif ? "" : " (désactivé)"}
@@ -337,6 +354,10 @@ export function Personnaliser({
         </select>
       </label>
       {erreur && <p role="alert">{erreur}</p>}
+      {choisie === "bilan" ? (
+        <ListeAppareils appareils={appareils} utilisations={utilisations} geste={geste} />
+      ) : (
+        <>
       <section className="carte section">
         <h2>{choisie === null ? "Champs de base" : "Séance"}</h2>
         <p className="discrete">
@@ -364,7 +385,159 @@ export function Personnaliser({
           }
         />
       )}
+        </>
+      )}
     </>
+  );
+}
+
+/** La liste des appareils du bilan, façonnée comme les champs : ajout à une place, renommage, glisser-déposer, masquage. */
+function ListeAppareils({
+  appareils,
+  utilisations,
+  geste,
+}: {
+  appareils: Appareil[];
+  utilisations: Record<number, number>;
+  geste: (operation: () => Promise<unknown>) => Promise<boolean>;
+}) {
+  const [renomme, setRenomme] = useState<number>();
+  const [ajoutA, setAjoutA] = useState<number>();
+  const [glisse, setGlisse] = useState<number>();
+  const [survole, setSurvole] = useState<number>();
+
+  const emplacement = (rang: number) =>
+    ajoutA === rang ? (
+      <form
+        key={`ajout-${rang}`}
+        className="nouveau-champ"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const nom = String(new FormData(e.currentTarget).get("nom"));
+          if (await geste(() => window.coeur.creerAppareil(nom, rang))) setAjoutA(undefined);
+        }}
+      >
+        <label className="large">
+          Nom de l'appareil *
+          <input name="nom" required autoFocus />
+        </label>
+        <div className="actions large">
+          <button className="principal" type="submit">
+            Ajouter l'appareil
+          </button>
+          <button className="secondaire" type="button" onClick={() => setAjoutA(undefined)}>
+            Annuler
+          </button>
+        </div>
+      </form>
+    ) : (
+      <button key={`ici-${rang}`} className="ajout-ici" onClick={() => setAjoutA(rang)}>
+        + Ajouter un appareil ici
+      </button>
+    );
+
+  return (
+    <section className="carte section">
+      <h2>Appareils du bilan</h2>
+      <p className="discrete">
+        Dans chaque séance, le bilan propose ces appareils : « Non examiné », « RAS » ou « À noter ». Glissez un appareil pour
+        le déplacer, cliquez sur son nom pour le renommer. Un appareil ne se supprime pas : on le masque, et ce qui a été
+        noté, alertes comprises, est conservé. Le nombre de séances qui l'ont noté aide à choisir ce que l'on masque.
+      </p>
+      {appareils.map((a, rang) => (
+        <div key={a.id}>
+          {emplacement(rang)}
+          <div
+            className={`champ-modele${a.masque ? " masque" : ""}${survole === a.id ? " depot" : ""}`}
+            draggable={renomme !== a.id}
+            onDragStart={() => setGlisse(a.id)}
+            onDragEnd={() => {
+              setGlisse(undefined);
+              setSurvole(undefined);
+            }}
+            onDragOver={(e) => {
+              if (glisse === undefined) return;
+              e.preventDefault();
+              setSurvole(a.id);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (glisse !== undefined && glisse !== a.id) geste(() => window.coeur.placerAppareil(glisse, rang));
+              setGlisse(undefined);
+              setSurvole(undefined);
+            }}
+          >
+            <span className="poignee" aria-hidden="true">
+              ⋮⋮
+            </span>
+            <div className="champ-corps">
+              {renomme === a.id ? (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const nom = String(new FormData(e.currentTarget).get("nom"));
+                    if (nom.trim() === a.nom || (await geste(() => window.coeur.renommerAppareil(a.id, nom)))) {
+                      setRenomme(undefined);
+                    }
+                  }}
+                >
+                  <input
+                    name="nom"
+                    aria-label="Nom de l'appareil"
+                    required
+                    autoFocus
+                    defaultValue={a.nom}
+                    onKeyDown={(e) => e.key === "Escape" && setRenomme(undefined)}
+                    onFocus={(e) => e.currentTarget.select()}
+                  />{" "}
+                  <button className="principal" type="submit">
+                    Valider
+                  </button>{" "}
+                  <button className="secondaire" type="button" onClick={() => setRenomme(undefined)}>
+                    Annuler
+                  </button>
+                </form>
+              ) : (
+                <>
+                  <button className="libelle-champ" title="Cliquer pour renommer" onClick={() => setRenomme(a.id)}>
+                    {a.nom}
+                  </button>{" "}
+                  <span className="discrete">
+                    noté dans {utilisations[a.id] ?? 0} séance{(utilisations[a.id] ?? 0) > 1 ? "s" : ""}
+                    {a.masque && " · masqué"}
+                  </span>
+                </>
+              )}
+            </div>
+            <div className="actions-champ">
+              <button
+                className="lien"
+                disabled={rang === 0}
+                aria-label={`Monter ${a.nom}`}
+                onClick={() => geste(() => window.coeur.deplacerAppareil(a.id, -1))}
+              >
+                ↑
+              </button>
+              <button
+                className="lien"
+                disabled={rang === appareils.length - 1}
+                aria-label={`Descendre ${a.nom}`}
+                onClick={() => geste(() => window.coeur.deplacerAppareil(a.id, 1))}
+              >
+                ↓
+              </button>
+              <button
+                className="lien"
+                onClick={() => geste(() => (a.masque ? window.coeur.afficherAppareil(a.id) : window.coeur.masquerAppareil(a.id)))}
+              >
+                {a.masque ? "Réafficher" : "Masquer"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ))}
+      {emplacement(appareils.length)}
+    </section>
   );
 }
 

@@ -6,6 +6,7 @@ import { Liens } from "./Liens";
 import { antecedents, formaterAge, formaterJour, formaterMontant, messageDe, sexes, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur } from "./Personnalises";
 import { RetraitPatient } from "./RetraitPatient";
+import { SyntheseBilan } from "./SyntheseBilan";
 import { Seances, type Saisie } from "./Seances";
 import { useSession } from "./Session";
 
@@ -50,6 +51,7 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
         window.coeur.lirePatient(id),
         window.coeur.listerChamps(),
         window.coeur.alertesPatient(id),
+        window.coeur.synthesePatient(id),
         // Les factures sont réservées au titulaire.
         estAdmin ? window.coeur.listerFactures() : Promise.resolve([]),
       ]),
@@ -68,7 +70,7 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
 
   if (erreur) return <p role="alert">{erreur}</p>;
   if (!donnee) return null;
-  const [patient, champs, alertes, toutesFactures] = donnee;
+  const [patient, champs, alertes, synthese, toutesFactures] = donnee;
   const factures = toutesFactures.filter((f) => f.patientId === id);
   const ajoutes = champsVisibles(champs, null);
 
@@ -182,6 +184,9 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
           )}
           <Section titre="Antécédents">
             <Informations vides={vides} lignes={antecedents.map(([nom, libelle]) => [libelle, patient[nom]])} />
+          </Section>
+          <Section titre="Bilan par appareil">
+            <SyntheseBilan synthese={synthese} patientId={id} />
           </Section>
           <button className="lien" onClick={() => setVides(!vides)}>
             {vides ? "Masquer les champs vides" : "Voir les champs vides"}

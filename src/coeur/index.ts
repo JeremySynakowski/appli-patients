@@ -130,7 +130,13 @@ export function ouvrirCoeur({
     ...proteger({ listerTypesSeance: typesSeance.lister, listerChamps: champs.lister }, acces.exigerOuvert),
     // Lever une alerte est un geste sur la fiche du patient : tout praticien connecté le peut.
     ...proteger(
-      { listerAppareils: bilan.listerAppareils, alertesPatient: bilan.alertesPatient, leverAlerte: bilan.leverAlerte },
+      {
+        listerAppareils: bilan.listerAppareils,
+        alertesPatient: bilan.alertesPatient,
+        leverAlerte: bilan.leverAlerte,
+        synthesePatient: bilan.synthesePatient,
+        historiqueAppareil: bilan.historiqueAppareil,
+      },
       acces.exigerOuvert,
     ),
     ...proteger(facturation, acces.exigerOuvert),

@@ -51,8 +51,8 @@ test("une séance garde, par appareil, une case, une note et une alerte", () => 
   });
 
   expect(seance.bilan).toEqual([
-    { appareilId: cardio.id, coche: true, note: "Souffle léger", alerte: true },
-    { appareilId: pulmonaire.id, coche: true, note: "", alerte: false },
+    { appareilId: cardio.id, ras: false, coche: true, note: "Souffle léger", alerte: true },
+    { appareilId: pulmonaire.id, ras: false, coche: true, note: "", alerte: false },
   ]);
   expect(coeur.listerSeances(patientId)[0]!.bilan).toEqual(seance.bilan);
 });
@@ -71,7 +71,7 @@ test("un appareil sans rien de noté n'est pas gardé ; les appareils non cités
     bilan: { [pulmonaire.id]: { coche: false, note: "", alerte: false } },
   });
 
-  expect(modifiee.bilan).toEqual([{ appareilId: cardio.id, coche: false, note: "À revoir", alerte: false }]);
+  expect(modifiee.bilan).toEqual([{ appareilId: cardio.id, ras: false, coche: false, note: "À revoir", alerte: false }]);
   // Sans bilan dans la saisie : rien ne change.
   expect(coeur.modifierSeance(id, { date: "2026-12-11", motif: "Bilan" }).bilan).toEqual(modifiee.bilan);
 });
@@ -191,6 +191,11 @@ test("un remplaçant renseigne le bilan et lève les alertes, mais ne change pas
   expect(coeur.alertesPatient(patientId)).toEqual([]);
   expect(() => coeur.creerAppareil("Peau")).toThrow();
   expect(() => coeur.masquerAppareil(cardio.id)).toThrow();
+  expect(() => coeur.placerAppareil(cardio.id, 1)).toThrow();
+  expect(() => coeur.annulerDernierChangementAppareil()).toThrow();
+  expect(() => coeur.compterUtilisationsAppareils()).toThrow();
+  expect(coeur.synthesePatient(patientId)).toHaveLength(10);
+  expect(coeur.historiqueAppareil(patientId, cardio.id)).toHaveLength(2);
 });
 
 test("rien sans le code", () => {
@@ -200,4 +205,95 @@ test("rien sans le code", () => {
   expect(() => coeur.listerAppareils()).toThrow();
   expect(() => coeur.alertesPatient(patientId)).toThrow();
   expect(() => coeur.leverAlerte(1, 1)).toThrow();
+});
+
+test("trois états par appareil : « RAS » exclut le reste, un appareil sans ligne n'est pas examiné", () => {
+  const { coeur, patientId, cardio, pulmonaire } = cabinet();
+
+  const seance = coeur.creerSeance(patientId, {
+    date: "2026-12-10",
+    motif: "Bilan",
+    bilan: { [cardio.id]: { ras: true, note: "oublié", alerte: true, coche: true }, [pulmonaire.id]: { note: "Toux" } },
+  });
+
+  expect(seance.bilan).toEqual([
+    { appareilId: cardio.id, ras: true, coche: false, note: "", alerte: false },
+    { appareilId: pulmonaire.id, ras: false, coche: false, note: "Toux", alerte: false },
+  ]);
+  expect(coeur.alertesPatient(patientId)).toEqual([]);
+});
+
+test("la synthèse donne le dernier état de chaque appareil, avec sa note et sa date", () => {
+  const { coeur, patientId, cardio, pulmonaire } = cabinet();
+  coeur.creerSeance(patientId, { date: "2026-10-01", motif: "A", bilan: { [cardio.id]: { note: "Souffle" }, [pulmonaire.id]: { ras: true } } });
+  const recente = coeur.creerSeance(patientId, { date: "2026-12-10", motif: "B", bilan: { [cardio.id]: { ras: true } } });
+
+  const synthese = coeur.synthesePatient(patientId);
+
+  expect(synthese).toHaveLength(10);
+  expect(synthese[0]).toMatchObject({ appareil: "Cardio-vasculaire", etat: "ras", date: "2026-12-10", seanceId: recente.id });
+  expect(synthese[1]).toMatchObject({ appareil: "Pulmonaire", etat: "ras", date: "2026-10-01" });
+  expect(synthese[2]).toMatchObject({ appareil: "Digestif", etat: "non_examine", date: null, seanceId: null });
+});
+
+test("la synthèse ne montre un appareil masqué que s'il a été noté, et ignore les autres patients", () => {
+  const { coeur, patientId, cardio, pulmonaire } = cabinet();
+  const autre = coeur.creerPatient({ nom: "Martin", prenom: "Paul" });
+  coeur.creerSeance(patientId, { date: "2026-12-10", motif: "A", bilan: { [cardio.id]: { note: "Souffle", alerte: true } } });
+  coeur.creerSeance(autre.id, { date: "2026-12-11", motif: "B", bilan: { [pulmonaire.id]: { ras: true } } });
+  coeur.masquerAppareil(cardio.id);
+  coeur.masquerAppareil(pulmonaire.id);
+
+  const synthese = coeur.synthesePatient(patientId);
+
+  expect(synthese).toHaveLength(9);
+  expect(synthese[0]).toMatchObject({ appareil: "Cardio-vasculaire", etat: "a_noter", alerte: true, note: "Souffle" });
+  expect(synthese.some((l) => l.appareil === "Pulmonaire")).toBe(false);
+});
+
+test("l'historique d'un appareil donne ses passages, du plus récent au plus ancien", () => {
+  const { coeur, patientId, cardio } = cabinet();
+  const premiere = coeur.creerSeance(patientId, { date: "2026-10-01", motif: "A", bilan: { [cardio.id]: { note: "Souffle", alerte: true } } });
+  coeur.creerSeance(patientId, { date: "2026-11-01", motif: "Sans bilan" });
+  const derniere = coeur.creerSeance(patientId, { date: "2026-12-10", motif: "C", bilan: { [cardio.id]: { ras: true } } });
+
+  expect(coeur.historiqueAppareil(patientId, cardio.id)).toEqual([
+    { seanceId: derniere.id, date: "2026-12-10", etat: "ras", note: "", alerte: false },
+    { seanceId: premiere.id, date: "2026-10-01", etat: "a_noter", note: "Souffle", alerte: true },
+  ]);
+  expect(() => coeur.historiqueAppareil(patientId, 9999)).toThrow("Appareil introuvable.");
+});
+
+test("un ancien bilan (case cochée) se relit comme « à noter »", () => {
+  const { coeur, patientId, cardio } = cabinet();
+  coeur.creerSeance(patientId, { date: "2026-10-01", motif: "A", bilan: { [cardio.id]: { coche: true } } });
+
+  expect(coeur.synthesePatient(patientId)[0]).toMatchObject({ etat: "a_noter", note: "", alerte: false });
+});
+
+test("on place un appareil à un rang, on compte ses usages, on annule le dernier geste", () => {
+  const { coeur, patientId, cardio, pulmonaire } = cabinet();
+  coeur.creerSeance(patientId, { date: "2026-10-01", motif: "A", bilan: { [cardio.id]: { ras: true }, [pulmonaire.id]: { ras: true } } });
+  coeur.creerSeance(patientId, { date: "2026-11-01", motif: "B", bilan: { [cardio.id]: { note: "x" } } });
+
+  expect(coeur.compterUtilisationsAppareils()).toMatchObject({ [cardio.id]: 2, [pulmonaire.id]: 1 });
+  expect(Object.values(coeur.compterUtilisationsAppareils())).toHaveLength(10);
+
+  coeur.placerAppareil(cardio.id, 3);
+  expect(coeur.listerAppareils().map((a) => a.nom).slice(0, 4)).toEqual(["Pulmonaire", "Digestif", "Urinaire", "Cardio-vasculaire"]);
+  expect(() => coeur.placerAppareil(cardio.id, 10)).toThrow("Place inconnue.");
+
+  const nouveau = coeur.creerAppareil("Peau", 0);
+  expect(coeur.listerAppareils()[0]!.nom).toBe("Peau");
+  coeur.renommerAppareil(nouveau.id, "Dermatologique");
+
+  expect(coeur.annulerDernierChangementAppareil()).toBe("Renommage de « Peau »");
+  expect(coeur.listerAppareils()[0]!.nom).toBe("Peau");
+  expect(coeur.annulerDernierChangementAppareil()).toBe("Ajout de « Peau »");
+  expect(coeur.listerAppareils().find((a) => a.id === nouveau.id)!.masque).toBe(true);
+  expect(coeur.annulerDernierChangementAppareil()).toBe("Déplacement de « Cardio-vasculaire »");
+  // L'ordre d'origine est rendu ; l'appareil ajouté, masqué, reste en fin de liste.
+  expect(coeur.listerAppareils()[0]!.nom).toBe("Cardio-vasculaire");
+  expect(coeur.listerAppareils().at(-1)!.nom).toBe("Peau");
+  expect(coeur.annulerDernierChangementAppareil()).toBeNull();
 });

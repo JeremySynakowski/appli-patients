@@ -24,8 +24,8 @@ export type Page =
   | { nom: "accueil" }
   | { nom: "patients" }
   | { nom: "reglages" }
-  /** `cible` : null pour la fiche patient, sinon un type de séance ; `retour` : la page où « Terminer » ramène. */
-  | { nom: "personnaliser"; cible: number | null; retour: Page }
+  /** `cible` : null pour la fiche patient, "bilan" pour la liste des appareils, sinon un type de séance ; `retour` : la page où « Terminer » ramène. */
+  | { nom: "personnaliser"; cible: number | null | "bilan"; retour: Page }
   | { nom: "nouveauPatient" }
   | { nom: "patient"; id: number }
   | { nom: "modifierPatient"; id: number }

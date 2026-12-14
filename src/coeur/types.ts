@@ -144,6 +144,9 @@ export interface Appareil {
 
 export interface LigneBilan {
   appareilId: number;
+  /** Rien à signaler : l'appareil a été examiné. Exclusif de la case, de la note et de l'alerte. */
+  ras: boolean;
+  /** Une ancienne case cochée : l'appareil est « à noter », comme avec une note ou une alerte. */
   coche: boolean;
   note: string;
   /** Un point à surveiller : il s'affiche sur la fiche du patient jusqu'à ce qu'on le lève. */
@@ -430,4 +433,28 @@ export interface LienPatient {
   autreNom: string;
   autreArchive: boolean;
   relation: Relation;
+}
+
+export type EtatAppareil = "non_examine" | "ras" | "a_noter";
+
+/** Le dernier état connu d'un appareil chez un patient. */
+export interface SyntheseAppareil {
+  appareilId: number;
+  appareil: string;
+  masque: boolean;
+  etat: EtatAppareil;
+  note: string;
+  alerte: boolean;
+  /** La séance qui l'a noté, ou null si l'appareil n'a jamais été examiné. */
+  seanceId: number | null;
+  date: string | null;
+}
+
+/** Ce qui a été noté pour un appareil lors d'une séance. */
+export interface PassageAppareil {
+  seanceId: number;
+  date: string;
+  etat: Exclude<EtatAppareil, "non_examine">;
+  note: string;
+  alerte: boolean;
 }

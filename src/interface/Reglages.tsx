@@ -18,7 +18,7 @@ export function Reglages({ aller, apresSauvegarde }: { aller: Aller; apresSauveg
       <FormulairePraticien />
       <TypesSeance aller={aller} />
       <ChampsPersonnalises aller={aller} />
-      <Appareils />
+      <Appareils aller={aller} />
       <Sauvegarde apresSauvegarde={apresSauvegarde} />
       <ChangerCode />
       <Comptes />
