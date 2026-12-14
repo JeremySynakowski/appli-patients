@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { Champs } from "./champs";
 import { estUneDate, jour, moisRevolus } from "./dates";
 import { simplifier } from "./texte";
-import type { ChampsPatient, Patient, SaisiePatient } from "./types";
+import type { ChampsPatient, Patient, ResumePatient, SaisiePatient, TriPatients } from "./types";
 
 /** Champ saisi → colonne de la base. */
 const colonnes = {
@@ -75,6 +75,37 @@ export function gestionPatients(base: DatabaseSync, horloge: () => Date, personn
     });
   }
 
+  /**
+   * La liste des patients, archivés ou non, avec leur dernière séance, dans l'ordre demandé :
+   * par nom, par dernière séance (la plus récente d'abord) ou par âge (le plus jeune d'abord).
+   * Les patients sans séance, ou sans date de naissance, viennent en dernier.
+   */
+  function resumes(archive: boolean, recherche: string, tri: TriPatients): ResumePatient[] {
+    const vues = new Map(
+      base
+        .prepare("SELECT patient_id, MAX(date) AS derniere, COUNT(*) AS nombre FROM seance GROUP BY patient_id")
+        .all()
+        .map((l) => [Number(l.patient_id), { derniere: String(l.derniere), nombre: Number(l.nombre) }]),
+    );
+    const lignes = chercher(archive, recherche).map((p) => ({
+      id: p.id,
+      nom: p.nom,
+      prenom: p.prenom,
+      dateNaissance: p.dateNaissance,
+      ageEnMois: p.ageEnMois,
+      telephone: p.telephone,
+      derniereSeance: vues.get(p.id)?.derniere ?? "",
+      nombreSeances: vues.get(p.id)?.nombre ?? 0,
+    }));
+    // `chercher` rend déjà l'ordre alphabétique : un tri stable le garde entre égaux.
+    if (tri === "derniereSeance") {
+      lignes.sort((a, b) => (a.derniereSeance ? 0 : 1) - (b.derniereSeance ? 0 : 1) || b.derniereSeance.localeCompare(a.derniereSeance));
+    } else if (tri === "age") {
+      lignes.sort((a, b) => (a.ageEnMois ?? Infinity) - (b.ageEnMois ?? Infinity));
+    }
+    return lignes;
+  }
+
   function archiver(id: number, archive: boolean): void {
     lirePatient(id);
     base.prepare("UPDATE patient SET archive = ? WHERE id = ?").run(archive ? 1 : 0, id);
@@ -85,6 +116,10 @@ export function gestionPatients(base: DatabaseSync, horloge: () => Date, personn
 
     listerPatients: (recherche = ""): Patient[] => chercher(false, recherche),
     listerPatientsArchives: (recherche = ""): Patient[] => chercher(true, recherche),
+    resumesPatients: (recherche = "", archives = false, tri: TriPatients = "nom"): ResumePatient[] => {
+      if (!["nom", "derniereSeance", "age"].includes(tri)) throw new Error("Tri inconnu.");
+      return resumes(archives, recherche, tri);
+    },
     archiverPatient: (id: number): void => archiver(id, true),
     reactiverPatient: (id: number): void => archiver(id, false),
 

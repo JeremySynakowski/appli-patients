@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Aller, Page } from "./App";
 import { Icone, type NomIcone } from "./Icones";
 import { useDonnee } from "./outils";
@@ -50,9 +49,20 @@ function nomComplet(p: { prenom: string; nom: string }) {
 }
 
 /** Navigation fixe : recherche, patients récents, rubriques. Une fiche à la fois, pas d'onglets. */
-export function MenuLateral({ page, aller, recents }: { page: Page; aller: Aller; recents: number[] }) {
+export function MenuLateral({
+  page,
+  aller,
+  recents,
+  recherche,
+  setRecherche,
+}: {
+  page: Page;
+  aller: Aller;
+  recents: number[];
+  recherche: string;
+  setRecherche: (texte: string) => void;
+}) {
   const { estAdmin } = useSession();
-  const [recherche, setRecherche] = useState("");
   const texte = recherche.trim();
 
   const { donnee: nombre } = useDonnee(async () => (await window.coeur.listerPatients()).length, [page]);
@@ -75,7 +85,8 @@ export function MenuLateral({ page, aller, recents }: { page: Page; aller: Aller
   }
 
   const rubrique = rubriqueDe(page, estAdmin);
-  const liste = texte ? trouves : derniers;
+  // Sur la liste des patients, les résultats s'affichent dans la page : pas de doublon dans le menu.
+  const liste = texte ? (page.nom === "patients" ? [] : trouves) : derniers;
 
   return (
     <nav aria-label="Menu principal">
@@ -88,11 +99,15 @@ export function MenuLateral({ page, aller, recents }: { page: Page; aller: Aller
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && trouves?.[0]) ouvrir(trouves[0].id);
+            // Un seul résultat : sa fiche. Plusieurs : la liste des patients, déjà filtrée.
+            if (e.key === "Enter" && texte) {
+              if (trouves?.length === 1) ouvrir(trouves[0]!.id);
+              else aller({ nom: "patients" });
+            }
             if (e.key === "Escape") setRecherche("");
           }}
         />
-        {liste && (liste.length > 0 || texte) && (
+        {liste && (liste.length > 0 || (texte && page.nom !== "patients")) && (
           <>
             <p className="menu-titre">{texte ? "Résultats" : "Patients récents"}</p>
             <ul>

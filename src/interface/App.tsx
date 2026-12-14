@@ -40,6 +40,8 @@ export type Aller = (page: Page) => void;
 export function App() {
   const [page, aller] = useState<Page>({ nom: "accueil" });
   const [sauvegardes, setSauvegardes] = useState(0);
+  /** La seule recherche de patient : saisie dans le menu, elle filtre aussi la liste des patients. */
+  const [recherche, setRecherche] = useState("");
   /** Les derniers patients ouverts : propres à cette session, perdus à la déconnexion. */
   const [recents, setRecents] = useState<number[]>([]);
   const { compte, estAdmin, deconnecter } = useSession();
@@ -60,7 +62,7 @@ export function App() {
           </button>
         </div>
       </header>
-      <MenuLateral page={page} aller={aller} recents={recents} />
+      <MenuLateral page={page} aller={aller} recents={recents} recherche={recherche} setRecherche={setRecherche} />
       <main>
         {estAdmin && (
           <>
@@ -71,7 +73,7 @@ export function App() {
         <div className="contenu">
         {page.nom === "accueil" && <Accueil aller={aller} />}
         {page.nom === "reglages" && <Reglages apresSauvegarde={() => setSauvegardes((n) => n + 1)} />}
-        {page.nom === "patients" && <ListePatients aller={aller} />}
+        {page.nom === "patients" && <ListePatients aller={aller} recherche={recherche} effacer={() => setRecherche("")} />}
         {page.nom === "factures" && <ListeFactures aller={aller} />}
         {page.nom === "compta" && <Compta aller={aller} />}
         {page.nom === "statistiques" && <PageStatistiques />}

@@ -1,6 +1,9 @@
 import { useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import type { Appareil, Champ, ModeReglement, SaisieSeance, Seance, TypeSeance } from "../coeur/types";
 import type { Aller } from "./App";
+import { Panneau } from "./Composants";
+import { CourbeEva } from "./CourbeEva";
+import { EchelleEva } from "./EchelleEva";
 import { useNotifier } from "./Notifications";
 import { aujourdhui, formaterJour, messageDe, modesDeReglement, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur, lireSaisie, SaisieChamps } from "./Personnalises";
@@ -106,7 +109,18 @@ function FormulaireSeance({
   }
 
   return (
-    <form ref={formulaire} onSubmit={envoyer} onChange={() => setErreur("")}>
+    <form
+      ref={formulaire}
+      onSubmit={envoyer}
+      onChange={() => setErreur("")}
+      onKeyDown={(e) => {
+        // Enregistrer sans quitter le clavier.
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          formulaire.current?.requestSubmit();
+        }
+      }}
+    >
       <fieldset>
         <legend>{seance ? "Modifier la séance" : "Nouvelle séance"}</legend>
         <label>
@@ -134,17 +148,8 @@ function FormulaireSeance({
           Motif *
           <input name="motif" required autoFocus defaultValue={seance?.motif ?? ""} />
         </label>
-        {(
-          [
-            ["evaAvant", "EVA avant (0 à 10)"],
-            ["evaApres", "EVA après (0 à 10)"],
-          ] as const
-        ).map(([nom, libelle]) => (
-          <label key={nom}>
-            {libelle}
-            <input name={nom} type="number" min="0" max="10" step="1" defaultValue={seance?.[nom] ?? ""} />
-          </label>
-        ))}
+        <EchelleEva nom="evaAvant" libelle="Douleur avant (EVA)" defaut={seance?.evaAvant ?? null} />
+        <EchelleEva nom="evaApres" libelle="Douleur après (EVA)" defaut={seance?.evaApres ?? null} />
         <label className="case large">
           <input name="importante" type="checkbox" defaultChecked={seance?.importante} />
           Séance importante
@@ -198,6 +203,7 @@ function FormulaireSeance({
           <button className="secondaire" type="button" onClick={annuler}>
             Annuler
           </button>
+          <small className="astuce">Ctrl + Entrée pour enregistrer</small>
         </div>
       </fieldset>
     </form>
@@ -205,43 +211,6 @@ function FormulaireSeance({
 }
 
 const eva = (valeur: number | null) => (valeur === null ? "—" : `${valeur}/10`);
-
-/** La douleur d'une séance à l'autre, dans l'ordre du temps. */
-function EvolutionEva({ seances }: { seances: Seance[] }) {
-  const mesurees = seances.filter((s) => s.evaAvant !== null || s.evaApres !== null).reverse();
-  if (mesurees.length === 0) return null;
-  return (
-    <details className="carte section" open>
-      <summary>
-        <h3>Évolution de la douleur (EVA)</h3>
-      </summary>
-      <table className="lecture">
-        <thead>
-          <tr>
-            <th scope="col">Séance</th>
-            <th scope="col">Avant</th>
-            <th scope="col">Après</th>
-          </tr>
-        </thead>
-        <tbody>
-          {mesurees.map((s) => (
-            <tr key={s.id}>
-              <td>{formaterJour(s.date)}</td>
-              {[s.evaAvant, s.evaApres].map((valeur, i) => (
-                <td key={i}>
-                  <span className="eva">
-                    <meter min={0} max={10} value={valeur ?? 0} aria-hidden="true" />
-                    {eva(valeur)}
-                  </span>
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </details>
-  );
-}
 
 /** La séance en cours de saisie : "nouvelle", l'identifiant d'une séance, ou aucune. */
 export type Saisie = "nouvelle" | number | undefined;
@@ -325,24 +294,6 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
   function ligne(seance: Seance) {
     const facture = factures?.find((f) => f.seanceId === seance.id);
     const modifiable = estAdmin || seance.praticienId === compte.id;
-    if (saisie === seance.id) {
-      return (
-        <FormulaireSeance
-          key={seance.id}
-          patientId={patientId}
-          appareils={appareils}
-          seance={seance}
-          types={types}
-          champs={champs}
-          annuler={() => setSaisie(undefined)}
-          enregistrer={async (s) => {
-            await window.coeur.modifierSeance(seance.id, s);
-            terminer();
-            notifier("Séance modifiée");
-          }}
-        />
-      );
-    }
     return (
       <details className={seance.importante ? "seance importante" : "seance"} key={seance.id}>
         <summary>
@@ -460,28 +411,50 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
   }
 
   return (
-    <section className="seances">
-      <h2>Séances</h2>
+    <section className="seances" id="panneau-seances" role="tabpanel" aria-labelledby="onglet-seances">
       {erreur && <p role="alert">{erreur}</p>}
       {erreurSuppression && <p role="alert">{erreurSuppression}</p>}
       {erreurEncaissement && <p role="alert">{erreurEncaissement}</p>}
       {/* Attendre les types : le choix ne doit pas changer sous la saisie. */}
-      {saisie === "nouvelle" && donnee && (
-        <FormulaireSeance
-          patientId={patientId}
-          appareils={appareils}
-          types={types}
-          champs={champs}
-          annuler={() => setSaisie(undefined)}
-          enregistrer={async (s) => {
-            await window.coeur.creerSeance(patientId, s);
-            terminer();
-            notifier("Séance enregistrée");
-          }}
-        />
+      {donnee && saisie === "nouvelle" && (
+        <Panneau titre="Nouvelle séance" fermer={() => setSaisie(undefined)}>
+          {(fermer) => (
+            <FormulaireSeance
+              patientId={patientId}
+              appareils={appareils}
+              types={types}
+              champs={champs}
+              annuler={fermer}
+              enregistrer={async (s) => {
+                await window.coeur.creerSeance(patientId, s);
+                terminer();
+                notifier("Séance enregistrée");
+              }}
+            />
+          )}
+        </Panneau>
+      )}
+      {donnee && typeof saisie === "number" && seances?.some((s) => s.id === saisie) && (
+        <Panneau titre="Modifier la séance" fermer={() => setSaisie(undefined)}>
+          {(fermer) => (
+            <FormulaireSeance
+              patientId={patientId}
+              appareils={appareils}
+              seance={seances.find((s) => s.id === saisie)}
+              types={types}
+              champs={champs}
+              annuler={fermer}
+              enregistrer={async (s) => {
+                await window.coeur.modifierSeance(saisie, s);
+                terminer();
+                notifier("Séance modifiée");
+              }}
+            />
+          )}
+        </Panneau>
       )}
       {seances?.length === 0 && saisie === undefined && <p>Aucune séance pour le moment.</p>}
-      <EvolutionEva seances={seances ?? []} />
+      <CourbeEva seances={seances ?? []} />
       {parAnnee(seances ?? []).map(([annee, deLAnnee]) => (
         <details className="carte annee" key={annee} open={annee === aujourdhui().slice(0, 4)}>
           <summary>
