@@ -71,12 +71,53 @@ test("les règles de la facture s'appliquent : informations professionnelles, s�
   expect(vide.listerFactures()).toEqual([]);
 });
 
-test("réservé au titulaire, comme le règlement", () => {
-  const { coeur, seance } = cabinet();
-  const id = seance().id;
+test("un remplaçant facture et encaisse ses propres séances, pas celles des autres", () => {
+  const { coeur, patientId, seance } = cabinet();
+  const duTitulaire = seance().id;
   const remplacant = coeur.creerCompte("Sacha Petit", "5678");
   coeur.deconnecter();
   coeur.deverrouiller("5678", remplacant.id);
+  const sienne = coeur.creerSeance(patientId, { date: "2026-12-14", motif: "Suivi" }).id;
 
-  expect(() => coeur.facturerEtEncaisser(id, "cheque")).toThrow();
+  expect(() => coeur.facturerEtEncaisser(duTitulaire, "cheque")).toThrow("Un remplaçant ne facture que ses propres séances.");
+  const facture = coeur.facturerEtEncaisser(sienne, "especes");
+
+  expect(facture.remplacant).toBe("Sacha Petit");
+  expect(facture.reglement).toEqual({ date: "2026-12-14", mode: "especes" });
+});
+
+test("le règlement se note dès l'émission, avec le mode choisi, ou reste en attente", () => {
+  const { coeur, seance } = cabinet();
+
+  const reglee = coeur.emettreFacture(seance().id, { montantCentimes: 6000, reglement: "carte" });
+  const attente = coeur.emettreFacture(seance().id, { montantCentimes: 6000, reglement: null });
+  const sans = coeur.emettreFacture(seance().id, { montantCentimes: 6000 });
+
+  expect(reglee.reglement).toEqual({ date: "2026-12-14", mode: "carte" });
+  expect(attente.reglement).toBeNull();
+  expect(sans.reglement).toBeNull();
+  expect(coeur.facturesEnAttente().map((f) => f.numero)).toEqual([sans.numero, attente.numero]);
+});
+
+test("un mode de règlement inconnu refuse l'émission : aucune facture, aucun numéro consommé", () => {
+  const { coeur, seance } = cabinet();
+  const id = seance().id;
+
+  expect(() => coeur.emettreFacture(id, { montantCentimes: 6000, reglement: "troc" as never })).toThrow("mode de règlement");
+
+  expect(coeur.listerFactures()).toEqual([]);
+  expect(coeur.emettreFacture(id, { montantCentimes: 6000 }).numero).toBe("2026-0001");
+});
+
+test("le règlement d'un remplaçant compte dans sa rétrocession", () => {
+  const { coeur, patientId } = cabinet();
+  const remplacant = coeur.creerCompte("Sacha Petit", "5678");
+  coeur.deconnecter();
+  coeur.deverrouiller("5678", remplacant.id);
+  const sienne = coeur.creerSeance(patientId, { date: "2026-12-14", motif: "Suivi" }).id;
+  coeur.emettreFacture(sienne, { montantCentimes: 6000, reglement: "virement" });
+  coeur.deconnecter();
+  coeur.deverrouiller("1234");
+
+  expect(coeur.retrocessions("2026-12")[0]).toMatchObject({ nom: "Sacha Petit", encaisseCentimes: 6000 });
 });

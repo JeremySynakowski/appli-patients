@@ -8,7 +8,6 @@ import { Onglets } from "./Composants";
 import { FormulairePraticien } from "./FormulairePraticien";
 import { Restauration } from "./Restauration";
 import { Sauvegarde } from "./Sauvegarde";
-import { TypesSeance } from "./TypesSeance";
 
 type Onglet = "cabinet" | "consultation" | "comptes" | "sauvegarde";
 
@@ -31,7 +30,6 @@ export function Reglages({ aller, apresSauvegarde }: { aller: Aller; apresSauveg
         {onglet === "cabinet" && <FormulairePraticien />}
         {onglet === "consultation" && (
           <>
-            <TypesSeance aller={aller} />
             <ChampsPersonnalises aller={aller} />
             <Appareils aller={aller} />
           </>

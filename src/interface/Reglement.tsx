@@ -1,7 +1,7 @@
 import { useNotifier } from "./Notifications";
 import { useState, type FormEvent } from "react";
 import type { Facture, ModeReglement } from "../coeur";
-import { aujourdhui, formaterJour, messageDe, modesDeReglement } from "./outils";
+import { aujourdhui, messageDe, modesDeReglement } from "./outils";
 
 /** Le paiement d'une facture : ce qui a été noté, ou de quoi le noter. */
 export function Reglement({ facture, apres }: { facture: Facture; apres(): void }) {
@@ -9,13 +9,8 @@ export function Reglement({ facture, apres }: { facture: Facture; apres(): void 
   const [echec, setEchec] = useState("");
   const { reglement } = facture;
 
-  if (reglement) {
-    return (
-      <p className="encadre non-imprime">
-        Réglée le {formaterJour(reglement.date)} · {modesDeReglement[reglement.mode]}
-      </p>
-    );
-  }
+  // Une facture réglée le dit sur la facture elle-même, pour tous les praticiens.
+  if (reglement) return null;
   if (facture.annule || facture.annuleePar) return null;
 
   async function enregistrer(evenement: FormEvent<HTMLFormElement>) {

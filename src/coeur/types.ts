@@ -229,6 +229,8 @@ export type SaisieFacture = Partial<Pick<Destinataire, "adresse" | "codePostal" 
   montantCentimes: number;
   /** La fiche d'un parent lié, à qui adresser la facture ; rien : le destinataire proposé. */
   destinataireId?: number;
+  /** Le mode de règlement, si la facture est réglée le jour même ; rien : en attente de règlement. */
+  reglement?: ModeReglement | null;
 };
 
 export interface Facture {
