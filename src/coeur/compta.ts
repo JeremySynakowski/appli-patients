@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
+import type { DatabaseSync } from "node:sqlite";
 import { estUneDate } from "./dates";
-import type { Compta, Compte, Facture, LigneCompta, ModeReglement } from "./types";
+import type { CoherenceSeances, Compta, Compte, Facture, LigneCompta, ModeReglement } from "./types";
 import { classeur, type Cellule } from "./xlsx";
 
 const libellesModes: Record<ModeReglement, string> = {
@@ -13,11 +14,16 @@ const libellesModes: Record<ModeReglement, string> = {
 interface Dependances {
   listerFactures(): Facture[];
   listerComptes(): Compte[];
+  /** Le tarif habituel du cabinet, pour une séance dont le type n'a pas de tarif. */
+  tarifCabinetCentimes(): number;
 }
+
+/** L'écart toléré entre le facturé et l'attendu, en pourcentage de l'attendu. */
+const toleranceCoherence = 5;
 
 const somme = (lignes: LigneCompta[]) => lignes.reduce((total, l) => total + l.montantCentimes, 0);
 
-export function gestionCompta({ listerFactures, listerComptes }: Dependances) {
+export function gestionCompta(base: DatabaseSync, { listerFactures, listerComptes, tarifCabinetCentimes }: Dependances) {
   /** Les comptes d'une période, et les règlements qui composent l'encaissé. */
   function calculer(du: string, au: string): { compta: Compta; reglees: LigneCompta[] } {
     if (!estUneDate(du) || !estUneDate(au) || du > au) throw new Error("La période n'est pas valide.");
@@ -55,6 +61,30 @@ export function gestionCompta({ listerFactures, listerComptes }: Dependances) {
     const parMode: Record<ModeReglement, number> = { especes: 0, cheque: 0, carte: 0, virement: 0 };
     for (const l of reglees) parMode[l.reglement!.mode] += l.montantCentimes;
 
+    // Les séances de la période, à comparer à ce qui a été facturé.
+    const tarifCabinet = tarifCabinetCentimes();
+    const seancesDeLaPeriode = base
+      .prepare(
+        `SELECT s.id, s.praticien_id AS praticienId, t.tarif_centimes AS tarifType
+         FROM seance s LEFT JOIN type_seance t ON t.id = s.type_id WHERE s.date >= ? AND s.date <= ?`,
+      )
+      .all(du, au) as unknown as Array<{ id: number; praticienId: number; tarifType: number | null }>;
+    const facturees = new Set(toutes.filter((f) => !f.annule && !f.annuleePar).map((f) => f.seanceId));
+    const attenduCentimes = seancesDeLaPeriode.reduce((t, s) => t + (s.tarifType ?? tarifCabinet), 0);
+    const ecartCentimes = somme(factures) - attenduCentimes;
+    const seances: CoherenceSeances = {
+      nombre: seancesDeLaPeriode.length,
+      sansFacture: seancesDeLaPeriode.filter((s) => !facturees.has(s.id)).length,
+      attenduCentimes,
+      ecartCentimes,
+      etat:
+        Math.abs(ecartCentimes) * 100 <= attenduCentimes * toleranceCoherence
+          ? "coherent"
+          : ecartCentimes < 0
+            ? "moins_facture"
+            : "plus_facture",
+    };
+
     const parPraticien = comptes
       .map((compte) => {
         const siennes = factures.filter((l) => l.praticienId === compte.id);
@@ -64,16 +94,18 @@ export function gestionCompta({ listerFactures, listerComptes }: Dependances) {
           nombreFactures: siennes.length,
           factureCentimes: somme(siennes),
           encaisseCentimes: somme(reglees.filter((l) => l.praticienId === compte.id)),
+          nombreSeances: seancesDeLaPeriode.filter((s) => s.praticienId === compte.id).length,
           actif: compte.actif,
         };
       })
       // Un ancien remplaçant n'apparaît que sur les périodes où il a compté.
-      .filter((p) => p.actif || p.nombreFactures > 0 || p.encaisseCentimes > 0)
+      .filter((p) => p.actif || p.nombreFactures > 0 || p.encaisseCentimes > 0 || p.nombreSeances > 0)
       .map(({ actif: _, ...p }) => p);
 
     return {
       compta: {
         totalFactureCentimes: somme(factures),
+        seances,
         factures,
         encaisse: { totalCentimes: somme(reglees), parMode },
         enAttente,
@@ -101,7 +133,11 @@ export function gestionCompta({ listerFactures, listerComptes }: Dependances) {
           lignes: [
             ["Du", jour(du)],
             ["Au", jour(au)],
+            ["Nombre de séances", compta.seances.nombre],
+            ["Séances sans facture", compta.seances.sansFacture],
             ["Total facturé", euros(compta.totalFactureCentimes)],
+            ["Facturé attendu pour ces séances", euros(compta.seances.attenduCentimes)],
+            ["Écart facturé − attendu", euros(compta.seances.ecartCentimes)],
             ["Total encaissé", euros(compta.encaisse.totalCentimes)],
             ...Object.entries(libellesModes).map(([mode, libelle]) => [
               `Encaissé : ${libelle}`,
@@ -109,9 +145,10 @@ export function gestionCompta({ listerFactures, listerComptes }: Dependances) {
             ]),
             ["En attente de règlement", euros(compta.totalEnAttenteCentimes)],
             [],
-            ["Praticien", "Factures", "Facturé", "Encaissé"],
+            ["Praticien", "Séances", "Factures", "Facturé", "Encaissé"],
             ...compta.parPraticien.map((p) => [
               p.nom,
+              p.nombreSeances,
               p.nombreFactures,
               euros(p.factureCentimes),
               euros(p.encaisseCentimes),

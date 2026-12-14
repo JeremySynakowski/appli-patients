@@ -126,8 +126,8 @@ test("le détail par praticien couvre le titulaire et chaque remplaçant", () =>
   const compta = coeur.compta("2026-12-01", "2026-12-31");
 
   expect(compta.parPraticien).toEqual([
-    { praticienId: 1, nom: "Dominique Exemple", nombreFactures: 1, factureCentimes: 6000, encaisseCentimes: 0 },
-    { praticienId: sacha.id, nom: "Sacha Fictif", nombreFactures: 1, factureCentimes: 5500, encaisseCentimes: 5500 },
+    { praticienId: 1, nom: "Dominique Exemple", nombreFactures: 1, factureCentimes: 6000, encaisseCentimes: 0, nombreSeances: 0 },
+    { praticienId: sacha.id, nom: "Sacha Fictif", nombreFactures: 1, factureCentimes: 5500, encaisseCentimes: 5500, nombreSeances: 1 },
     expect.objectContaining({ nom: "Maé Inventée", nombreFactures: 0, factureCentimes: 0, encaisseCentimes: 0 }),
   ]);
   expect(compta.factures.map((f) => f.praticienNom)).toEqual(["Sacha Fictif", "Dominique Exemple"]);
@@ -218,4 +218,44 @@ test("un export impossible à écrire le dit", () => {
     "Le fichier n'a pas pu être écrit.",
   );
   expect(() => coeur.exporterCompta("2026-11-01", "2026-11-30", join(dossier, "cabinet.db"))).toThrow(".xlsx");
+});
+
+test("les séances de la période sont comptées et comparées au facturé", () => {
+  const { coeur, patientId } = cabinet();
+  const seances = ["2026-11-10", "2026-11-12", "2026-11-14", "2026-10-30"].map(
+    (date) => coeur.creerSeance(patientId, { date, motif: "Suivi" }),
+  );
+  coeur.emettreFacture(seances[0]!.id, { montantCentimes: 6000 });
+  coeur.emettreFacture(seances[1]!.id, { montantCentimes: 6000 });
+
+  const novembre = coeur.compta("2026-11-01", "2026-11-30").seances;
+
+  // Trois séances en novembre à 60 € : 180 € attendus, 120 € facturés, une séance sans facture.
+  expect(novembre).toEqual({ nombre: 3, sansFacture: 1, attenduCentimes: 18000, ecartCentimes: -6000, etat: "moins_facture" });
+  expect(coeur.compta("2026-11-01", "2026-11-30").parPraticien[0]).toMatchObject({ nombreSeances: 3 });
+});
+
+test("le facturé est cohérent avec les séances à 5 % près, sinon plus ou moins facturé", () => {
+  const { coeur, patientId } = cabinet();
+  const a = coeur.creerSeance(patientId, { date: "2026-11-10", motif: "Suivi" });
+  const b = coeur.creerSeance(patientId, { date: "2026-11-11", motif: "Suivi" });
+  coeur.emettreFacture(a.id, { montantCentimes: 6000 });
+  coeur.emettreFacture(b.id, { montantCentimes: 6000 });
+  expect(coeur.compta("2026-11-01", "2026-11-30").seances).toMatchObject({ etat: "coherent", ecartCentimes: 0, sansFacture: 0 });
+
+  const c = coeur.creerSeance(patientId, { date: "2026-11-20", motif: "Suivi" });
+  coeur.emettreFacture(c.id, { montantCentimes: 9000 });
+  expect(coeur.compta("2026-11-01", "2026-11-30").seances).toMatchObject({ nombre: 3, etat: "plus_facture", ecartCentimes: 3000 });
+
+  // Sans séance ni facture, rien à signaler.
+  expect(coeur.compta("2027-03-01", "2027-03-31").seances).toMatchObject({ nombre: 0, etat: "coherent" });
+});
+
+test("une facture annulée ne compte plus : sa séance redevient sans facture", () => {
+  const { coeur, patientId } = cabinet();
+  const seance = coeur.creerSeance(patientId, { date: "2026-11-10", motif: "Suivi" });
+  const facture = coeur.emettreFacture(seance.id, { montantCentimes: 6000 });
+  coeur.annulerFacture(facture.id);
+
+  expect(coeur.compta("2026-11-01", "2026-11-30").seances).toMatchObject({ nombre: 1, sansFacture: 1, etat: "moins_facture" });
 });

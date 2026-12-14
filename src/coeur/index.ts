@@ -85,7 +85,11 @@ export function ouvrirCoeur({
     parentsDe: liens.parentsDe,
   });
   const reglements = gestionReglements(base, horloge, factures);
-  const compta = gestionCompta({ listerFactures: factures.listerFactures, listerComptes: comptes.lister });
+  const compta = gestionCompta(base, {
+    listerFactures: factures.listerFactures,
+    listerComptes: comptes.lister,
+    tarifCabinetCentimes: () => praticien.lirePraticien().tarifCentimes,
+  });
   const compteRendu = gestionCompteRendu({
     lireType: typesSeance.lire,
     lirePatient: patients.lirePatient,

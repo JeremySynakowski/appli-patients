@@ -273,6 +273,8 @@ export interface LigneCompta {
 /** Les comptes d'une période. Les factures annulées ne comptent dans aucun total. */
 export interface Compta {
   totalFactureCentimes: number;
+  /** Les séances de la période et ce qu'elles auraient dû rapporter, comparés au total facturé. */
+  seances: CoherenceSeances;
   /** Les factures émises sur la période, de la plus ancienne à la plus récente. */
   factures: LigneCompta[];
   /** Les règlements reçus sur la période, quelle que soit la date de la facture. */
@@ -288,7 +290,22 @@ export interface Compta {
     nombreFactures: number;
     factureCentimes: number;
     encaisseCentimes: number;
+    nombreSeances: number;
   }>;
+}
+
+/**
+ * Le nombre de séances d'une période face au total facturé. Le montant attendu est celui du tarif proposé de
+ * chaque séance (son type, sinon le tarif du cabinet). Au-delà de 5 % d'écart, ce n'est plus cohérent.
+ */
+export interface CoherenceSeances {
+  nombre: number;
+  /** Les séances de la période sans facture en vigueur, quelle que soit la date de la facture. */
+  sansFacture: number;
+  attenduCentimes: number;
+  /** Le facturé moins l'attendu : négatif quand il manque de l'argent. */
+  ecartCentimes: number;
+  etat: "coherent" | "moins_facture" | "plus_facture";
 }
 
 /** La facture en vigueur d'une séance. */
