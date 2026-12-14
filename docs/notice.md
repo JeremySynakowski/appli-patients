@@ -169,7 +169,9 @@ Dans le modèle :
 
 Chaque changement s'enregistre aussitôt. « Annuler le dernier changement » défait le dernier geste, puis l'avant-dernier, etc. (annuler un ajout masque le champ). « Terminer » revient à la fiche, qui reflète vos changements. Un remplaçant ne voit pas « Personnaliser » : il remplit les champs, il ne les définit pas. Le nom, le prénom, la date de naissance, les coordonnées et les antécédents ne se modifient pas.
 
-## 13. Fréquentation à l'accueil
+## 13. L'accueil et la fréquentation
+
+L'« Accueil » donne l'état du cabinet d'un coup d'œil. En haut, des tuiles : « Séances ce mois-ci » (avec le mois dernier), « Encaissé ce mois-ci », « Factures en attente » et « Alertes actives ». En dessous : « Derniers patients vus » (un clic ouvre la fiche), « Alertes à ne pas oublier » (les alertes de bilan non levées, avec le patient) et « À relancer », les plus anciennes factures en attente. Les boutons « Nouveau patient » et « Voir les patients » sont à portée de clic. Un remplaçant ne voit que ses propres séances et patients, sans encaissement ni factures.
 
 L'« Accueil » affiche la carte « Fréquentation » : les « Séances du mois dernier », avec l'écart par rapport au même mois de l'année précédente, puis la courbe « Séances par mois » de l'année en cours. Sous « Comparer avec », cochez une ou plusieurs années passées pour les tracer en même temps ; « Voir les chiffres » donne le détail mois par mois. Ce sont des nombres de séances, jamais des montants.
 

@@ -1019,10 +1019,27 @@ label.case {
 
 .comparaison {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-  padding: 4px 12px 8px;
+  margin: 0 0 8px;
+  padding: 0;
   border: 0;
+}
+
+.comparaison legend {
+  float: left;
+  margin-right: 16px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.comparaison label {
+  flex-direction: row;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .repartition {
@@ -1324,4 +1341,51 @@ label.case {
 .apercu textarea {
   display: block;
   margin-top: 4px;
+}
+
+/* Accueil */
+.rangee-accueil {
+  margin: 16px 0;
+}
+
+.grille-accueil {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.grille-accueil .section {
+  margin: 0;
+}
+
+.liste-accueil {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liste-accueil li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--peche);
+}
+
+.liste-accueil li > span {
+  text-align: right;
+}
+
+.liste-accueil .lien {
+  text-align: left;
+}
+
+.liste-accueil li:last-child {
+  border-bottom: 0;
+}
+
+.grille-accueil .pleine-largeur {
+  grid-column: 1 / -1;
 }
