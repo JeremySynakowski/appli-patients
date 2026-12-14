@@ -193,6 +193,8 @@ Sur une séance pas encore facturée, « Facturer et encaisser » (réservé au 
 
 ## 16. Menu latéral et patients récents
 
+**Recherche au clavier (Ctrl + K)** : depuis n'importe quel écran, `Ctrl + K` ouvre une fenêtre de recherche. Tapez quelques lettres : elle propose des patients, des factures (titulaire seulement : par numéro ou destinataire) et des actions (« Nouveau patient », « Comptabilité », « Personnaliser la fiche patient »…). Les flèches ↑ ↓ choisissent, « Entrée » ouvre, « Échap » (ou `Ctrl + K` de nouveau) ferme.
+
 Le menu à gauche reste affiché pendant que vous faites défiler la page. En haut, « Rechercher un patient » : dès les premières lettres du nom ou du prénom, les patients trouvés s'affichent dessous ; un clic ouvre la fiche. La touche Entrée ouvre la fiche s'il n'y a qu'un résultat ; sinon elle ouvre la liste « Patients », filtrée par votre recherche (« Effacer la recherche » la retire). C'est la seule recherche de patient de l'application. Quand la recherche est vide, les « Patients récents » montrent les 5 derniers patients ouverts, le plus récent en premier, en un clic. Cette liste est propre à la session : elle est vidée à la déconnexion, pour que le remplaçant suivant ne voie pas les patients du précédent.
 
 Viennent ensuite « Accueil », « Nouveau patient », « Patients » (avec le nombre de patients non archivés), « Factures », « Comptabilité », « Statistiques » et « Configuration ». « Factures », « Comptabilité » et « Configuration » sont réservées au titulaire : un remplaçant ne les voit pas. Il n'y a qu'une fiche ouverte à la fois.
