@@ -2,8 +2,6 @@ import { useRef, useState, type Dispatch, type FormEvent, type SetStateAction } 
 import type { Champ, ModeReglement, SaisieSeance, Seance, TypeSeance } from "../coeur/types";
 import type { Aller } from "./App";
 import { Panneau } from "./Composants";
-import { CourbeEva } from "./CourbeEva";
-import { EchelleEva } from "./EchelleEva";
 import { useNotifier } from "./Notifications";
 import { aujourdhui, formaterJour, messageDe, modesDeReglement, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur, lireSaisie, SaisieChamps } from "./Personnalises";
@@ -84,8 +82,6 @@ function FormulaireSeance({
     const saisie = {
       ...valeurs,
       typeId: nombre(valeurs.typeId),
-      evaAvant: nombre(valeurs.evaAvant),
-      evaApres: nombre(valeurs.evaApres),
       importante: "importante" in valeurs,
       personnalises: lireSaisie(duType, formulaire),
     } as unknown as SaisieSeance;
@@ -139,8 +135,6 @@ function FormulaireSeance({
           Motif *
           <input name="motif" required autoFocus defaultValue={seance?.motif ?? ""} />
         </label>
-        <EchelleEva nom="evaAvant" libelle="Douleur avant (EVA)" defaut={seance?.evaAvant ?? null} />
-        <EchelleEva nom="evaApres" libelle="Douleur après (EVA)" defaut={seance?.evaApres ?? null} />
         <label className="case large">
           <input name="importante" type="checkbox" defaultChecked={seance?.importante} />
           Séance importante
@@ -188,8 +182,6 @@ function FormulaireSeance({
     </form>
   );
 }
-
-const eva = (valeur: number | null) => (valeur === null ? "—" : `${valeur}/10`);
 
 /** La séance en cours de saisie : "nouvelle", l'identifiant d'une séance, ou aucune. */
 export type Saisie = "nouvelle" | number | undefined;
@@ -296,11 +288,6 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
           <p>
             <strong>Séance gratuite</strong>
             {seance.motifGratuite && <> : {seance.motifGratuite}</>}
-          </p>
-        )}
-        {(seance.evaAvant !== null || seance.evaApres !== null) && (
-          <p>
-            EVA avant : {eva(seance.evaAvant)} · après : {eva(seance.evaApres)}
           </p>
         )}
         {champsVisibles(champs, seance.typeId)
@@ -442,7 +429,6 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
         </Panneau>
       )}
       {seances?.length === 0 && saisie === undefined && <p>Aucune séance pour le moment.</p>}
-      <CourbeEva seances={seances ?? []} />
       {parAnnee(seances ?? []).map(([annee, deLAnnee]) => (
         <details className="carte annee" key={annee} open={annee === aujourdhui().slice(0, 4)}>
           <summary>

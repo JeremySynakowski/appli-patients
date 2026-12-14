@@ -363,7 +363,7 @@ export function Personnaliser({
         <p className="discrete">
           {choisie === null
             ? "Nom, prénom, naissance, coordonnées, profession et antécédents : toujours présents, ils ne se personnalisent pas."
-            : "Date, motif, type, EVA et compte rendu : toujours présents. Les champs ci-dessous s'y ajoutent."}
+            : "Date, motif, type et compte rendu : toujours présents. Les champs ci-dessous s'y ajoutent."}
         </p>
       </section>
       <section className="carte section">

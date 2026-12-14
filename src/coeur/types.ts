@@ -119,9 +119,6 @@ export interface Seance {
   typeNom: string;
   /** HH:MM, ou vide. */
   heure: string;
-  /** Douleur de 0 à 10 sur l'échelle visuelle analogique, ou rien. */
-  evaAvant: number | null;
-  evaApres: number | null;
   importante: boolean;
   /** Une séance gratuite ne se facture pas et ne compte pas en comptabilité. */
   gratuite: boolean;
@@ -133,7 +130,7 @@ export interface Seance {
 
 export type SaisieSeance = Pick<Seance, "date" | "motif"> &
   Partial<
-    Pick<Seance, "compteRendu" | "typeId" | "heure" | "evaAvant" | "evaApres" | "importante" | "personnalises">
+    Pick<Seance, "compteRendu" | "typeId" | "heure" | "importante" | "personnalises">
   >;
 
 /** Un appareil des antécédents. Il se masque, il ne se supprime pas : des fiches l'ont coché. */
