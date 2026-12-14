@@ -4,6 +4,7 @@ import { gestionChamps } from "./champs";
 import { gestionCompta } from "./compta";
 import { gestionComptes } from "./comptes";
 import { gestionFactures } from "./factures";
+import { gestionFrequentation } from "./frequentation";
 import { migrations as migrationsDuProduit } from "./migrations";
 import { gestionPatients } from "./patients";
 import { gestionPraticien } from "./praticien";
@@ -73,6 +74,10 @@ export function ouvrirCoeur({
   });
   const reglements = gestionReglements(base, horloge, factures);
   const compta = gestionCompta({ listerFactures: factures.listerFactures, listerComptes: comptes.lister });
+  const frequentation = gestionFrequentation(base, horloge, {
+    lireCompte: comptes.lire,
+    compteConnecte: acces.compte,
+  });
   const { archiverPatient, reactiverPatient, supprimerPatient, ...fiches } = patients;
   const retraits = { archiverPatient, reactiverPatient, supprimerPatient };
   // Ouvertes aux remplaçants pour leurs propres séances : le droit est vérifié dans les factures.
@@ -88,6 +93,8 @@ export function ouvrirCoeur({
     ...proteger(operationsSeances, acces.exigerOuvert),
     ...proteger({ listerTypesSeance: typesSeance.lister, listerChamps: champs.lister }, acces.exigerOuvert),
     ...proteger(facturation, acces.exigerOuvert),
+    // Ouverte aux remplaçants, qui ne voient que leurs séances : le droit est vérifié dans le calcul.
+    ...proteger(frequentation, acces.exigerOuvert),
     // Le reste est réservé au titulaire.
     ...proteger(retraits, acces.exigerAdmin),
     ...proteger(praticien, acces.exigerAdmin),

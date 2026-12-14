@@ -545,3 +545,26 @@ label.case {
     border: 0;
   }
 }
+
+.chiffre {
+  margin: 0;
+  font-family: var(--titres);
+  font-size: 2.5rem;
+  color: var(--vert);
+}
+
+.legende {
+  display: flex;
+  gap: 16px;
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.comparaison {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 4px 12px 8px;
+  border: 0;
+}

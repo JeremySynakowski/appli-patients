@@ -1,4 +1,5 @@
 import type { Aller } from "./App";
+import { Frequentation } from "./Frequentation";
 import { formaterInstant, useDonnee } from "./outils";
 
 export function Accueil({ aller }: { aller: Aller }) {
@@ -26,6 +27,7 @@ export function Accueil({ aller }: { aller: Aller }) {
           </p>
         </section>
       )}
+      <Frequentation />
     </>
   );
 }
