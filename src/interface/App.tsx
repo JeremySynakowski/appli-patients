@@ -2,8 +2,10 @@ import { useState } from "react";
 import logo from "../../assets/logo.webp";
 import { Accueil } from "./Accueil";
 import { AlerteSauvegarde } from "./AlerteSauvegarde";
+import { Bordereau } from "./Bordereau";
 import { Compta } from "./Compta";
 import { PageStatistiques } from "./PageStatistiques";
+import { Remises } from "./Remises";
 import { Facturer } from "./Facturer";
 import { FichePatient } from "./FichePatient";
 import { FormulairePatient } from "./FormulairePatient";
@@ -24,6 +26,8 @@ export type Page =
   | { nom: "factures" }
   | { nom: "compta" }
   | { nom: "statistiques" }
+  | { nom: "remises" }
+  | { nom: "remise"; id: number }
   | { nom: "facture"; id: number }
   | { nom: "facturer"; seanceId: number; patientId: number };
 
@@ -43,11 +47,13 @@ export function App() {
   const [sauvegardes, setSauvegardes] = useState(0);
   const { compte, estAdmin, deconnecter } = useSession();
   const rubrique =
-    page.nom === "accueil" || page.nom === "compta" || page.nom === "statistiques" || page.nom === "reglages"
-      ? page.nom
-      : estAdmin && ["factures", "facture", "facturer"].includes(page.nom)
-        ? "factures"
-        : "patients";
+    page.nom === "remises" || page.nom === "remise"
+      ? "compta"
+      : page.nom === "accueil" || page.nom === "compta" || page.nom === "statistiques" || page.nom === "reglages"
+        ? page.nom
+        : estAdmin && ["factures", "facture", "facturer"].includes(page.nom)
+          ? "factures"
+          : "patients";
 
   return (
     <div className="application">
@@ -84,6 +90,8 @@ export function App() {
         {page.nom === "factures" && <ListeFactures aller={aller} />}
         {page.nom === "compta" && <Compta aller={aller} />}
         {page.nom === "statistiques" && <PageStatistiques />}
+        {page.nom === "remises" && <Remises aller={aller} />}
+        {page.nom === "remise" && <Bordereau key={page.id} id={page.id} aller={aller} />}
         {page.nom === "facture" && <VueFacture key={page.id} id={page.id} aller={aller} />}
         {page.nom === "facturer" && (
           <Facturer key={page.seanceId} seanceId={page.seanceId} patientId={page.patientId} aller={aller} />

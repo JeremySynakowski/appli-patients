@@ -10,6 +10,7 @@ import { gestionPatients } from "./patients";
 import { gestionPraticien } from "./praticien";
 import { gestionReglages } from "./reglages";
 import { gestionReglements } from "./reglements";
+import { gestionRemises } from "./remises";
 import { gestionRetrocessions } from "./retrocessions";
 import { restaurer } from "./restauration";
 import { gestionSauvegarde, type Coffre } from "./sauvegarde";
@@ -76,6 +77,7 @@ export function ouvrirCoeur({
   });
   const reglements = gestionReglements(base, horloge, factures);
   const compta = gestionCompta({ listerFactures: factures.listerFactures, listerComptes: comptes.lister });
+  const remises = gestionRemises(base, horloge);
   const retrocessions = gestionRetrocessions(base, {
     compta: compta.compta,
     listerComptes: comptes.lister,
@@ -115,6 +117,7 @@ export function ouvrirCoeur({
     ...proteger(reglements, acces.exigerAdmin),
     ...proteger(compta, acces.exigerAdmin),
     ...proteger(retrocessions, acces.exigerAdmin),
+    ...proteger(remises, acces.exigerAdmin),
     ...proteger(sauvegarde, acces.exigerAdmin),
     ...proteger(comptes.administration, acces.exigerAdmin),
     ...proteger(typesSeance.administration, acces.exigerAdmin),

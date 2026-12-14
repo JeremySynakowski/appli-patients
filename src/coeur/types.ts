@@ -301,3 +301,25 @@ export interface Retrocession {
   encaisseCentimes: number;
   retrocessionCentimes: number;
 }
+
+/** Un chèque ou des espèces reçus, à porter à la banque. */
+export interface LigneRemise {
+  factureId: number;
+  numero: string;
+  patient: string;
+  /** La date du règlement, AAAA-MM-JJ. */
+  date: string;
+  mode: "cheque" | "especes";
+  montantCentimes: number;
+}
+
+export interface Remise {
+  id: number;
+  /** AAAA-MM-JJ. */
+  date: string;
+  lignes: LigneRemise[];
+  nombreCheques: number;
+  chequesCentimes: number;
+  especesCentimes: number;
+  totalCentimes: number;
+}

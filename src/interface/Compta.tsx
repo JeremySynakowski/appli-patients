@@ -80,9 +80,14 @@ export function Compta({ aller }: { aller: Aller }) {
     <>
       <div className="titre">
         <h1>Compta</h1>
-        <button className="principal" onClick={exporter} disabled={!compta || Boolean(erreur)}>
-          Exporter en Excel
-        </button>
+        <div className="actions">
+          <button className="principal" onClick={exporter} disabled={!compta || Boolean(erreur)}>
+            Exporter en Excel
+          </button>
+          <button className="secondaire" onClick={() => aller({ nom: "remises" })}>
+            Remises en banque
+          </button>
+        </div>
       </div>
       <div className="actions periodes">
         {raccourcis.map(([nom]) => (
