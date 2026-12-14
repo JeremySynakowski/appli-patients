@@ -161,8 +161,10 @@ export function gestionPatients(base: DatabaseSync, horloge: () => Date, personn
     },
 
     modifierPatient(id: number, saisie: SaisiePatient): Patient {
-      const { personnalises: actuelles } = lirePatient(id);
-      const fiche = normaliser(saisie);
+      const actuelle = lirePatient(id);
+      const { personnalises: actuelles } = actuelle;
+      // Un champ absent de la saisie garde sa valeur : l'écran ne propose plus les anciens antécédents en texte libre.
+      const fiche = normaliser({ ...Object.fromEntries(champs.map((c) => [c, actuelle[c]])), ...saisie } as SaisiePatient);
       personnalises.enregistrer("patient", null, saisie.personnalises ?? {}, actuelles, () => {
         base
           .prepare(`UPDATE patient SET ${champs.map((c) => `${colonnes[c]} = ?`).join(", ")} WHERE id = ?`)

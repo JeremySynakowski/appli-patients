@@ -2,7 +2,7 @@ import { useNotifier } from "./Notifications";
 import { useState, type FormEvent } from "react";
 import type { ChampsPatient, Patient, SaisiePatient } from "../coeur/types";
 import type { Aller } from "./App";
-import { antecedents, formaterJour, messageDe, sexes, useDonnee } from "./outils";
+import { formaterJour, messageDe, sexes, useDonnee } from "./outils";
 import { lireAntecedentsAppareils, SaisieAntecedentsAppareils } from "./AntecedentsAppareils";
 import { champsVisibles, lireSaisie, SaisieChamps } from "./Personnalises";
 
@@ -100,16 +100,7 @@ export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) 
           {champ("email", "E-mail", "email")}
         </fieldset>
         <fieldset>
-          <legend>Antécédents</legend>
-          {antecedents.map(([nom, libelle]) => (
-            <label className="large" key={nom}>
-              {libelle}
-              <textarea name={nom} rows={3} defaultValue={patient?.[nom] ?? ""} />
-            </label>
-          ))}
-        </fieldset>
-        <fieldset>
-          <legend>Antécédents par appareil</legend>
+          <legend>Antécédents médicaux</legend>
           <SaisieAntecedentsAppareils appareils={appareils} />
         </fieldset>
 

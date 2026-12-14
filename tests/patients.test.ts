@@ -160,3 +160,12 @@ test("un sexe inconnu est refusé", () => {
 
   expect(() => coeurNeuf().creerPatient(saisie)).toThrow("Le sexe n'est pas valide.");
 });
+
+test("modifier une fiche sans les anciens antécédents en texte libre les conserve", () => {
+  const coeur = coeurNeuf();
+  const { id } = coeur.creerPatient({ nom: "Durand", prenom: "Camille", antecedentsMedicaux: "Asthme", traitements: "Aucun" });
+
+  const modifie = coeur.modifierPatient(id, { nom: "Durand", prenom: "Camille", ville: "Lyon" });
+
+  expect(modifie).toMatchObject({ ville: "Lyon", antecedentsMedicaux: "Asthme", traitements: "Aucun" });
+});

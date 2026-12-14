@@ -51,7 +51,7 @@ export function Palette({ aller, fermer }: { aller: Aller; fermer: () => void })
             () => aller({ nom: "personnaliser", cible: null, retour: { nom: "accueil" } }),
           ],
           [
-            "Personnaliser les antécédents par appareil",
+            "Personnaliser les antécédents médicaux",
             () => aller({ nom: "personnaliser", cible: "appareils", retour: { nom: "accueil" } }),
           ],
         ] as Array<[string, () => void]>)

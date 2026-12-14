@@ -146,13 +146,13 @@ Dans « Comptabilité », « Remises en banque » liste les « Chèques et espè
 
 Sur la fiche d'un patient, l'onglet « Séances » garde l'historique. « Nouvelle séance » (en haut de la fiche) ouvre un panneau à droite : la fiche reste visible dessous. « Modifier » sur une séance ouvre le même panneau. Seuls la date et le motif sont obligatoires. Vous pouvez aussi noter l'« Heure », la « Douleur avant (EVA) » et la « Douleur après (EVA) » en cliquant une valeur de 0 à 10 (« Effacer » la retire), et cocher « Séance importante » : la séance ressort alors dans l'historique. **Ctrl + Entrée** enregistre sans quitter le clavier. « Annuler », la croix ou la touche Échap ferment le panneau ; si vous avez déjà saisi quelque chose, l'application demande confirmation avant de l'abandonner. Dès qu'une EVA est notée, l'onglet montre l'« Évolution de la douleur (EVA) » en courbe : une ligne « Avant », une ligne « Après ».
 
-### Antécédents par appareil
+### Antécédents médicaux
 
 À quoi ça sert : noter, une fois pour toutes, les appareils qui posent question chez un patient.
 
-Dans « Nouveau patient » ou « Modifier la fiche », la section « Antécédents par appareil » liste les appareils (cardio-vasculaire, pulmonaire, digestif, urinaire, gynécologique, ORL, neurologique, ostéo-articulaire, endocrinien, sommeil et psychisme). Cochez ceux qui sont concernés et ajoutez un « Commentaire » si besoin ; un commentaire seul coche l'appareil. Sur la fiche, onglet « Résumé », les appareils cochés apparaissent avec leur commentaire, sous les antécédents. Tout praticien peut les renseigner.
+Dans « Nouveau patient » ou « Modifier la fiche », la section « Antécédents médicaux » liste les appareils (cardio-vasculaire, pulmonaire, digestif, urinaire, gynécologique, ORL, neurologique, ostéo-articulaire, endocrinien, sommeil et psychisme). Cochez ceux qui sont concernés et ajoutez un « Commentaire » si besoin ; un commentaire seul coche l'appareil. Sur la fiche, onglet « Résumé », les appareils cochés apparaissent avec leur commentaire, dans la section « Antécédents médicaux ». Tout praticien peut les renseigner.
 
-La liste des appareils se personnalise comme les champs (section 12) : Configuration → « Antécédents par appareil ». Ajouter à une place, renommer, glisser ou ↑ ↓, « Masquer » / « Réafficher ». Chaque appareil indique sur combien de fiches il est coché, pour décider de ceux que l'on masque. Masquer ne supprime rien : ce qui a été noté reste.
+La liste des appareils se personnalise comme les champs (section 12) : Configuration → « Antécédents médicaux ». Ajouter à une place, renommer, glisser ou ↑ ↓, « Masquer » / « Réafficher ». Chaque appareil indique sur combien de fiches il est coché, pour décider de ceux que l'on masque. Masquer ne supprime rien : ce qui a été noté reste.
 
 Les anciens bilans par appareil des séances ont été repris : pour chaque appareil, la dernière note « À noter » est devenue l'antécédent du patient. Les alertes n'existent plus.
 
