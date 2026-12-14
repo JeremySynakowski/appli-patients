@@ -15,16 +15,25 @@ body {
   margin: 0;
 }
 
+:root {
+  --menu: 236px;
+  --rayon: 8px;
+  --gris: #5f564e;
+}
+
 .application {
   display: grid;
-  grid-template: "entete entete" auto "menu contenu" 1fr / 220px 1fr;
+  grid-template: "entete entete" auto "menu contenu" 1fr / var(--menu) 1fr;
   min-height: 100vh;
+  /* Le menu vert va jusqu'en bas, même sur une page courte. */
+  background: linear-gradient(90deg, var(--vert) 0 var(--menu), var(--creme) var(--menu));
 }
 
 header {
   grid-area: entete;
-  padding: 12px 24px;
+  padding: 8px 24px;
   border-bottom: 1px solid var(--peche);
+  background: var(--creme);
 }
 
 header {
@@ -38,8 +47,27 @@ header img {
 }
 .session {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 16px;
+}
+.compte-nom {
+  font-weight: 600;
+}
+.discret {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--peche);
+  border-radius: var(--rayon);
+  background: transparent;
+  color: var(--vert);
+}
+.discret:hover {
+  background: var(--jaune);
+}
+.icone {
+  flex-shrink: 0;
 }
 .compte {
   margin-bottom: 12px;
@@ -64,12 +92,23 @@ nav {
 }
 
 .menu-recherche {
+  position: relative;
   padding: 16px 16px 0;
+}
+
+.menu-recherche > .icone {
+  position: absolute;
+  top: 26px;
+  left: 28px;
+  color: #7a6f66;
+  pointer-events: none;
 }
 
 .menu-recherche input {
   width: 100%;
   box-sizing: border-box;
+  padding: 8px 8px 8px 32px;
+  font-size: 0.9rem;
 }
 
 .menu-recherche ul {
@@ -101,7 +140,9 @@ nav ul {
 
 nav button,
 nav span {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   box-sizing: border-box;
   padding: 12px 24px;
@@ -123,21 +164,58 @@ nav span[aria-disabled="true"] {
   opacity: 0.65;
 }
 
+/* Le libellé d'une rubrique n'est pas une rubrique : pas de rembourrage de plus. */
+nav .menu-libelle {
+  display: inline;
+  width: auto;
+  padding: 0;
+  border: 0;
+}
+
+nav button:hover {
+  background: rgb(255 250 245 / 8%);
+}
+
 nav small {
-  margin-left: 6px;
+  margin-left: auto;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgb(255 250 245 / 16%);
+  font-size: 0.8rem;
+}
+
+.menu-recherche button {
+  display: block;
 }
 
 main {
   grid-area: contenu;
-  padding: 32px 40px;
+  padding: 28px 40px 64px;
+  min-width: 0;
+}
+
+/* Une seule largeur pour tous les écrans : les bords s'alignent d'une page à l'autre. */
+.contenu {
+  max-width: 1040px;
+  margin: 0 auto;
 }
 
 h1 {
   margin-top: 0;
   font-family: var(--titres);
   font-weight: 400;
-  font-size: 2.5rem;
+  font-size: 2.1rem;
   color: var(--ocre);
+}
+
+:focus-visible {
+  outline: 2px solid var(--vert);
+  outline-offset: 2px;
+}
+
+nav :focus-visible {
+  outline-color: var(--creme);
+  outline-offset: -2px;
 }
 
 .encadre {
@@ -168,10 +246,39 @@ button {
 }
 
 .principal,
-.secondaire {
-  padding: 10px 20px;
-  border: 2px solid var(--vert);
-  border-radius: 6px;
+.secondaire,
+.danger {
+  padding: 9px 18px;
+  border: 1.5px solid var(--vert);
+  border-radius: var(--rayon);
+}
+
+.principal:hover:not(:disabled) {
+  background: #1d3822;
+}
+
+.secondaire:hover {
+  background: var(--jaune);
+}
+
+/* Une action irréversible : rouge, jamais au même niveau qu'une action courante. */
+.danger {
+  border-color: #9b1c1c;
+  background: transparent;
+  color: #9b1c1c;
+}
+
+.danger:hover {
+  background: #fdeaea;
+}
+
+.danger.plein {
+  background: #9b1c1c;
+  color: #fff;
+}
+
+.danger.plein:hover {
+  background: #7d1616;
 }
 
 .principal {
@@ -232,6 +339,32 @@ td {
   text-align: left;
 }
 
+th {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--gris);
+}
+
+/* Montants et nombres : alignés à droite pour se comparer d'un coup d'œil. */
+/* Un libellé de ligne n'est pas un titre de colonne : texte normal. */
+tbody th {
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: inherit;
+}
+
+.repartition td {
+  white-space: nowrap;
+}
+
+th.nombre,
+td.nombre {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 tbody tr {
   cursor: pointer;
 }
@@ -242,7 +375,7 @@ tbody tr:hover {
 
 .carte,
 fieldset {
-  max-width: 760px;
+  max-width: none;
   margin: 0 0 20px;
   padding: 8px 24px 20px;
   border: 1px solid var(--peche);
@@ -293,7 +426,7 @@ textarea {
 }
 
 .avertissement {
-  max-width: 760px;
+  max-width: none;
   margin-bottom: 16px;
   padding: 12px 24px;
   border: 2px solid var(--ocre);
@@ -303,7 +436,7 @@ textarea {
 
 /* Les alertes du patient : en tête de fiche, jusqu'à ce qu'on les lève. */
 .alertes {
-  max-width: 760px;
+  max-width: none;
   margin-bottom: 16px;
   padding: 4px 24px 12px;
   border: 2px solid #9b1c1c;
@@ -338,7 +471,7 @@ textarea {
 }
 
 .retrait {
-  max-width: 760px;
+  max-width: none;
   margin-top: 32px;
 }
 
@@ -355,18 +488,119 @@ textarea {
   color: var(--creme);
 }
 
-.pastille {
+.badge {
   display: inline-block;
   padding: 2px 10px;
   border: 1px solid var(--vert);
   border-radius: 999px;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   white-space: nowrap;
 }
 
-.pastille.attente {
-  border-color: var(--ocre);
+.badge.reglee {
+  border-color: transparent;
+  background: #e1eddf;
+  color: var(--vert);
+}
+
+.badge.attente {
+  border-color: transparent;
   background: var(--jaune);
+  color: #7a4d00;
+}
+
+.badge.annulee {
+  border-color: transparent;
+  background: #fdeaea;
+  color: #9b1c1c;
+}
+
+.badge.neutre {
+  border-color: var(--peche);
+  color: var(--gris);
+}
+
+.tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin: 0 0 20px;
+}
+
+.tuile {
+  padding: 14px 20px;
+  border: 1px solid var(--peche);
+  border-radius: var(--rayon);
+  background: #fff;
+}
+
+.tuile p {
+  margin: 0;
+}
+
+.tuile-libelle {
+  font-size: 0.9rem;
+  color: var(--gris);
+}
+
+.tuile-valeur {
+  margin-top: 4px;
+  font-family: var(--titres);
+  font-size: 1.9rem;
+  color: var(--vert);
+  font-variant-numeric: tabular-nums;
+}
+
+.tuile-precision {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
+.modes {
+  margin: -4px 0 20px;
+  color: var(--gris);
+}
+
+.etat-vide {
+  padding: 28px 24px;
+  border: 1px dashed #d9bfae;
+  border-radius: var(--rayon);
+  background: #fff;
+  text-align: center;
+}
+
+.etat-vide p {
+  margin: 0 0 12px;
+}
+
+.etat-vide p:last-child {
+  margin-bottom: 0;
+}
+
+.notification {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10;
+}
+
+.notification:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  border-radius: var(--rayon);
+  background: var(--vert);
+  color: var(--creme);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+}
+
+.notification .lien {
+  color: inherit;
+  text-decoration: none;
+  font-size: 1.2rem;
+  line-height: 1;
 }
 
 .lecture tbody tr {
@@ -583,6 +817,7 @@ label.case {
   header,
   nav,
   button,
+  .notification,
   .non-imprime,
   .avertissement {
     display: none !important;
@@ -591,10 +826,16 @@ label.case {
   .application {
     display: block;
     min-height: 0;
+    background: none;
   }
 
   main {
     padding: 0;
+  }
+
+  .contenu {
+    max-width: none;
+    margin: 0;
   }
 
   .a-imprimer {

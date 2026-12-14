@@ -1,17 +1,18 @@
 import { useState } from "react";
 import type { Aller, Page } from "./App";
+import { Icone, type NomIcone } from "./Icones";
 import { useDonnee } from "./outils";
 import { useSession } from "./Session";
 
 const rubriques = [
-  { nom: "accueil", libelle: "Accueil" },
-  { nom: "nouveauPatient", libelle: "Nouveau patient" },
-  { nom: "patients", libelle: "Patients" },
-  { nom: "factures", libelle: "Factures", reservee: true },
-  { nom: "compta", libelle: "Compta", reservee: true },
-  { nom: "statistiques", libelle: "Statistiques" },
-  { nom: "reglages", libelle: "Configuration", reservee: true },
-] as const;
+  { nom: "accueil", libelle: "Accueil", icone: "accueil" },
+  { nom: "nouveauPatient", libelle: "Nouveau patient", icone: "nouveauPatient" },
+  { nom: "patients", libelle: "Patients", icone: "patients" },
+  { nom: "factures", libelle: "Factures", icone: "factures", reservee: true },
+  { nom: "compta", libelle: "Compta", icone: "compta", reservee: true },
+  { nom: "statistiques", libelle: "Statistiques", icone: "statistiques" },
+  { nom: "reglages", libelle: "Configuration", icone: "configuration", reservee: true },
+] as const satisfies ReadonlyArray<{ nom: string; libelle: string; icone: NomIcone; reservee?: true }>;
 
 type Rubrique = (typeof rubriques)[number]["nom"];
 
@@ -79,6 +80,7 @@ export function MenuLateral({ page, aller, recents }: { page: Page; aller: Aller
   return (
     <nav aria-label="Menu principal">
       <div className="menu-recherche">
+        <Icone nom="recherche" taille={16} />
         <input
           type="search"
           aria-label="Rechercher un patient"
@@ -107,10 +109,11 @@ export function MenuLateral({ page, aller, recents }: { page: Page; aller: Aller
       <ul>
         {rubriques
           .filter((r) => estAdmin || !("reservee" in r))
-          .map(({ nom, libelle }) => (
+          .map(({ nom, libelle, icone }) => (
             <li key={nom}>
               <button aria-current={rubrique === nom ? "page" : undefined} onClick={() => aller({ nom })}>
-                {libelle}
+                <Icone nom={icone} />
+                <span className="menu-libelle">{libelle}</span>
                 {nom === "patients" && nombre !== undefined && <small>({nombre})</small>}
               </button>
             </li>

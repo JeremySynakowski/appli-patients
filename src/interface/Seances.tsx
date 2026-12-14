@@ -1,6 +1,7 @@
 import { useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import type { Appareil, Champ, ModeReglement, SaisieSeance, Seance, TypeSeance } from "../coeur/types";
 import type { Aller } from "./App";
+import { useNotifier } from "./Notifications";
 import { aujourdhui, formaterJour, messageDe, modesDeReglement, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur, lireSaisie, SaisieChamps } from "./Personnalises";
 import { useSession } from "./Session";
@@ -265,6 +266,7 @@ interface Props {
 }
 
 export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
+  const notifier = useNotifier();
   const [version, setVersion] = useState(0);
   const { compte, estAdmin } = useSession();
   const [aSupprimer, setASupprimer] = useState<number>();
@@ -336,6 +338,7 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
           enregistrer={async (s) => {
             await window.coeur.modifierSeance(seance.id, s);
             terminer();
+            notifier("Séance modifiée");
           }}
         />
       );
@@ -473,6 +476,7 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
           enregistrer={async (s) => {
             await window.coeur.creerSeance(patientId, s);
             terminer();
+            notifier("Séance enregistrée");
           }}
         />
       )}

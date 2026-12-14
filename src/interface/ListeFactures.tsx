@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Aller } from "./App";
+import { Badge, EtatVide } from "./Composants";
 import { formaterJour, formaterMontant, useDonnee } from "./outils";
 
 export function ListeFactures({ aller }: { aller: Aller }) {
@@ -17,9 +18,11 @@ export function ListeFactures({ aller }: { aller: Aller }) {
         Seulement les factures en attente de règlement
       </label>
       {erreur && <p role="alert">{erreur}</p>}
-      {enAttente && factures?.length === 0 && <p className="encadre">Aucune facture en attente de règlement.</p>}
+      {enAttente && factures?.length === 0 && <EtatVide>Aucune facture en attente de règlement.</EtatVide>}
       {!enAttente && factures?.length === 0 && (
-        <p className="encadre">Aucune facture. Pour en créer une, ouvrez une fiche patient et choisissez « Facturer » sur une séance.</p>
+        <EtatVide>
+          Aucune facture. Pour en créer une, ouvrez une fiche patient et choisissez « Facturer » sur une séance.
+        </EtatVide>
       )}
       {factures && factures.length > 0 && (
         <table>
@@ -28,7 +31,10 @@ export function ListeFactures({ aller }: { aller: Aller }) {
               <th scope="col">Numéro</th>
               <th scope="col">Date</th>
               <th scope="col">Destinataire</th>
-              <th scope="col">Montant</th>
+              <th scope="col">État</th>
+              <th scope="col" className="nombre">
+                Montant
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -36,13 +42,21 @@ export function ListeFactures({ aller }: { aller: Aller }) {
               <tr key={f.id} onClick={() => aller({ nom: "facture", id: f.id })}>
                 <td>
                   <button className="lien">{f.numero}</button>
-                  {f.annule && <small> Annulation de la facture {f.annule.numero}</small>}
-                  {f.annuleePar && <small> Annulée</small>}
-                  {!f.annule && !f.annuleePar && <small> {f.reglement ? "Réglée" : "En attente"}</small>}
                 </td>
                 <td>{formaterJour(f.dateEmission)}</td>
                 <td>{f.destinataire.nom}</td>
-                <td>{formaterMontant(f.montantCentimes)}</td>
+                <td>
+                  {f.annule ? (
+                    <Badge etat="annulee">Avoir de {f.annule.numero}</Badge>
+                  ) : f.annuleePar ? (
+                    <Badge etat="annulee">Annulée</Badge>
+                  ) : f.reglement ? (
+                    <Badge etat="reglee">Réglée</Badge>
+                  ) : (
+                    <Badge etat="attente">En attente</Badge>
+                  )}
+                </td>
+                <td className="nombre">{formaterMontant(f.montantCentimes)}</td>
               </tr>
             ))}
           </tbody>

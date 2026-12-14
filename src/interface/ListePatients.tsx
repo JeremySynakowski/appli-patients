@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Aller } from "./App";
+import { EtatVide } from "./Composants";
 import { formaterJour, useDonnee } from "./outils";
 
 export function ListePatients({ aller }: { aller: Aller }) {
@@ -35,13 +36,22 @@ export function ListePatients({ aller }: { aller: Aller }) {
         Voir les patients archivés
       </label>
       {patients?.length === 0 && (
-        <p className="encadre" role="status">
+        <EtatVide
+          action={
+            !recherche.trim() &&
+            !archives && (
+              <button className="principal" onClick={() => aller({ nom: "nouveauPatient" })}>
+                Créer le premier patient
+              </button>
+            )
+          }
+        >
           {recherche.trim()
             ? `Aucun patient ne correspond à « ${recherche.trim()} ».`
             : archives
               ? "Aucun patient archivé."
               : "Aucun patient pour le moment."}
-        </p>
+        </EtatVide>
       )}
       {patients && patients.length > 0 && (
         <table>

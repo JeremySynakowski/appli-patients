@@ -1,3 +1,4 @@
+import { useNotifier } from "./Notifications";
 import { useState } from "react";
 import logo from "../../assets/logo.webp";
 import type { Aller } from "./App";
@@ -7,6 +8,7 @@ import { useSession } from "./Session";
 
 export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
   // Change après un règlement, pour relire la facture.
+  const notifier = useNotifier();
   const [version, setVersion] = useState(0);
   const { estAdmin } = useSession();
   const { donnee: facture, erreur } = useDonnee(() => window.coeur.lireFacture(id), [id, version]);
@@ -23,6 +25,7 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
     setEchec("");
     try {
       const annulation = await window.coeur.annulerFacture(id);
+      notifier(`Facture annulée par l'avoir ${annulation.numero}`);
       aller({ nom: "facture", id: annulation.id });
     } catch (e) {
       setEchec(messageDe(e));
@@ -144,7 +147,7 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
       {confirmation && (
         <div className="actions non-imprime" role="alert">
           <span>Annuler la facture {facture.numero} ? C'est définitif.</span>
-          <button className="principal" onClick={annuler}>
+          <button className="danger plein" onClick={annuler}>
             Oui, annuler la facture
           </button>
           <button className="secondaire" onClick={() => setConfirmation(false)}>
@@ -159,7 +162,7 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
           </button>
         )}
         {estAdmin && !annule && !annuleePar && !confirmation && (
-          <button className="lien" onClick={() => setConfirmation(true)}>
+          <button className="danger" onClick={() => setConfirmation(true)}>
             Annuler la facture
           </button>
         )}
