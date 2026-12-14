@@ -61,24 +61,21 @@ export function Accueil({ aller }: { aller: Aller }) {
                 </ul>
               )}
             </Carte>
-            {estAdmin && t.impayes && (
+            {/* Rien à relancer : la carte n'apparaît pas. */}
+            {estAdmin && t.impayes && t.impayes.length > 0 && (
               <Carte large titre="À relancer : plus anciennes factures en attente">
-                {t.impayes.length === 0 ? (
-                  <EtatVide>Aucune facture en attente.</EtatVide>
-                ) : (
-                  <ul className="liste-accueil">
-                    {t.impayes.map((f) => (
-                      <li key={f.id}>
-                        <button className="lien" onClick={() => aller({ nom: "facture", id: f.id })}>
-                          {f.numero} · {f.patient}
-                        </button>
-                        <span className="discrete">
-                          {formaterJour(f.dateEmission)} · {formaterMontant(f.montantCentimes)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <ul className="liste-accueil">
+                  {t.impayes.map((f) => (
+                    <li key={f.id}>
+                      <button className="lien" onClick={() => aller({ nom: "facture", id: f.id })}>
+                        {f.numero} · {f.patient}
+                      </button>
+                      <span className="discrete">
+                        {formaterJour(f.dateEmission)} · {formaterMontant(f.montantCentimes)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </Carte>
             )}
           </div>
