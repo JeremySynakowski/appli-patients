@@ -273,3 +273,18 @@ export interface Frequentation {
   /** Le praticien dont on voit les séances, ou rien pour tout le cabinet. */
   praticienId: number | null;
 }
+
+export type TrancheAge = "0-5 ans" | "5-20 ans" | "20-40 ans" | "40-60 ans" | "Plus de 60 ans";
+
+/** Des nombres de patients et de séances : jamais de montant ni de nom. */
+export interface Statistiques {
+  /** Les patients ayant eu au moins une séance sur la période. */
+  patientsVus: number;
+  nombreSeances: number;
+  /** Les patients vus, par âge à leur dernière séance de la période. */
+  parAge: Array<{ tranche: TrancheAge | "Non renseigné"; nombre: number }>;
+  parSexe: { femmes: number; hommes: number; nonRenseigne: number };
+  /** Les séances, du type le plus fréquent au moins fréquent. */
+  parType: Array<{ typeId: number | null; nom: string; nombre: number }>;
+  praticienId: number | null;
+}

@@ -568,3 +568,24 @@ label.case {
   padding: 4px 12px 8px;
   border: 0;
 }
+
+.repartition {
+  width: 100%;
+}
+
+.repartition th {
+  width: 160px;
+  text-align: left;
+  font-weight: 400;
+}
+
+.repartition .barre {
+  width: 50%;
+}
+
+.repartition .barre span {
+  display: block;
+  height: 12px;
+  background: var(--vert);
+  border-radius: 6px;
+}

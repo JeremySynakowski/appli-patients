@@ -13,8 +13,14 @@ export const raccourcis = [
 
 export type Raccourci = (typeof raccourcis)[number][0];
 
-export function periodeDe(raccourci: Raccourci): { du: string; au: string } {
+/** Les statistiques s'ouvrent sur les 12 derniers mois, du 1er du mois d'il y a 11 mois à aujourd'hui. */
+export const douzeMois = "12 derniers mois";
+
+export function periodeDe(raccourci: Raccourci | typeof douzeMois): { du: string; au: string } {
   const jour = new Date();
+  if (raccourci === douzeMois) {
+    return { du: iso(new Date(jour.getFullYear(), jour.getMonth() - 11, 1)), au: iso(jour) };
+  }
   const [, calculer] = raccourcis.find(([nom]) => nom === raccourci)!;
   const [du, au] = calculer(jour.getFullYear(), jour.getMonth(), jour.getDate());
   return { du: iso(du!), au: iso(au!) };

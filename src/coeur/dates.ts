@@ -10,3 +10,10 @@ export function jour(date: Date): string {
   const deux = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}`;
 }
+
+/** Les mois révolus entre deux jours AAAA-MM-JJ. */
+export function moisRevolus(du: string, au: string): number {
+  const [a1, m1, j1] = du.split("-").map(Number);
+  const [a2, m2, j2] = au.split("-").map(Number);
+  return (a2! - a1!) * 12 + (m2! - m1!) - (j2! < j1! ? 1 : 0);
+}
