@@ -35,8 +35,9 @@ export function FormulairePraticien() {
 
   return (
     <form onSubmit={enregistrer} onChange={() => (setErreur(""), setReussi(false))}>
-      <fieldset>
-        <legend>Informations professionnelles (sur les factures)</legend>
+      <section className="carte">
+        <h2>Informations professionnelles (sur les factures)</h2>
+        <div className="grille-formulaire">
         {champ("nom", "Nom")}
         {champ("adresse", "Adresse")}
         {champ("codePostal", "Code postal")}
@@ -61,7 +62,8 @@ export function FormulairePraticien() {
             Enregistrer les informations
           </button>
         </div>
-      </fieldset>
+        </div>
+      </section>
     </form>
   );
 }

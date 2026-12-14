@@ -59,7 +59,7 @@ Si vous perdez à la fois le code et le code de secours, l'application ne peut p
 
 Configuration → « Remplaçants » → « Ajouter un remplaçant ». Chacun a son propre code, et l'écran d'ouverture demande alors qui se connecte. Avant de laisser le PC à un remplaçant, cliquez sur « Se déconnecter ».
 
-Un remplaçant voit et modifie les fiches, saisit ses séances et lit celles des autres. Il peut facturer ses propres séances (« Facturer »), puis imprimer la facture ou l'enregistrer en PDF : elle est à votre nom, sur la même numérotation, et mentionne le sien. Les règlements et les annulations restent les vôtres. Il n'a accès ni à la liste des factures, ni à la compta, ni à la configuration, ni à l'archivage ou la suppression d'un patient. S'il oublie son code, donnez-lui-en un nouveau ; à la fin du remplacement, désactivez son compte.
+Un remplaçant voit et modifie les fiches, saisit ses séances et lit celles des autres. Il peut facturer ses propres séances (« Facturer »), puis imprimer la facture ou l'enregistrer en PDF : elle est à votre nom, sur la même numérotation, et mentionne le sien. Les règlements et les annulations restent les vôtres. Il n'a accès ni à la liste des factures, ni à la comptabilité, ni à la configuration, ni à l'archivage ou la suppression d'un patient. S'il oublie son code, donnez-lui-en un nouveau ; à la fin du remplacement, désactivez son compte.
 
 ## 5. Sauvegarder
 
@@ -119,6 +119,10 @@ Après une suppression, le dossier existe encore :
 Dans `%APPDATA%\Appli Patients\donnees`, sur ce PC. Désinstaller l'application ne les efface pas.
 
 Ne copiez pas ce dossier à la main pour sauvegarder, et n'envoyez ces fichiers à personne : utilisez la sauvegarde de l'application.
+
+## 8 bis. La Configuration en onglets
+
+Le menu « Configuration » est rangé en quatre onglets : « Cabinet » (vos informations professionnelles), « Consultation » (types de consultation, champs personnalisés, bilan par appareil), « Comptes » (remplaçants et code d'accès) et « Sauvegarde » (sauvegarde et restauration). Les noms de sections cités dans cette notice (« Configuration → … ») se trouvent dans l'onglet correspondant.
 
 ## 9. Types de consultation
 
