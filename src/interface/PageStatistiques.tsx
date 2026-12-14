@@ -2,14 +2,14 @@ import { Tuile, Tuiles } from "./Composants";
 import { useState } from "react";
 import { useSession } from "./Session";
 import { useDonnee } from "./outils";
-import { douzeMois, periodeDe, raccourcis, type Raccourci } from "./periodes";
-
-type Choix = Raccourci | typeof douzeMois | "Personnalisé";
+import { periodeInitiale, SelecteurPeriode, type Periode } from "./SelecteurPeriode";
 
 /** Des barres horizontales : le nombre est toujours écrit, la barre n'est qu'un repère. */
 function Repartition({ titre, lignes }: { titre: string; lignes: Array<{ nom: string; nombre: number }> }) {
   const maximum = Math.max(1, ...lignes.map((l) => l.nombre));
   const total = lignes.reduce((t, l) => t + l.nombre, 0);
+  // Une ligne sans donnée (« Non renseigné : 0 % ») n'apporte rien : on ne montre que ce qui compte.
+  const utiles = lignes.filter((l) => l.nombre > 0);
   return (
     <section className="carte">
       <h2>{titre}</h2>
@@ -18,7 +18,7 @@ function Repartition({ titre, lignes }: { titre: string; lignes: Array<{ nom: st
       ) : (
         <table className="repartition">
           <tbody>
-            {lignes.map((l) => (
+            {utiles.map((l) => (
               <tr key={l.nom}>
                 <th scope="row">{l.nom}</th>
                 <td className="barre">
@@ -38,44 +38,17 @@ function Repartition({ titre, lignes }: { titre: string; lignes: Array<{ nom: st
 /** Patients vus, âge, sexe et types de consultation sur une période. Des nombres, jamais de montants. */
 export function PageStatistiques() {
   const { estAdmin } = useSession();
-  const [choix, setChoix] = useState<Choix>(douzeMois);
-  const [{ du, au }, setPeriode] = useState(() => periodeDe(douzeMois));
+  const [periode, setPeriode] = useState<Periode>(() => periodeInitiale("12 derniers mois"));
+  const { du, au } = periode;
   const [praticienId, setPraticienId] = useState<number | null>(null);
   const { donnee: comptes } = useDonnee(async () => (estAdmin ? window.coeur.listerComptes() : []), [estAdmin]);
   const { donnee: s, erreur } = useDonnee(() => window.coeur.statistiques(du, au, praticienId), [du, au, praticienId]);
 
-  function choisir(nom: Choix, periode?: { du: string; au: string }) {
-    setChoix(nom);
-    if (periode) setPeriode(periode);
-  }
-
   return (
     <>
       <h1>Statistiques</h1>
+      <SelecteurPeriode periode={periode} changer={setPeriode} avecDouzeMois />
       <div className="actions periodes">
-        {([douzeMois, ...raccourcis.map(([nom]) => nom)] as const).map((nom) => (
-          <button
-            key={nom}
-            className="secondaire"
-            aria-pressed={choix === nom}
-            onClick={() => choisir(nom, periodeDe(nom))}
-          >
-            {nom}
-          </button>
-        ))}
-        <button className="secondaire" aria-pressed={choix === "Personnalisé"} onClick={() => choisir("Personnalisé")}>
-          Personnalisé
-        </button>
-      </div>
-      <div className="actions periodes">
-        <label>
-          Du
-          <input type="date" value={du} onChange={(e) => choisir("Personnalisé", { du: e.target.value, au })} />
-        </label>
-        <label>
-          Au
-          <input type="date" value={au} onChange={(e) => choisir("Personnalisé", { du, au: e.target.value })} />
-        </label>
         {estAdmin && comptes && comptes.length > 1 && (
           <label>
             Praticien

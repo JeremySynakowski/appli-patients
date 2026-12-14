@@ -35,7 +35,7 @@ export function Remises({ aller }: { aller: Aller }) {
   return (
     <>
       <button className="lien" onClick={() => aller({ nom: "compta" })}>
-        ← Compta
+        ← Comptabilité
       </button>
       <h1>Remises en banque</h1>
       {erreur && <p role="alert">{erreur}</p>}

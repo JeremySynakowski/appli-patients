@@ -1389,3 +1389,17 @@ label.case {
 .grille-accueil .pleine-largeur {
   grid-column: 1 / -1;
 }
+
+.repartition td:nth-child(n + 3) {
+  text-align: right;
+}
+
+.pagination {
+  align-items: center;
+  margin-top: 12px;
+}
+
+.periodes {
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
