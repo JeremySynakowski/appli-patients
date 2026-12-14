@@ -3,7 +3,7 @@ import type { Aller } from "./App";
 import { Badge, Onglets } from "./Composants";
 import { Documents } from "./Documents";
 import { Liens } from "./Liens";
-import { antecedents, formaterAge, formaterJour, formaterMontant, sexes, useDonnee } from "./outils";
+import { formaterAge, formaterJour, formaterMontant, sexes, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur } from "./Personnalises";
 import { RetraitPatient } from "./RetraitPatient";
 import { Seances, type Saisie } from "./Seances";
@@ -142,11 +142,10 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
               />
             </Section>
           )}
-          <Section titre="Antécédents">
+          <Section titre="Antécédents médicaux">
             <Informations
               vides={vides}
               lignes={[
-                ...antecedents.map(([nom, libelle]): [string, string] => [libelle, patient[nom]]),
                 // Les appareils cochés, avec leur commentaire ; les autres n'occupent pas de place.
                 ...appareils
                   .filter((a) => a.coche || vides)

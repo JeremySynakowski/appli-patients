@@ -4,7 +4,7 @@ import type { Aller } from "./App";
 export function Appareils({ aller }: { aller: Aller }) {
   return (
     <section className="carte">
-      <h2>Antécédents par appareil</h2>
+      <h2>Antécédents médicaux</h2>
       <p>
         Les appareils proposés dans les antécédents de la fiche patient (une case et un commentaire chacun). Vous adaptez la liste dans un modèle, comme pour les champs :
         ajouter, renommer, déplacer, masquer. Un appareil masqué n'est plus proposé, mais ce qui a déjà été noté est conservé.

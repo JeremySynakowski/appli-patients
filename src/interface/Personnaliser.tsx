@@ -327,7 +327,7 @@ export function Personnaliser({
             {choisie === null
               ? "la fiche patient"
               : choisie === "appareils"
-                ? "les antécédents par appareil"
+                ? "les antécédents médicaux"
                 : `la séance « ${type?.nom ?? ""} »`}
           </h1>
           <p>Modèle sans aucune donnée de patient. Chaque changement s'enregistre aussitôt.</p>
@@ -345,7 +345,7 @@ export function Personnaliser({
         Personnaliser
         <select value={choisie ?? ""} onChange={(e) => choisir(e.target.value)}>
           <option value="">La fiche patient</option>
-          <option value="appareils">Les antécédents par appareil</option>
+          <option value="appareils">Les antécédents médicaux</option>
           {types.map((t) => (
             <option key={t.id} value={t.id}>
               Une séance « {t.nom} »{t.actif ? "" : " (désactivé)"}
@@ -438,7 +438,7 @@ function ListeAppareils({
 
   return (
     <section className="carte section">
-      <h2>Appareils des antécédents</h2>
+      <h2>Appareils des antécédents médicaux</h2>
       <p className="discrete">
         Sur la fiche d'un patient, les antécédents proposent ces appareils : une case et un commentaire chacun. Glissez un
         appareil pour le déplacer, cliquez sur son nom pour le renommer. Un appareil ne se supprime pas : on le masque, et ce

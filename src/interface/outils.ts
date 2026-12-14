@@ -65,15 +65,6 @@ export const aujourdhui = () => new Date().toLocaleDateString("sv-SE");
 
 export const sexes = { "": "", F: "Femme", M: "Homme" } as const;
 
-/** Les rubriques des antécédents, dans l'ordre d'affichage. */
-export const antecedents = [
-  ["antecedentsMedicaux", "Antécédents médicaux"],
-  ["antecedentsChirurgicaux", "Antécédents chirurgicaux"],
-  ["antecedentsTraumatiques", "Antécédents traumatiques"],
-  ["antecedentsFamiliaux", "Antécédents familiaux"],
-  ["traitements", "Traitements en cours"],
-] as const;
-
 /** En mois jusqu'à deux ans, en années ensuite. */
 export function formaterAge(mois: number): string {
   if (mois < 24) return `${mois} mois`;
