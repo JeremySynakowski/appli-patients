@@ -3,10 +3,9 @@ import type { Aller } from "./App";
 import { Badge, Onglets } from "./Composants";
 import { Documents } from "./Documents";
 import { Liens } from "./Liens";
-import { antecedents, formaterAge, formaterJour, formaterMontant, messageDe, sexes, useDonnee } from "./outils";
+import { antecedents, formaterAge, formaterJour, formaterMontant, sexes, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur } from "./Personnalises";
 import { RetraitPatient } from "./RetraitPatient";
-import { SyntheseBilan } from "./SyntheseBilan";
 import { Seances, type Saisie } from "./Seances";
 import { useSession } from "./Session";
 
@@ -41,7 +40,6 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
   // Change après un archivage ou une réactivation, pour relire la fiche.
   const [version, setVersion] = useState(0);
   const [saisie, setSaisie] = useState<Saisie>();
-  const [echecAlerte, setEchecAlerte] = useState("");
   const [onglet, setOnglet] = useState<OngletFiche>("resume");
   const [vides, setVides] = useState(false);
   const { estAdmin } = useSession();
@@ -50,27 +48,16 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
       Promise.all([
         window.coeur.lirePatient(id),
         window.coeur.listerChamps(),
-        window.coeur.alertesPatient(id),
-        window.coeur.synthesePatient(id),
+        window.coeur.lireAntecedentsAppareils(id),
         // Les factures sont réservées au titulaire.
         estAdmin ? window.coeur.listerFactures() : Promise.resolve([]),
       ]),
     [id, version],
   );
 
-  async function lever(seanceId: number, appareilId: number) {
-    setEchecAlerte("");
-    try {
-      await window.coeur.leverAlerte(seanceId, appareilId);
-      setVersion((v) => v + 1);
-    } catch (e) {
-      setEchecAlerte(messageDe(e));
-    }
-  }
-
   if (erreur) return <p role="alert">{erreur}</p>;
   if (!donnee) return null;
-  const [patient, champs, alertes, synthese, toutesFactures] = donnee;
+  const [patient, champs, appareils, toutesFactures] = donnee;
   const factures = toutesFactures.filter((f) => f.patientId === id);
   const ajoutes = champsVisibles(champs, null);
 
@@ -98,17 +85,7 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
           <h1>
             {patient.prenom} {patient.nom}
           </h1>
-          <p>
-            {reperes.join(" · ")}
-            {alertes.length > 0 && (
-              <>
-                {reperes.length > 0 && " · "}
-                <Badge etat="annulee">
-                  {alertes.length} alerte{alertes.length > 1 ? "s" : ""}
-                </Badge>
-              </>
-            )}
-          </p>
+          <p>{reperes.join(" · ")}</p>
         </div>
         <div className="actions">
           <button
@@ -133,23 +110,6 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
           )}
         </div>
       </div>
-      {alertes.length > 0 && (
-        <section className="alertes" aria-label="Alertes du patient">
-          <h2>Alertes</h2>
-          {echecAlerte && <p role="alert">{echecAlerte}</p>}
-          <ul>
-            {alertes.map((a) => (
-              <li key={`${a.seanceId}-${a.appareilId}`}>
-                <strong>{a.appareil}</strong>
-                {a.note && ` : ${a.note}`} <small>(séance du {formaterJour(a.date)})</small>{" "}
-                <button className="lien" onClick={() => lever(a.seanceId, a.appareilId)}>
-                  Lever l'alerte
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       {patient.archive && (
         <p className="avertissement" role="status">
           Patient archivé : il n'apparaît plus dans la liste courante.
@@ -183,10 +143,16 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
             </Section>
           )}
           <Section titre="Antécédents">
-            <Informations vides={vides} lignes={antecedents.map(([nom, libelle]) => [libelle, patient[nom]])} />
-          </Section>
-          <Section titre="Bilan par appareil">
-            <SyntheseBilan synthese={synthese} patientId={id} />
+            <Informations
+              vides={vides}
+              lignes={[
+                ...antecedents.map(([nom, libelle]): [string, string] => [libelle, patient[nom]]),
+                // Les appareils cochés, avec leur commentaire ; les autres n'occupent pas de place.
+                ...appareils
+                  .filter((a) => a.coche || vides)
+                  .map((a): [string, string] => [a.appareil, a.coche ? a.note || "Oui" : ""]),
+              ]}
+            />
           </Section>
           <button className="lien" onClick={() => setVides(!vides)}>
             {vides ? "Masquer les champs vides" : "Voir les champs vides"}

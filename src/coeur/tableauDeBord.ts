@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
-import { jour } from "./dates";
-import type { Compta, Compte, Facture, TableauDeBord } from "./types";
+import { jour, moisRevolus } from "./dates";
+import { tranches } from "./statistiques";
+import type { Compta, Compte, Facture, RepartitionPatients, TableauDeBord } from "./types";
 
 interface Dependances {
   compteConnecte(): Compte;
@@ -12,6 +13,40 @@ const nombreAffiche = 5;
 
 export function gestionTableauDeBord(base: DatabaseSync, horloge: () => Date, dependances: Dependances) {
   return {
+    /**
+     * Les patients par tranche d'âge et par sexe. Le titulaire voit toute la patientèle ; un remplaçant ne voit
+     * que les patients qu'il a lui-même suivis. L'âge est celui d'aujourd'hui ; une fiche sans date de naissance
+     * est comptée à part, une fiche sans sexe en « indéterminé ».
+     */
+    repartitionPatients(): RepartitionPatients {
+      const compte = dependances.compteConnecte();
+      const praticien = compte.role === "admin" ? null : compte.id;
+      const aujourdhui = jour(horloge());
+      const lignes = base
+        .prepare(
+          `SELECT p.date_naissance AS naissance, p.sexe AS sexe FROM patient p
+           WHERE p.archive = 0 AND (? IS NULL OR p.id IN (SELECT patient_id FROM seance WHERE praticien_id = ?))`,
+        )
+        .all(praticien, praticien) as unknown as Array<{ naissance: string; sexe: string }>;
+
+      const colonnes = [...tranches.map((t) => t.libelle as string), "Non renseigné"];
+      const parTranche = colonnes.map((tranche) => ({ tranche, femmes: 0, hommes: 0, indetermine: 0 }));
+      const total = { femmes: 0, hommes: 0, indetermine: 0 };
+      for (const { naissance, sexe } of lignes) {
+        const rang = naissance
+          ? tranches.findIndex((t) => Math.floor(moisRevolus(naissance, aujourdhui) / 12) < t.avant)
+          : colonnes.length - 1;
+        const cle = sexe === "F" ? "femmes" : sexe === "M" ? "hommes" : "indetermine";
+        parTranche[rang]![cle] += 1;
+        total[cle] += 1;
+      }
+      return {
+        // Une fiche sans date de naissance n'a pas de colonne tant qu'il n'y en a pas.
+        tranches: parTranche.filter((t) => t.tranche !== "Non renseigné" || t.femmes + t.hommes + t.indetermine > 0) as RepartitionPatients["tranches"],
+        ...total,
+      };
+    },
+
     /**
      * Les chiffres de l'accueil, au jour de l'horloge. Le titulaire voit tout le cabinet ; un remplaçant
      * ne voit que les patients et les séances qu'il a faits, et ni encaissement ni factures.
@@ -42,18 +77,6 @@ export function gestionTableauDeBord(base: DatabaseSync, horloge: () => Date, de
         )
         .all(praticien, praticien, nombreAffiche) as unknown as TableauDeBord["derniersPatients"];
 
-      // Les alertes des patients que ce praticien a suivis.
-      const alertes = base
-        .prepare(
-          `SELECT p.id AS patientId, p.prenom || ' ' || p.nom AS patient, a.nom AS appareil, b.note, s.date
-           FROM bilan b JOIN seance s ON s.id = b.seance_id JOIN appareil a ON a.id = b.appareil_id
-           JOIN patient p ON p.id = s.patient_id
-           WHERE b.alerte = 1 AND p.archive = 0
-             AND (? IS NULL OR p.id IN (SELECT patient_id FROM seance WHERE praticien_id = ?))
-           ORDER BY s.date DESC, s.id DESC, a.position`,
-        )
-        .all(praticien, praticien) as unknown as TableauDeBord["alertes"];
-
       const enAttente = titulaire
         ? dependances.facturesEnAttente().sort((a, b) => a.dateEmission.localeCompare(b.dateEmission) || a.id - b.id)
         : null;
@@ -72,8 +95,6 @@ export function gestionTableauDeBord(base: DatabaseSync, horloge: () => Date, de
             montantCentimes: f.montantCentimes,
           })) ?? null,
         derniersPatients,
-        nombreAlertes: alertes.length,
-        alertes: alertes.slice(0, nombreAffiche),
       };
     },
   };

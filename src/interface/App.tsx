@@ -25,8 +25,8 @@ export type Page =
   | { nom: "accueil" }
   | { nom: "patients" }
   | { nom: "reglages" }
-  /** `cible` : null pour la fiche patient, "bilan" pour la liste des appareils, sinon un type de séance ; `retour` : la page où « Terminer » ramène. */
-  | { nom: "personnaliser"; cible: number | null | "bilan"; retour: Page }
+  /** `cible` : null pour la fiche patient, "appareils" pour la liste des appareils, sinon un type de séance ; `retour` : la page où « Terminer » ramène. */
+  | { nom: "personnaliser"; cible: number | null | "appareils"; retour: Page }
   | { nom: "nouveauPatient" }
   | { nom: "patient"; id: number }
   | { nom: "modifierPatient"; id: number }
@@ -73,6 +73,14 @@ export function App() {
       <header>
         <img src={logo} alt="Emmeline Noe, ostéopathe D.O" width={190} height={44} />
         <div className="session">
+          <button
+            className="discret loupe"
+            aria-label="Rechercher partout (Ctrl + K)"
+            title="Rechercher partout (Ctrl + K)"
+            onClick={() => setPalette(true)}
+          >
+            <Icone nom="recherche" taille={20} />
+          </button>
           <span className="compte-nom">{compte.nom}</span>
           <button className="discret" onClick={deconnecter}>
             <Icone nom="deconnexion" taille={18} />

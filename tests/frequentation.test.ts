@@ -109,3 +109,25 @@ test("rien sans le code, et aucun montant dans la réponse", () => {
   coeur.deconnecter();
   expect(() => coeur.frequentation()).toThrow();
 });
+
+test("le mois en cours est comparé au même mois de l'année précédente", () => {
+  const { coeur, seances } = cabinet();
+  seances(coeur, ["2026-12-01", "2026-12-14", "2026-11-30", "2025-12-03", "2025-12-20", "2025-12-31", "2025-11-10"]);
+
+  expect(coeur.frequentation().moisEnCours).toEqual({
+    annee: 2026,
+    mois: 12,
+    nombre: 2,
+    memeMoisAnneePrecedente: 3,
+    ecart: -1,
+  });
+});
+
+test("le mois en cours d'un remplaçant ne compte que ses séances", () => {
+  const { coeur, seances, enRemplacant, enTitulaire } = cabinet();
+  seances(coeur, ["2026-12-02", "2026-12-03"]);
+  seances(enRemplacant(), ["2026-12-04"]);
+
+  expect(coeur.frequentation().moisEnCours.nombre).toBe(1);
+  expect(enTitulaire().frequentation().moisEnCours.nombre).toBe(3);
+});

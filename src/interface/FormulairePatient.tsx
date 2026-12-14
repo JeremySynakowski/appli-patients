@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import type { ChampsPatient, Patient, SaisiePatient } from "../coeur/types";
 import type { Aller } from "./App";
 import { antecedents, formaterJour, messageDe, sexes, useDonnee } from "./outils";
+import { lireAntecedentsAppareils, SaisieAntecedentsAppareils } from "./AntecedentsAppareils";
 import { champsVisibles, lireSaisie, SaisieChamps } from "./Personnalises";
 
 type Champ = keyof ChampsPatient;
@@ -11,7 +12,17 @@ type Champ = keyof ChampsPatient;
 export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) {
   const notifier = useNotifier();
   const { donnee, erreur: erreurLecture } = useDonnee(
-    () => Promise.all([id === undefined ? null : window.coeur.lirePatient(id), window.coeur.listerChamps()]),
+    () =>
+      Promise.all([
+        id === undefined ? null : window.coeur.lirePatient(id),
+        window.coeur.listerChamps(),
+        // Sans fiche encore : la liste des appareils proposés, rien de coché.
+        id === undefined
+          ? window.coeur.listerAppareils().then((l) =>
+              l.filter((a) => !a.masque).map((a) => ({ appareilId: a.id, appareil: a.nom, masque: false, coche: false, note: "" })),
+            )
+          : window.coeur.lireAntecedentsAppareils(id),
+      ]),
     [id],
   );
   const [doublons, setDoublons] = useState<Patient[]>([]);
@@ -20,7 +31,7 @@ export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) 
 
   if (erreurLecture) return <p role="alert">{erreurLecture}</p>;
   if (!donnee) return null;
-  const [patient, champs] = donnee;
+  const [patient, champs, appareils] = donnee;
   const ajoutes = champsVisibles(champs, null);
 
   async function enregistrer(evenement: FormEvent<HTMLFormElement>) {
@@ -44,6 +55,7 @@ export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) 
         id === undefined
           ? await window.coeur.creerPatient(saisie)
           : await window.coeur.modifierPatient(id, saisie);
+      await window.coeur.enregistrerAntecedentsAppareils(enregistre.id, lireAntecedentsAppareils(appareils, formulaire));
       notifier(id === undefined ? "Patient créé" : "Fiche enregistrée");
       aller({ nom: "patient", id: enregistre.id });
     } catch (e) {
@@ -95,6 +107,10 @@ export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) 
               <textarea name={nom} rows={3} defaultValue={patient?.[nom] ?? ""} />
             </label>
           ))}
+        </fieldset>
+        <fieldset>
+          <legend>Antécédents par appareil</legend>
+          <SaisieAntecedentsAppareils appareils={appareils} />
         </fieldset>
 
         {ajoutes.length > 0 && (

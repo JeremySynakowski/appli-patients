@@ -1,5 +1,4 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { Bilan } from "./bilan";
 import type { Champs } from "./champs";
 import { estUneDate } from "./dates";
 import { estFacturee } from "./enVigueur";
@@ -22,7 +21,6 @@ interface Dependances {
   compteConnecte(): Compte;
   lireType(id: number): TypeSeance;
   champs: Champs;
-  bilan: Bilan;
 }
 
 export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
@@ -62,14 +60,13 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
     Number(s.importante),
   ];
 
-  type Ligne = Omit<Seance, "praticienNom" | "typeNom" | "personnalises" | "bilan">;
+  type Ligne = Omit<Seance, "praticienNom" | "typeNom" | "personnalises">;
   const completer = (ligne: Ligne): Seance => ({
     ...ligne,
     importante: Boolean(ligne.importante),
     praticienNom: dependances.lireCompte(ligne.praticienId).nom,
     typeNom: ligne.typeId === null ? "" : dependances.lireType(ligne.typeId).nom,
     personnalises: dependances.champs.lireValeurs("seance", ligne.id),
-    bilan: dependances.bilan.lire(ligne.id),
   });
 
   function lire(id: number): Seance {
@@ -107,7 +104,6 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
         const { lastInsertRowid } = base
           .prepare(`INSERT INTO seance (patient_id, praticien_id, ${colonnes}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
           .run(patientId, praticienId, ...valeurs(seance));
-        dependances.bilan.ecrire(Number(lastInsertRowid), saisie.bilan);
         return Number(lastInsertRowid);
       });
       return lire(id);
@@ -120,7 +116,6 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
         base
           .prepare(`UPDATE seance SET (${colonnes}) = (?, ?, ?, ?, ?, ?, ?, ?) WHERE id = ?`)
           .run(...valeurs(seance), id);
-        dependances.bilan.ecrire(id, saisie.bilan);
         return id;
       });
       return lire(id);

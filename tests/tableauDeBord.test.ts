@@ -19,12 +19,11 @@ function cabinet() {
   const remplacant = coeur.creerCompte("Sacha Petit", "5678");
   const durand = coeur.creerPatient({ nom: "Durand", prenom: "Camille" });
   const martin = coeur.creerPatient({ nom: "Martin", prenom: "Paul" });
-  const [cardio] = coeur.listerAppareils();
   const enRemplacant = () => {
     coeur.deconnecter();
     coeur.deverrouiller("5678", remplacant.id);
   };
-  return { coeur, durand: durand.id, martin: martin.id, cardio: cardio!, enRemplacant };
+  return { coeur, durand: durand.id, martin: martin.id, enRemplacant };
 }
 
 test("un cabinet vide : des zéros et des listes vides", () => {
@@ -37,8 +36,6 @@ test("un cabinet vide : des zéros et des listes vides", () => {
     facturesEnAttente: 0,
     impayes: [],
     derniersPatients: [],
-    nombreAlertes: 0,
-    alertes: [],
   });
 });
 
@@ -94,26 +91,41 @@ test("les derniers patients vus : le plus récent d'abord, sans doublon, cinq au
   ]);
 });
 
-test("les alertes actives disparaissent quand on les lève ; un patient archivé n'en montre pas", () => {
-  const { coeur, durand, martin, cardio } = cabinet();
-  const seance = coeur.creerSeance(durand, { date: "2026-12-01", motif: "A", bilan: { [cardio.id]: { note: "Souffle", alerte: true } } });
-  coeur.creerSeance(martin, { date: "2026-12-02", motif: "B", bilan: { [cardio.id]: { alerte: true } } });
-
-  expect(coeur.tableauDeBord().nombreAlertes).toBe(2);
-  expect(coeur.tableauDeBord().alertes[0]).toMatchObject({ patient: "Paul Martin", appareil: "Cardio-vasculaire" });
-
-  coeur.leverAlerte(seance.id, cardio.id);
+test("la répartition des patients compte par tranche d'âge et par sexe, sans les archivés", () => {
+  const { coeur, martin } = cabinet();
+  coeur.creerPatient({ nom: "Petit", prenom: "Lou", dateNaissance: "2025-01-10", sexe: "F" });
+  coeur.creerPatient({ nom: "Roux", prenom: "Eli", dateNaissance: "1990-05-05", sexe: "M" });
+  coeur.creerPatient({ nom: "Blanc", prenom: "Noa", dateNaissance: "1990-12-15" });
+  coeur.creerPatient({ nom: "Vieux", prenom: "Ani", dateNaissance: "1940-01-01", sexe: "F" });
   coeur.archiverPatient(martin);
 
-  expect(coeur.tableauDeBord()).toMatchObject({ nombreAlertes: 0, alertes: [] });
+  const r = coeur.repartitionPatients();
+
+  expect(r.tranches.find((t) => t.tranche === "0-5 ans")).toMatchObject({ femmes: 1, hommes: 0 });
+  // Né le 15 décembre 1990 : 35 ans le 14 décembre 2026.
+  expect(r.tranches.find((t) => t.tranche === "20-40 ans")).toMatchObject({ hommes: 1, indetermine: 1 });
+  expect(r.tranches.find((t) => t.tranche === "Plus de 60 ans")).toMatchObject({ femmes: 1 });
+  // Durand (sans date) est « non renseigné » ; Martin, archivé, n'est pas compté.
+  expect(r.tranches.find((t) => t.tranche === "Non renseigné")).toMatchObject({ indetermine: 1 });
+  expect(r).toMatchObject({ femmes: 2, hommes: 1, indetermine: 2 });
+});
+
+test("un remplaçant ne voit dans la répartition que les patients qu'il a suivis", () => {
+  const { coeur, martin, enRemplacant } = cabinet();
+  enRemplacant();
+  coeur.creerSeance(martin, { date: "2026-12-09", motif: "Remplaçant" });
+
+  const r = coeur.repartitionPatients();
+
+  expect(r.femmes + r.hommes + r.indetermine).toBe(1);
 });
 
 test("un remplaçant ne voit que ses séances et ses patients, et aucun chiffre d'argent", () => {
-  const { coeur, durand, martin, cardio, enRemplacant } = cabinet();
-  const siennes = coeur.creerSeance(durand, { date: "2026-12-03", motif: "Titulaire", bilan: { [cardio.id]: { alerte: true } } });
+  const { coeur, durand, martin, enRemplacant } = cabinet();
+  const siennes = coeur.creerSeance(durand, { date: "2026-12-03", motif: "Titulaire" });
   coeur.emettreFacture(siennes.id, { montantCentimes: 6000 });
   enRemplacant();
-  coeur.creerSeance(martin, { date: "2026-12-09", motif: "Remplaçant", bilan: { [cardio.id]: { note: "Toux", alerte: true } } });
+  coeur.creerSeance(martin, { date: "2026-12-09", motif: "Remplaçant" });
 
   const tableau = coeur.tableauDeBord();
 
@@ -124,8 +136,6 @@ test("un remplaçant ne voit que ses séances et ses patients, et aucun chiffre 
     facturesEnAttente: null,
     impayes: null,
     derniersPatients: [{ id: martin, nom: "Martin", prenom: "Paul", derniereSeance: "2026-12-09" }],
-    nombreAlertes: 1,
-    alertes: [expect.objectContaining({ patient: "Paul Martin" })],
   });
 });
 

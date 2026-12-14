@@ -1,10 +1,9 @@
 import { useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
-import type { Appareil, Champ, ModeReglement, SaisieSeance, Seance, TypeSeance } from "../coeur/types";
+import type { Champ, ModeReglement, SaisieSeance, Seance, TypeSeance } from "../coeur/types";
 import type { Aller } from "./App";
 import { Panneau } from "./Composants";
 import { CourbeEva } from "./CourbeEva";
 import { EchelleEva } from "./EchelleEva";
-import { EtatsBilan, etatInitial, versSaisie, type LigneSaisie } from "./EtatsBilan";
 import { useNotifier } from "./Notifications";
 import { aujourdhui, formaterJour, messageDe, modesDeReglement, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur, lireSaisie, SaisieChamps } from "./Personnalises";
@@ -13,35 +12,26 @@ import { useSession } from "./Session";
 function FormulaireSeance({
   patientId,
   seance,
-  appareils,
   types,
   champs,
   enregistrer,
   annuler,
   personnaliser,
-  personnaliserBilan,
 }: {
   patientId: number;
   seance?: Seance;
-  appareils: Appareil[];
   types: TypeSeance[];
   champs: Champ[];
   enregistrer: (saisie: SaisieSeance) => Promise<void>;
   annuler: () => void;
   /** Ouvre le modèle de séance du type donné ; absent pour un remplaçant. */
   personnaliser?: (typeId: number) => void;
-  personnaliserBilan?: () => void;
 }) {
   const [erreur, setErreur] = useState("");
   const saisi = useRef(false);
   const [enCours, setEnCours] = useState(false);
   const [typeId, setTypeId] = useState(String(seance?.typeId ?? ""));
   const duType = typeId ? champsVisibles(champs, Number(typeId)) : [];
-  /** Un appareil masqué reste visible là où il a déjà été noté. */
-  const proposes = appareils.filter((a) => !a.masque || seance?.bilan.some((l) => l.appareilId === a.id));
-  const bilan = useRef<Record<number, LigneSaisie>>(
-    Object.fromEntries(proposes.map((a) => [a.id, etatInitial(seance?.bilan.find((l) => l.appareilId === a.id))])),
-  );
   const formulaire = useRef<HTMLFormElement>(null);
   const [compteRendu, setCompteRendu] = useState(seance?.compteRendu ?? "");
   /** Le dernier texte venu du modèle : tant que le compte rendu est encore celui-là, il n'a pas été saisi. */
@@ -98,7 +88,6 @@ function FormulaireSeance({
       evaApres: nombre(valeurs.evaApres),
       importante: "importante" in valeurs,
       personnalises: lireSaisie(duType, formulaire),
-      bilan: versSaisie(bilan.current),
     } as unknown as SaisieSeance;
     setEnCours(true);
     try {
@@ -157,18 +146,6 @@ function FormulaireSeance({
           Séance importante
         </label>
         <SaisieChamps key={typeId} champs={duType} valeurs={seance?.personnalises} />
-        <details className="large bilan" open={Boolean(seance?.bilan.length)}>
-          <summary>Bilan par appareil</summary>
-          <EtatsBilan
-            appareils={proposes}
-            depart={bilan.current}
-            changer={(lignes) => {
-              bilan.current = lignes;
-              saisi.current = true;
-            }}
-            personnaliser={personnaliserBilan}
-          />
-        </details>
         <label className="large">
           Compte rendu
           <textarea
@@ -252,11 +229,10 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
         window.coeur.facturesDesSeances(patientId),
         window.coeur.listerTypesSeance(),
         window.coeur.listerChamps(),
-        window.coeur.listerAppareils(),
       ]),
     [patientId, version],
   );
-  const [seances, factures, types = [], champs = [], appareils = []] = donnee ?? [];
+  const [seances, factures, types = [], champs = []] = donnee ?? [];
 
   function terminer() {
     setSaisie(undefined);
@@ -317,21 +293,6 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
               <strong>{c.libelle} :</strong> {formaterValeur(c, seance.personnalises[c.id])}
             </p>
           ))}
-        {seance.bilan.length > 0 && (
-          <div>
-            <strong>Bilan par appareil</strong>
-            <ul>
-              {seance.bilan.map((l) => (
-                <li key={l.appareilId}>
-                  {appareils.find((a) => a.id === l.appareilId)?.nom}
-                  {l.ras ? " : RAS" : l.coche && !l.note && !l.alerte ? " : à noter" : ""}
-                  {l.alerte && <strong> · Alerte</strong>}
-                  {l.note && ` : ${l.note}`}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
         <p className="texte-libre">{seance.compteRendu || "Pas de compte rendu."}</p>
         {/* Ouvert à tous : un remplaçant lit et remet aussi les comptes rendus des autres. */}
         {seance.compteRendu && (
@@ -416,14 +377,6 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
     ? (typeId: number) => aller({ nom: "personnaliser", cible: typeId, retour: { nom: "patient", id: patientId } })
     : undefined;
 
-  const personnaliserBilan = estAdmin
-    ? () => {
-        if (window.confirm("Quitter la saisie ? Ce qui est saisi sera perdu.")) {
-          aller({ nom: "personnaliser", cible: "bilan", retour: { nom: "patient", id: patientId } });
-        }
-      }
-    : undefined;
-
   return (
     <section className="seances" id="panneau-seances" role="tabpanel" aria-labelledby="onglet-seances">
       {erreur && <p role="alert">{erreur}</p>}
@@ -435,12 +388,10 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
           {(fermer) => (
             <FormulaireSeance
               patientId={patientId}
-              appareils={appareils}
               types={types}
               champs={champs}
               annuler={fermer}
               personnaliser={personnaliser}
-              personnaliserBilan={personnaliserBilan}
               enregistrer={async (s) => {
                 await window.coeur.creerSeance(patientId, s);
                 terminer();
@@ -455,13 +406,11 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
           {(fermer) => (
             <FormulaireSeance
               patientId={patientId}
-              appareils={appareils}
               seance={seances.find((s) => s.id === saisie)}
               types={types}
               champs={champs}
               annuler={fermer}
               personnaliser={personnaliser}
-              personnaliserBilan={personnaliserBilan}
               enregistrer={async (s) => {
                 await window.coeur.modifierSeance(saisie, s);
                 terminer();
