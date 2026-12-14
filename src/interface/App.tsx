@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import logo from "../../assets/logo.webp";
+import logo from "../../assets/logo-osteosuivi.webp";
 import { Accueil } from "./Accueil";
 import { AlerteSauvegarde } from "./AlerteSauvegarde";
 import { Bordereau } from "./Bordereau";
@@ -71,7 +71,7 @@ export function App() {
     <div className="application">
       {palette && <Palette aller={aller} fermer={() => setPalette(false)} />}
       <header>
-        <img src={logo} alt="Emmeline Noe, ostéopathe D.O" width={190} height={44} />
+        <img src={logo} alt="OstéoSuivi" width={190} height={44} />
         <div className="session">
           <button
             className="discret loupe"
