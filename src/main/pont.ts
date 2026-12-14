@@ -4,6 +4,7 @@ import type { Coeur } from "../coeur";
 export const operations = [
   "accueil",
   "frequentation",
+  "statistiques",
   "etatAcces",
   "creerCode",
   "deverrouiller",

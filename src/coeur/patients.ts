@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { Champs } from "./champs";
-import { estUneDate, jour } from "./dates";
+import { estUneDate, jour, moisRevolus } from "./dates";
 import { simplifier } from "./texte";
 import type { ChampsPatient, Patient, SaisiePatient } from "./types";
 
@@ -29,13 +29,6 @@ const champs = Object.keys(colonnes) as Array<keyof typeof colonnes>;
 const selection = `SELECT id, archive, adresse, code_postal AS codePostal,
   ${champs.map((c) => `${colonnes[c]} AS ${c}`).join(", ")} FROM patient`;
 const alphabetique = new Intl.Collator("fr");
-
-/** Les mois révolus entre deux jours AAAA-MM-JJ. */
-function moisRevolus(du: string, au: string): number {
-  const [a1, m1, j1] = du.split("-").map(Number);
-  const [a2, m2, j2] = au.split("-").map(Number);
-  return (a2! - a1!) * 12 + (m2! - m1!) - (j2! < j1! ? 1 : 0);
-}
 
 export function gestionPatients(base: DatabaseSync, horloge: () => Date, personnalises: Champs) {
   function depuisLigne(ligne: Record<string, unknown>): Patient {

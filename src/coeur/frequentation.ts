@@ -2,9 +2,23 @@ import type { DatabaseSync } from "node:sqlite";
 import { jour } from "./dates";
 import type { Compte, Frequentation } from "./types";
 
-interface Dependances {
+export interface Dependances {
   lireCompte(id: number): Compte;
   compteConnecte(): Compte;
+}
+
+/**
+ * Le praticien dont on compte les séances : le titulaire choisit (rien = tout le cabinet),
+ * un remplaçant ne voit que les siennes.
+ */
+export function praticienVisible(dependances: Dependances, praticienId: number | null): number | null {
+  const compte = dependances.compteConnecte();
+  if (compte.role !== "admin" && praticienId !== null && praticienId !== compte.id) {
+    throw new Error("Vous ne pouvez voir que vos propres séances.");
+  }
+  const filtre = compte.role === "admin" ? praticienId : compte.id;
+  if (filtre !== null) dependances.lireCompte(filtre);
+  return filtre;
 }
 
 export function gestionFrequentation(base: DatabaseSync, horloge: () => Date, dependances: Dependances) {
@@ -15,12 +29,7 @@ export function gestionFrequentation(base: DatabaseSync, horloge: () => Date, de
      * `anneesComparees` : les années à tracer en plus de l'année en cours.
      */
     frequentation(praticienId: number | null = null, anneesComparees: number[] = []): Frequentation {
-      const compte = dependances.compteConnecte();
-      if (compte.role !== "admin" && praticienId !== null && praticienId !== compte.id) {
-        throw new Error("Vous ne pouvez voir que vos propres séances.");
-      }
-      const filtre = compte.role === "admin" ? praticienId : compte.id;
-      if (filtre !== null) dependances.lireCompte(filtre);
+      const filtre = praticienVisible(dependances, praticienId);
 
       const aujourdhui = jour(horloge());
       const annee = Number(aujourdhui.slice(0, 4));
