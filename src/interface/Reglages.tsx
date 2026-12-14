@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Appareils } from "./Appareils";
+import type { Aller } from "./App";
 import { ChampsPersonnalises } from "./ChampsPersonnalises";
 import { ChangerCode } from "./ChangerCode";
 import { Comptes } from "./Comptes";
@@ -8,15 +9,15 @@ import { Restauration } from "./Restauration";
 import { Sauvegarde } from "./Sauvegarde";
 import { TypesSeance } from "./TypesSeance";
 
-export function Reglages({ apresSauvegarde }: { apresSauvegarde: () => void }) {
+export function Reglages({ aller, apresSauvegarde }: { aller: Aller; apresSauvegarde: () => void }) {
   const [restauration, setRestauration] = useState(false);
 
   return (
     <>
       <h1>Configuration</h1>
       <FormulairePraticien />
-      <TypesSeance />
-      <ChampsPersonnalises />
+      <TypesSeance aller={aller} />
+      <ChampsPersonnalises aller={aller} />
       <Appareils />
       <Sauvegarde apresSauvegarde={apresSauvegarde} />
       <ChangerCode />

@@ -17,6 +17,7 @@ function FormulaireSeance({
   champs,
   enregistrer,
   annuler,
+  personnaliser,
 }: {
   patientId: number;
   seance?: Seance;
@@ -25,8 +26,11 @@ function FormulaireSeance({
   champs: Champ[];
   enregistrer: (saisie: SaisieSeance) => Promise<void>;
   annuler: () => void;
+  /** Ouvre le modèle de séance du type donné ; absent pour un remplaçant. */
+  personnaliser?: (typeId: number) => void;
 }) {
   const [erreur, setErreur] = useState("");
+  const saisi = useRef(false);
   const [enCours, setEnCours] = useState(false);
   const [typeId, setTypeId] = useState(String(seance?.typeId ?? ""));
   const duType = typeId ? champsVisibles(champs, Number(typeId)) : [];
@@ -113,6 +117,7 @@ function FormulaireSeance({
       ref={formulaire}
       onSubmit={envoyer}
       onChange={() => setErreur("")}
+      onInput={() => (saisi.current = true)}
       onKeyDown={(e) => {
         // Enregistrer sans quitter le clavier.
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
@@ -203,6 +208,18 @@ function FormulaireSeance({
           <button className="secondaire" type="button" onClick={annuler}>
             Annuler
           </button>
+          {personnaliser && typeId && (
+            <button
+              className="lien"
+              type="button"
+              onClick={() => {
+                if (saisi.current && !window.confirm("Quitter la saisie ? Ce qui est saisi sera perdu.")) return;
+                personnaliser(Number(typeId));
+              }}
+            >
+              Personnaliser cette séance
+            </button>
+          )}
           <small className="astuce">Ctrl + Entrée pour enregistrer</small>
         </div>
       </fieldset>
@@ -410,6 +427,10 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
     );
   }
 
+  const personnaliser = estAdmin
+    ? (typeId: number) => aller({ nom: "personnaliser", cible: typeId, retour: { nom: "patient", id: patientId } })
+    : undefined;
+
   return (
     <section className="seances" id="panneau-seances" role="tabpanel" aria-labelledby="onglet-seances">
       {erreur && <p role="alert">{erreur}</p>}
@@ -425,6 +446,7 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
               types={types}
               champs={champs}
               annuler={fermer}
+              personnaliser={personnaliser}
               enregistrer={async (s) => {
                 await window.coeur.creerSeance(patientId, s);
                 terminer();
@@ -444,6 +466,7 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
               types={types}
               champs={champs}
               annuler={fermer}
+              personnaliser={personnaliser}
               enregistrer={async (s) => {
                 await window.coeur.modifierSeance(saisie, s);
                 terminer();

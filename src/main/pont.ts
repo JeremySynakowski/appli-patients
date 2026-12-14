@@ -52,6 +52,8 @@ export const operations = [
   "creerChamp",
   "modifierChamp",
   "deplacerChamp",
+  "placerChamp",
+  "annulerDernierChangementChamp",
   "masquerChamp",
   "afficherChamp",
   "listerAppareils",

@@ -94,9 +94,47 @@ export function gestionChamps(base: DatabaseSync, dependances: { lireType(id: nu
     }
   }
 
-  function masquer(id: number, masque: boolean): void {
-    lire(id);
+  /** Les derniers changements du titulaire, de quoi annuler le dernier geste. Perdu à la fermeture du cœur. */
+  const journal: Array<{ decrit: string; annuler: () => void }> = [];
+  const noter = (decrit: string, annuler: () => void) => {
+    journal.push({ decrit, annuler });
+    if (journal.length > 30) journal.shift();
+  };
+
+  const fixerMasque = (id: number, masque: boolean) =>
     base.prepare("UPDATE champ SET masque = ? WHERE id = ?").run(Number(masque), id);
+
+  function masquer(id: number, masque: boolean): void {
+    const champ = lire(id);
+    fixerMasque(id, masque);
+    if (champ.masque !== masque) {
+      noter(`${masque ? "Masquage" : "Réaffichage"} de « ${champ.libelle} »`, () => fixerMasque(id, champ.masque));
+    }
+  }
+
+  /** Les champs d'une même fiche, dans l'ordre. */
+  const deLaFiche = (typeId: number | null) => lister().filter((c) => c.typeId === typeId);
+
+  /**
+   * Range les champs d'une fiche dans l'ordre donné, en réutilisant les places qu'ils occupaient :
+   * ceux d'une autre fiche ne bougent pas. Un champ oublié passe à la fin.
+   */
+  function ordonner(typeId: number | null, ordre: number[]): void {
+    const actuels = deLaFiche(typeId).map((c) => c.id);
+    const demandes = [...ordre.filter((id) => actuels.includes(id)), ...actuels.filter((id) => !ordre.includes(id))];
+    const places = base
+      .prepare(`SELECT position FROM champ WHERE id IN (${actuels.map(() => "?").join(",") || "NULL"}) ORDER BY position`)
+      .all(...actuels)
+      .map((l) => Number(l.position));
+    const placer = base.prepare("UPDATE champ SET position = ? WHERE id = ?");
+    base.exec("BEGIN IMMEDIATE");
+    try {
+      demandes.forEach((id, rang) => placer.run(places[rang]!, id));
+      base.exec("COMMIT");
+    } catch (erreur) {
+      if (base.isTransaction) base.exec("ROLLBACK");
+      throw erreur;
+    }
   }
 
   return {
@@ -106,16 +144,24 @@ export function gestionChamps(base: DatabaseSync, dependances: { lireType(id: nu
 
     /** Réservées au titulaire. Un champ ne se supprime pas, il se masque : des fiches l'ont rempli. */
     administration: {
+      /** Sans `rang`, le champ passe en dernier de sa fiche ; sinon il prend cette place (à partir de 0). */
       creerChamp(saisie: SaisieChamp): Champ {
         const { libelle, choix } = normaliser(saisie.libelle, saisie.nature, saisie.choix);
         if (saisie.typeId !== null) dependances.lireType(saisie.typeId);
+        const avant = deLaFiche(saisie.typeId).map((c) => c.id);
         const { lastInsertRowid } = base
           .prepare(
             `INSERT INTO champ (type_id, libelle, nature, choix, position)
              SELECT ?, ?, ?, ?, COALESCE(MAX(position), 0) + 1 FROM champ`,
           )
           .run(saisie.typeId, libelle, saisie.nature, choix);
-        return lire(Number(lastInsertRowid));
+        const id = Number(lastInsertRowid);
+        if (saisie.rang !== undefined && Number.isInteger(saisie.rang) && saisie.rang >= 0 && saisie.rang < avant.length) {
+          ordonner(saisie.typeId, [...avant.slice(0, saisie.rang), id, ...avant.slice(saisie.rang)]);
+        }
+        // Un champ ne se supprime pas : annuler son ajout le masque.
+        noter(`Ajout de « ${libelle} »`, () => fixerMasque(id, true));
+        return lire(id);
       },
 
       /** La nature d'un champ ne change pas : les valeurs déjà saisies n'auraient plus de sens. */
@@ -123,26 +169,42 @@ export function gestionChamps(base: DatabaseSync, dependances: { lireType(id: nu
         const champ = lire(id);
         const { libelle, choix } = normaliser(saisie.libelle, champ.nature, saisie.choix ?? champ.choix);
         base.prepare("UPDATE champ SET libelle = ?, choix = ? WHERE id = ?").run(libelle, choix, id);
+        noter(`Modification de « ${champ.libelle} »`, () => {
+          base.prepare("UPDATE champ SET libelle = ?, choix = ? WHERE id = ?").run(champ.libelle, JSON.stringify(champ.choix), id);
+        });
       },
 
       /** D'un cran vers le début (-1) ou la fin (1) de la même fiche : il échange sa place avec son voisin. */
       deplacerChamp(id: number, sens: -1 | 1): void {
-        const { typeId } = lire(id);
-        const voisins = lister().filter((c) => c.typeId === typeId);
-        const voisin = voisins[voisins.findIndex((c) => c.id === id) + sens];
-        if (!voisin) return;
-        const position = (champ: number) => Number(base.prepare("SELECT position FROM champ WHERE id = ?").get(champ)!.position);
-        const [mienne, sienne] = [position(id), position(voisin.id)];
-        const placer = base.prepare("UPDATE champ SET position = ? WHERE id = ?");
-        base.exec("BEGIN IMMEDIATE");
-        try {
-          placer.run(sienne, id);
-          placer.run(mienne, voisin.id);
-          base.exec("COMMIT");
-        } catch (erreur) {
-          if (base.isTransaction) base.exec("ROLLBACK");
-          throw erreur;
-        }
+        const { typeId, libelle } = lire(id);
+        const ordre = deLaFiche(typeId).map((c) => c.id);
+        const depart = ordre.indexOf(id);
+        const arrivee = depart + sens;
+        if (arrivee < 0 || arrivee >= ordre.length) return;
+        [ordre[depart], ordre[arrivee]] = [ordre[arrivee]!, ordre[depart]!];
+        const avant = deLaFiche(typeId).map((c) => c.id);
+        ordonner(typeId, ordre);
+        noter(`Déplacement de « ${libelle} »`, () => ordonner(typeId, avant));
+      },
+
+      /** Place le champ au rang donné (à partir de 0) de sa fiche, par exemple après un glisser-déposer. */
+      placerChamp(id: number, rang: number): void {
+        const { typeId, libelle } = lire(id);
+        const avant = deLaFiche(typeId).map((c) => c.id);
+        if (!Number.isInteger(rang) || rang < 0 || rang >= avant.length) throw new Error("Place inconnue.");
+        const ordre = avant.filter((autre) => autre !== id);
+        ordre.splice(rang, 0, id);
+        if (ordre.every((autre, i) => autre === avant[i])) return;
+        ordonner(typeId, ordre);
+        noter(`Déplacement de « ${libelle} »`, () => ordonner(typeId, avant));
+      },
+
+      /** Défait le dernier geste fait sur les champs (ajout, renommage, déplacement, masquage). Renvoie ce qui a été défait, ou null. */
+      annulerDernierChangementChamp(): string | null {
+        const dernier = journal.pop();
+        if (!dernier) return null;
+        dernier.annuler();
+        return dernier.decrit;
       },
 
       masquerChamp: (id: number): void => masquer(id, true),

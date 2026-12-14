@@ -173,6 +173,8 @@ test("seul le titulaire définit les champs ; un remplaçant les remplit", () =>
     () => coeur.creerChamp({ typeId: null, libelle: "Autre", nature: "texte" }),
     () => coeur.modifierChamp(id, { libelle: "Autre" }),
     () => coeur.deplacerChamp(id, 1),
+    () => coeur.placerChamp(id, 0),
+    () => coeur.annulerDernierChangementChamp(),
     () => coeur.masquerChamp(id),
     () => coeur.afficherChamp(id),
   ]) {
@@ -243,4 +245,78 @@ test("les champs et leurs valeurs reviennent avec la restauration d'une sauvegar
     rmSync(racine, { recursive: true, force: true });
     rmSync(cle, { recursive: true, force: true });
   }
+});
+
+test("un champ s'ajoute à la place demandée de sa fiche", () => {
+  const { coeur, adulte, ajouter } = cabinet();
+  ajouter("A");
+  ajouter("B");
+  ajouter("Sur séance", "texte", adulte.id);
+
+  coeur.creerChamp({ typeId: null, libelle: "Milieu", nature: "texte", rang: 1 });
+  coeur.creerChamp({ typeId: null, libelle: "Début", nature: "texte", rang: 0 });
+  coeur.creerChamp({ typeId: null, libelle: "Fin", nature: "texte" });
+
+  const fiche = coeur.listerChamps().filter((c) => c.typeId === null);
+  expect(libelles(fiche)).toEqual(["Début", "A", "Milieu", "B", "Fin"]);
+  expect(libelles(coeur.listerChamps().filter((c) => c.typeId === adulte.id))).toEqual(["Sur séance"]);
+});
+
+test("un champ se place à un rang précis sans toucher aux autres fiches", () => {
+  const { coeur, adulte, ajouter } = cabinet();
+  const a = ajouter("A");
+  ajouter("B");
+  const c = ajouter("C");
+  ajouter("Sur séance", "texte", adulte.id);
+
+  coeur.placerChamp(c.id, 0);
+  expect(libelles(coeur.listerChamps().filter((x) => x.typeId === null))).toEqual(["C", "A", "B"]);
+  coeur.placerChamp(a.id, 2);
+  expect(libelles(coeur.listerChamps().filter((x) => x.typeId === null))).toEqual(["C", "B", "A"]);
+  expect(libelles(coeur.listerChamps().filter((x) => x.typeId === adulte.id))).toEqual(["Sur séance"]);
+  expect(() => coeur.placerChamp(a.id, 3)).toThrow("Place inconnue.");
+  expect(() => coeur.placerChamp(a.id, -1)).toThrow("Place inconnue.");
+});
+
+test("on annule le dernier geste, un par un, jusqu'à ce qu'il n'y en ait plus", () => {
+  const { coeur, ajouter } = cabinet();
+  const sport = ajouter("Sport");
+  const poids = ajouter("Poids", "nombre");
+
+  coeur.modifierChamp(sport.id, { libelle: "Activité" });
+  coeur.placerChamp(poids.id, 0);
+  coeur.masquerChamp(sport.id);
+
+  expect(coeur.annulerDernierChangementChamp()).toBe("Masquage de « Activité »");
+  expect(coeur.listerChamps().find((c) => c.id === sport.id)!.masque).toBe(false);
+  expect(coeur.annulerDernierChangementChamp()).toBe("Déplacement de « Poids »");
+  expect(libelles(coeur.listerChamps())).toEqual(["Sport", "Poids"].map((l) => (l === "Sport" ? "Activité" : l)));
+  expect(coeur.annulerDernierChangementChamp()).toBe("Modification de « Sport »");
+  expect(libelles(coeur.listerChamps())).toEqual(["Sport", "Poids"]);
+  // Les deux ajouts du départ se défont aussi : l'ajout masque le champ, il ne le supprime pas.
+  expect(coeur.annulerDernierChangementChamp()).toBe("Ajout de « Poids »");
+  expect(coeur.annulerDernierChangementChamp()).toBe("Ajout de « Sport »");
+  expect(coeur.listerChamps().every((c) => c.masque)).toBe(true);
+  expect(coeur.annulerDernierChangementChamp()).toBeNull();
+});
+
+test("annuler un renommage rend aussi les choix d'une liste, et la valeur saisie reste", () => {
+  const { coeur, patient, ajouter } = cabinet();
+  const { id } = ajouter("Sport", "liste", null, ["Course", "Natation"]);
+  coeur.modifierPatient(patient.id, { ...patient, personnalises: { [id]: "Course" } });
+
+  coeur.modifierChamp(id, { libelle: "Activité", choix: ["Course", "Judo"] });
+  coeur.annulerDernierChangementChamp();
+
+  expect(coeur.listerChamps()[0]).toMatchObject({ libelle: "Sport", choix: ["Course", "Natation"] });
+  expect(coeur.lirePatient(patient.id).personnalises).toEqual({ [id]: "Course" });
+});
+
+test("la nature d'un champ déjà créé ne se change pas", () => {
+  const { coeur, ajouter } = cabinet();
+  const { id } = ajouter("Poids", "nombre");
+
+  coeur.modifierChamp(id, { libelle: "Masse" });
+
+  expect(coeur.listerChamps()[0]).toMatchObject({ libelle: "Masse", nature: "nombre" });
 });

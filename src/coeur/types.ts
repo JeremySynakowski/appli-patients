@@ -84,7 +84,11 @@ export interface Champ {
   masque: boolean;
 }
 
-export type SaisieChamp = Pick<Champ, "typeId" | "libelle" | "nature"> & { choix?: string[] };
+export type SaisieChamp = Pick<Champ, "typeId" | "libelle" | "nature"> & {
+  choix?: string[];
+  /** Sa place dans la fiche, à partir de 0 ; sans elle, le champ passe en dernier. */
+  rang?: number;
+};
 
 /**
  * Valeurs par identifiant de champ : une case cochée vaut « oui », une date s'écrit
