@@ -372,3 +372,18 @@ export interface CompteRendu {
   /** Qui a fait la séance. */
   praticienNom: string;
 }
+
+/** Un fichier (PDF ou image) joint à un patient, et facultativement à l'une de ses séances. */
+export interface DocumentPatient {
+  id: number;
+  patientId: number;
+  seanceId: number | null;
+  nom: string;
+  /** En octets. */
+  taille: number;
+  /** Instant de l'ajout, au format ISO 8601. */
+  ajouteLe: string;
+  /** Le compte qui l'a joint : lui et le titulaire peuvent le renommer ou le retirer. */
+  praticienId: number;
+  praticienNom: string;
+}

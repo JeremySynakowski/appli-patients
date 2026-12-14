@@ -32,6 +32,10 @@ export const operations = [
   "creerSeance",
   "modifierSeance",
   "supprimerSeance",
+  "listerDocuments",
+  "joindreDocument",
+  "renommerDocument",
+  "retirerDocument",
   "preremplirCompteRendu",
   "compteRendu",
   "listerTypesSeance",
@@ -96,6 +100,10 @@ export interface PontSysteme {
   choisirDossier(): Promise<string>;
   /** Idem, pour désigner un fichier de sauvegarde. */
   choisirSauvegarde(): Promise<string>;
+  /** Idem, pour désigner un PDF ou une image à joindre à un patient. */
+  choisirDocument(): Promise<string>;
+  /** Ouvre un document dans le lecteur du système ; l'interface n'envoie que son numéro. */
+  ouvrirDocument(id: number): Promise<void>;
   /** Enregistre la page en PDF là où l'on choisit ; rend le chemin, ou "" si l'on annule. */
   enregistrerPdf(nomPropose: string): Promise<string>;
   /** Demande où enregistrer un classeur Excel ; rend le chemin, ou "" si l'on annule. */

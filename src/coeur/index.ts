@@ -5,6 +5,7 @@ import { gestionChamps } from "./champs";
 import { gestionCompta } from "./compta";
 import { gestionCompteRendu } from "./compteRendu";
 import { gestionComptes } from "./comptes";
+import { gestionDocuments } from "./documents";
 import { gestionFactures } from "./factures";
 import { gestionFrequentation } from "./frequentation";
 import { migrations as migrationsDuProduit } from "./migrations";
@@ -88,6 +89,13 @@ export function ouvrirCoeur({
     lirePraticien: praticien.lirePraticien,
     listerChamps: champs.lister,
   });
+  const documents = gestionDocuments(base, horloge, dossierDonnees, {
+    lirePatient: patients.lirePatient,
+    lireSeance: seances.lireSeance,
+    lireCompte: comptes.lire,
+    compteConnecte: acces.compte,
+  });
+  const { nettoyer: nettoyerDocuments, extraireDocument, ...operationsDocuments } = documents;
   const remises = gestionRemises(base, horloge);
   const retrocessions = gestionRetrocessions(base, {
     compta: compta.compta,
@@ -124,6 +132,9 @@ export function ouvrirCoeur({
     ),
     ...proteger(facturation, acces.exigerOuvert),
     ...proteger(compteRendu, acces.exigerOuvert),
+    ...proteger(operationsDocuments, acces.exigerOuvert),
+    // Pas dans le pont : seul le processus principal l'appelle, pour ouvrir le fichier dans un lecteur.
+    ...proteger({ extraireDocument }, acces.exigerOuvert),
     // Ouverte aux remplaçants, qui ne voient que leurs séances : le droit est vérifié dans le calcul.
     ...proteger(frequentation, acces.exigerOuvert),
     ...proteger(statistiques, acces.exigerOuvert),
@@ -169,6 +180,7 @@ export function ouvrirCoeur({
       return !base.isOpen;
     },
     fermer(): void {
+      nettoyerDocuments();
       if (base.isOpen) base.close();
     },
   };

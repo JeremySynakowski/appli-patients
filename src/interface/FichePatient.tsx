@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { Aller } from "./App";
+import { Documents } from "./Documents";
 import { antecedents, formaterAge, formaterJour, messageDe, sexes, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur } from "./Personnalises";
 import { RetraitPatient } from "./RetraitPatient";
@@ -139,7 +140,7 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
         )}
       </Section>
       <Section titre="Documents">
-        <p>L'ajout de documents n'est pas encore disponible.</p>
+        <Documents patientId={id} />
       </Section>
       <Seances patientId={id} aller={aller} saisie={saisie} setSaisie={setSaisie} apres={() => setVersion((v) => v + 1)} />
       {estAdmin && <RetraitPatient patient={patient} aller={aller} apres={() => setVersion(version + 1)} />}

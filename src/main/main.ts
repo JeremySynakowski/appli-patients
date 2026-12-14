@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, session } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, Menu, session, shell } from "electron";
 import { join } from "node:path";
 import { ouvrirCoeur, type Coeur } from "../coeur";
 import { coffreDuSysteme } from "./coffre";
@@ -89,6 +89,25 @@ function demarrer(): void {
       filters: [{ name: "Sauvegardes", extensions: ["sauvegarde"] }],
     });
     return choix.filePaths[0] ?? "";
+  });
+  ipcMain.handle("choisir-document", async (evenement) => {
+    const fenetre = BrowserWindow.fromWebContents(evenement.sender)!;
+    const choix = await dialog.showOpenDialog(fenetre, {
+      title: "Document à joindre",
+      properties: ["openFile"],
+      filters: [{ name: "PDF et images", extensions: ["pdf", "png", "jpg", "jpeg", "gif", "webp"] }],
+    });
+    return choix.filePaths[0] ?? "";
+  });
+  ipcMain.handle("ouvrir-document", async (_evenement, id: number): Promise<Reponse> => {
+    try {
+      // Le cœur vérifie le code et prépare la copie ; l'interface n'a jamais de chemin à fournir.
+      const erreur = await shell.openPath(coeur.extraireDocument(id));
+      if (erreur) throw new Error("Le document n'a pas pu être ouvert. Un lecteur de PDF ou d'images est-il installé ?");
+      return { ok: true, valeur: undefined };
+    } catch (e) {
+      return { ok: false, message: e instanceof Error ? e.message : String(e) };
+    }
   });
   ipcMain.handle("choisir-excel", async (evenement, nom: string) => {
     const fenetre = BrowserWindow.fromWebContents(evenement.sender)!;

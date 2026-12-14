@@ -175,3 +175,11 @@ Viennent ensuite « Accueil », « Nouveau patient », « Patients » (avec le n
 ## 17. Exporter un compte rendu en PDF
 
 Dans l'historique d'un patient, ouvrez une séance qui a un compte rendu et choisissez « Compte rendu en PDF » : la page « Compte rendu » reprend l'en-tête de votre cabinet, le patient, la date, le type de consultation, le motif et le texte. « Enregistrer en PDF » ou « Imprimer » pour le remettre. C'est un document médical, à ne transmettre qu'avec le consentement du patient. Un remplaçant peut aussi l'exporter.
+
+## 18. Documents d'un patient
+
+Sur la fiche d'un patient, la section « Documents » garde ses PDF et ses images (PNG, JPEG, GIF, WebP) : ordonnance, radio, courrier… « Joindre un document… » ouvre le choix du fichier ; « Rattacher à » permet de le lier à l'une de ses séances (« Le patient » sinon). Chaque fichier est limité à 10 Mo, et un fichier qui n'est pas vraiment un PDF ou une image est refusé.
+
+« Ouvrir » le montre dans le lecteur de Windows (une copie temporaire, effacée à la fermeture de l'application) ; « Renommer » change son nom (l'extension est conservée) ; « Retirer » l'efface définitivement. Un remplaçant ne renomme et ne retire que ses propres documents.
+
+Les documents sont rangés dans les données de l'application, avec les dossiers : ils sont donc dans chaque sauvegarde chiffrée et reviennent avec la restauration. Ils alourdissent les sauvegardes : évitez les fichiers inutilement gros. Archiver un patient garde ses documents ; la suppression définitive d'un patient les efface avec lui, sans pouvoir les récupérer. Si vous supprimez une séance, ses documents restent attachés au patient.

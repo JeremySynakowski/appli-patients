@@ -152,4 +152,17 @@ export const migrations: readonly string[] = [
     alerte INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (seance_id, appareil_id)
   )`,
+  // Les documents (PDF, images) d'un patient, et facultativement d'une séance : dans la base elle-même,
+  // donc dans chaque sauvegarde et chaque restauration. Effacés avec le patient ; la séance effacée, ils
+  // restent au patient.
+  `CREATE TABLE document (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    patient_id INTEGER NOT NULL REFERENCES patient (id) ON DELETE CASCADE,
+    seance_id INTEGER REFERENCES seance (id) ON DELETE SET NULL,
+    praticien_id INTEGER NOT NULL REFERENCES utilisateur (id),
+    nom TEXT NOT NULL,
+    taille INTEGER NOT NULL,
+    ajoute_le TEXT NOT NULL,
+    contenu BLOB NOT NULL
+  )`,
 ];
