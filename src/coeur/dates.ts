@@ -1,3 +1,6 @@
+/** « 14 décembre 2026 », pour une date AAAA-MM-JJ lue en UTC. */
+export const dateLongue = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
+
 /** Vrai pour une date réelle au format AAAA-MM-JJ. */
 export function estUneDate(texte: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(texte)) return false;

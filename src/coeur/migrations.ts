@@ -130,4 +130,6 @@ export const migrations: readonly string[] = [
     date TEXT NOT NULL
   );
   ALTER TABLE reglement ADD COLUMN remise_id INTEGER REFERENCES remise (id)`,
+  // Le modèle de compte rendu de chaque type de consultation : du texte avec des {repères} à remplir.
+  "ALTER TABLE type_seance ADD COLUMN modele TEXT NOT NULL DEFAULT ''",
 ];

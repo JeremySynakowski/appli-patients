@@ -53,6 +53,7 @@ test("le titulaire ajoute un type et le renomme, avec son tarif", () => {
     nom: "Sportif de haut niveau",
     tarifCentimes: null,
     actif: true,
+    modele: "",
   });
 });
 

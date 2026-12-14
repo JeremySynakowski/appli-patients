@@ -4,6 +4,7 @@ import { Accueil } from "./Accueil";
 import { AlerteSauvegarde } from "./AlerteSauvegarde";
 import { Bordereau } from "./Bordereau";
 import { Compta } from "./Compta";
+import { PageCompteRendu } from "./PageCompteRendu";
 import { PageStatistiques } from "./PageStatistiques";
 import { Remises } from "./Remises";
 import { Facturer } from "./Facturer";
@@ -28,6 +29,7 @@ export type Page =
   | { nom: "compta" }
   | { nom: "statistiques" }
   | { nom: "remises" }
+  | { nom: "compteRendu"; seanceId: number; patientId: number }
   | { nom: "remise"; id: number }
   | { nom: "facture"; id: number }
   | { nom: "facturer"; seanceId: number; patientId: number };
@@ -70,6 +72,9 @@ export function App() {
         {page.nom === "factures" && <ListeFactures aller={aller} />}
         {page.nom === "compta" && <Compta aller={aller} />}
         {page.nom === "statistiques" && <PageStatistiques />}
+        {page.nom === "compteRendu" && (
+          <PageCompteRendu key={page.seanceId} seanceId={page.seanceId} patientId={page.patientId} aller={aller} />
+        )}
         {page.nom === "remises" && <Remises aller={aller} />}
         {page.nom === "remise" && <Bordereau key={page.id} id={page.id} aller={aller} />}
         {page.nom === "facture" && <VueFacture key={page.id} id={page.id} aller={aller} />}

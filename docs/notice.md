@@ -118,6 +118,8 @@ Ne copiez pas ce dossier à la main pour sauvegarder, et n'envoyez ces fichiers 
 
 Configuration → « Types de consultation ». Chaque séance peut porter un type (Adulte, Enfant, Bébé…). Vous pouvez en ajouter (« Ajouter un type »), les renommer, les réordonner, les désactiver, et leur donner un tarif proposé : il préremplit la facture, où le montant reste modifiable. Le type n'apparaît jamais sur la facture.
 
+Chaque type a aussi un « Modèle de compte rendu » (« Modifier » le type). C'est un texte dont part le compte rendu d'une nouvelle séance de ce type : à la création, dès que vous choisissez le type, il remplit « Compte rendu », et vous le modifiez librement. Les repères entre accolades sont remplacés automatiquement : `{patient}` (prénom et nom), `{age}`, `{date}` (de la séance), `{antecedents}`, `{traitements}` et `{champ:Libellé}` (un champ de ce type de consultation, tel qu'il est saisi dans la séance). Une information absente donne « […] », à compléter ; écrivez vous-même « […] » là où vous voulez une zone à remplir. Un repère inconnu est refusé à l'enregistrement. Changer de type ne remplace jamais un texte que vous avez saisi ; « Insérer le modèle » le reprend à la demande, à la date et aux champs actuels (il s'ajoute à la suite d'un texte déjà saisi).
+
 ## 10. Compta
 
 Le menu « Compta » montre, pour la période choisie (le mois en cours par défaut, un raccourci ou les dates « Du » et « Au ») : le total facturé, le total encaissé par mode de règlement (selon la date du règlement), les factures en attente et le détail par praticien. Une facture annulée ne compte dans aucun total : elle est listée à part.
@@ -161,3 +163,7 @@ Sur une séance pas encore facturée, « Facturer et encaisser » (réservé au 
 Le menu à gauche reste affiché pendant que vous faites défiler la page. En haut, « Rechercher un patient » : dès les premières lettres du nom ou du prénom, les patients trouvés s'affichent dessous ; un clic (ou la touche Entrée pour le premier) ouvre la fiche. Quand la recherche est vide, les « Patients récents » montrent les 5 derniers patients ouverts, le plus récent en premier, en un clic. Cette liste est propre à la session : elle est vidée à la déconnexion, pour que le remplaçant suivant ne voie pas les patients du précédent.
 
 Viennent ensuite « Accueil », « Nouveau patient », « Patients » (avec le nombre de patients non archivés), « Factures », « Compta », « Statistiques » et « Configuration ». « Factures », « Compta » et « Configuration » sont réservées au titulaire : un remplaçant ne les voit pas. Il n'y a qu'une fiche ouverte à la fois, sans onglets.
+
+## 17. Exporter un compte rendu en PDF
+
+Dans l'historique d'un patient, ouvrez une séance qui a un compte rendu et choisissez « Compte rendu en PDF » : la page « Compte rendu » reprend l'en-tête de votre cabinet, le patient, la date, le type de consultation, le motif et le texte. « Enregistrer en PDF » ou « Imprimer » pour le remettre. C'est un document médical, à ne transmettre qu'avec le consentement du patient. Un remplaçant peut aussi l'exporter.

@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import type { Champ, ModeReglement, SaisieSeance, Seance, TypeSeance } from "../coeur/types";
 import type { Aller } from "./App";
 import { aujourdhui, formaterJour, messageDe, modesDeReglement, useDonnee } from "./outils";
@@ -6,12 +6,14 @@ import { champsVisibles, formaterValeur, lireSaisie, SaisieChamps } from "./Pers
 import { useSession } from "./Session";
 
 function FormulaireSeance({
+  patientId,
   seance,
   types,
   champs,
   enregistrer,
   annuler,
 }: {
+  patientId: number;
   seance?: Seance;
   types: TypeSeance[];
   champs: Champ[];
@@ -22,6 +24,49 @@ function FormulaireSeance({
   const [enCours, setEnCours] = useState(false);
   const [typeId, setTypeId] = useState(String(seance?.typeId ?? ""));
   const duType = typeId ? champsVisibles(champs, Number(typeId)) : [];
+  const formulaire = useRef<HTMLFormElement>(null);
+  const [compteRendu, setCompteRendu] = useState(seance?.compteRendu ?? "");
+  /** Le dernier texte venu du modèle : tant que le compte rendu est encore celui-là, il n'a pas été saisi. */
+  const dernierModele = useRef("");
+  const modele = types.find((t) => t.id === Number(typeId))?.modele ?? "";
+
+  /** Le modèle du type, pour la date et les champs actuellement saisis ; "" sans type. */
+  async function lireModele(type: string): Promise<string> {
+    if (!type) return "";
+    const saisi = new FormData(formulaire.current!);
+    return window.coeur.preremplirCompteRendu(
+      Number(type),
+      patientId,
+      String(saisi.get("date")),
+      lireSaisie(champsVisibles(champs, Number(type)), saisi),
+    );
+  }
+
+  /** À la création, le compte rendu part du modèle du type, sans jamais écraser un texte saisi. */
+  async function changerType(type: string) {
+    setTypeId(type);
+    if (seance) return;
+    try {
+      const texte = await lireModele(type);
+      setCompteRendu((courant) => (courant === "" || courant === dernierModele.current ? texte : courant));
+      dernierModele.current = texte;
+    } catch (e) {
+      setErreur(messageDe(e));
+    }
+  }
+
+  /** À la demande : remplace un texte vide ou encore celui du modèle, sinon s'ajoute à la suite. */
+  async function insererModele() {
+    try {
+      const texte = await lireModele(typeId);
+      setCompteRendu((courant) =>
+        courant === "" || courant === dernierModele.current ? texte : `${courant}\n\n${texte}`,
+      );
+      dernierModele.current = texte;
+    } catch (e) {
+      setErreur(messageDe(e));
+    }
+  }
 
   async function envoyer(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
@@ -46,7 +91,7 @@ function FormulaireSeance({
   }
 
   return (
-    <form onSubmit={envoyer} onChange={() => setErreur("")}>
+    <form ref={formulaire} onSubmit={envoyer} onChange={() => setErreur("")}>
       <fieldset>
         <legend>{seance ? "Modifier la séance" : "Nouvelle séance"}</legend>
         <label>
@@ -59,7 +104,7 @@ function FormulaireSeance({
         </label>
         <label>
           Type de consultation
-          <select name="typeId" value={typeId} onChange={(e) => setTypeId(e.target.value)}>
+          <select name="typeId" value={typeId} onChange={(e) => void changerType(e.target.value)}>
             <option value="">Sans type</option>
             {types
               .filter((t) => t.actif || t.id === seance?.typeId)
@@ -92,8 +137,20 @@ function FormulaireSeance({
         <SaisieChamps key={typeId} champs={duType} valeurs={seance?.personnalises} />
         <label className="large">
           Compte rendu
-          <textarea name="compteRendu" rows={8} defaultValue={seance?.compteRendu ?? ""} />
+          <textarea
+            name="compteRendu"
+            rows={8}
+            value={compteRendu}
+            onChange={(e) => setCompteRendu(e.target.value)}
+          />
         </label>
+        {modele && (
+          <p className="large">
+            <button className="lien" type="button" onClick={() => void insererModele()}>
+              Insérer le modèle « {types.find((t) => t.id === Number(typeId))?.nom} »
+            </button>
+          </p>
+        )}
         {erreur && <p role="alert">{erreur}</p>}
         <div className="actions large">
           <button className="principal" type="submit" disabled={enCours}>
@@ -227,6 +284,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
       return (
         <FormulaireSeance
           key={seance.id}
+          patientId={patientId}
           seance={seance}
           types={types}
           champs={champs}
@@ -260,6 +318,14 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
             </p>
           ))}
         <p className="texte-libre">{seance.compteRendu || "Pas de compte rendu."}</p>
+        {/* Ouvert à tous : un remplaçant lit et remet aussi les comptes rendus des autres. */}
+        {seance.compteRendu && (
+          <p>
+            <button className="lien" onClick={() => aller({ nom: "compteRendu", seanceId: seance.id, patientId })}>
+              Compte rendu en PDF
+            </button>
+          </p>
+        )}
         {aSupprimer === seance.id ? (
           <div className="actions" role="alert">
             <span>Supprimer définitivement cette séance ?</span>
@@ -340,6 +406,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
       {/* Attendre les types : le choix ne doit pas changer sous la saisie. */}
       {saisie === "nouvelle" && donnee && (
         <FormulaireSeance
+          patientId={patientId}
           types={types}
           champs={champs}
           annuler={() => setSaisie(undefined)}
