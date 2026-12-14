@@ -1,9 +1,11 @@
+import { useNotifier } from "./Notifications";
 import { useState, type FormEvent } from "react";
 import type { Facture, ModeReglement } from "../coeur";
 import { aujourdhui, formaterJour, messageDe, modesDeReglement } from "./outils";
 
 /** Le paiement d'une facture : ce qui a été noté, ou de quoi le noter. */
 export function Reglement({ facture, apres }: { facture: Facture; apres(): void }) {
+  const notifier = useNotifier();
   const [echec, setEchec] = useState("");
   const { reglement } = facture;
 
@@ -25,6 +27,7 @@ export function Reglement({ facture, apres }: { facture: Facture; apres(): void 
         date: String(saisie.get("date")),
         mode: String(saisie.get("mode")) as ModeReglement,
       });
+      notifier("Règlement enregistré");
       apres();
     } catch (e) {
       setEchec(messageDe(e));

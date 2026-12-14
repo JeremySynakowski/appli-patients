@@ -1,3 +1,4 @@
+import { useNotifier } from "./Notifications";
 import { useState, type FormEvent } from "react";
 import type { Aller } from "./App";
 import { enCentimes, messageDe, useDonnee } from "./outils";
@@ -5,6 +6,7 @@ import { useSession } from "./Session";
 
 /** Vérification avant d'émettre la facture d'une séance. */
 export function Facturer({ seanceId, patientId, aller }: { seanceId: number; patientId: number; aller: Aller }) {
+  const notifier = useNotifier();
   const { estAdmin } = useSession();
   const { donnee, erreur: erreurLecture } = useDonnee(
     // Un remplaçant n'a pas accès à la configuration : le cœur refusera s'ils sont vides.
@@ -55,6 +57,7 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
         ville: ville!,
         destinataireId: parent?.patientId,
       });
+      notifier(`Facture ${facture.numero} émise`);
       aller({ nom: "facture", id: facture.id });
     } catch (e) {
       setErreur(messageDe(e));

@@ -1,17 +1,18 @@
 import { useState } from "react";
 import type { LigneCompta } from "../coeur/types";
 import type { Aller } from "./App";
+import { Badge, Tuile, Tuiles } from "./Composants";
 import { formaterJour, formaterMontant, messageDe, modesDeReglement, useDonnee } from "./outils";
 import { Retrocessions } from "./Retrocessions";
 import { periodeDe, raccourcis, type Raccourci } from "./periodes";
 
 function Pastille({ ligne }: { ligne: LigneCompta }) {
   return ligne.reglement ? (
-    <span className="pastille">
+    <Badge etat="reglee">
       {modesDeReglement[ligne.reglement.mode]} · {formaterMontant(ligne.montantCentimes)}
-    </span>
+    </Badge>
   ) : (
-    <span className="pastille attente">En attente</span>
+    <Badge etat="attente">En attente</Badge>
   );
 }
 
@@ -22,7 +23,9 @@ function Lignes({ lignes, aller }: { lignes: LigneCompta[]; aller: Aller }) {
         <tr>
           <th scope="col">Date</th>
           <th scope="col">Patient</th>
-          <th scope="col">Montant</th>
+          <th scope="col" className="nombre">
+            Montant
+          </th>
           <th scope="col">Praticien</th>
           <th scope="col">Numéro</th>
           <th scope="col">Règlement</th>
@@ -33,7 +36,7 @@ function Lignes({ lignes, aller }: { lignes: LigneCompta[]; aller: Aller }) {
           <tr key={l.id} onClick={() => aller({ nom: "facture", id: l.id })}>
             <td>{formaterJour(l.date)}</td>
             <td>{l.patient}</td>
-            <td>{formaterMontant(l.montantCentimes)}</td>
+            <td className="nombre">{formaterMontant(l.montantCentimes)}</td>
             <td>{l.praticienNom}</td>
             <td>
               <button className="lien">{l.numero}</button>
@@ -123,26 +126,22 @@ export function Compta({ aller }: { aller: Aller }) {
       {erreur && <p role="alert">{erreur}</p>}
       {!erreur && compta && (
         <>
-          <section className="carte">
-            <h2>Totaux</h2>
-            <p>
-              Total facturé : <strong>{formaterMontant(compta.totalFactureCentimes)}</strong>
-            </p>
-            <p>
-              Total encaissé : <strong>{formaterMontant(compta.encaisse.totalCentimes)}</strong>
-            </p>
-            <p>
-              {Object.entries(modesDeReglement)
-                .map(
-                  ([mode, libelle]) =>
-                    `${libelle} : ${formaterMontant(compta.encaisse.parMode[mode as keyof typeof modesDeReglement])}`,
-                )
-                .join(" · ")}
-            </p>
-            <p>
-              En attente de règlement : <strong>{formaterMontant(compta.totalEnAttenteCentimes)}</strong>
-            </p>
-          </section>
+          <Tuiles>
+            <Tuile libelle="Total facturé" valeur={formaterMontant(compta.totalFactureCentimes)} />
+            <Tuile libelle="Total encaissé" valeur={formaterMontant(compta.encaisse.totalCentimes)} />
+            <Tuile
+              libelle="En attente de règlement"
+              valeur={formaterMontant(compta.totalEnAttenteCentimes)}
+            />
+          </Tuiles>
+          <p className="modes">
+            {Object.entries(modesDeReglement)
+              .map(
+                ([mode, libelle]) =>
+                  `${libelle} : ${formaterMontant(compta.encaisse.parMode[mode as keyof typeof modesDeReglement])}`,
+              )
+              .join(" · ")}
+          </p>
 
           <h2>Par praticien</h2>
           <table className="lecture">

@@ -1,3 +1,4 @@
+import { useNotifier } from "./Notifications";
 import { useState, type FormEvent } from "react";
 import type { ChampsPatient, Patient, SaisiePatient } from "../coeur/types";
 import type { Aller } from "./App";
@@ -8,6 +9,7 @@ type Champ = keyof ChampsPatient;
 
 /** Création d'une fiche, ou modification si `id` est fourni. */
 export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) {
+  const notifier = useNotifier();
   const { donnee, erreur: erreurLecture } = useDonnee(
     () => Promise.all([id === undefined ? null : window.coeur.lirePatient(id), window.coeur.listerChamps()]),
     [id],
@@ -42,6 +44,7 @@ export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) 
         id === undefined
           ? await window.coeur.creerPatient(saisie)
           : await window.coeur.modifierPatient(id, saisie);
+      notifier(id === undefined ? "Patient créé" : "Fiche enregistrée");
       aller({ nom: "patient", id: enregistre.id });
     } catch (e) {
       setErreur(messageDe(e));

@@ -1,3 +1,4 @@
+import { Tuile, Tuiles } from "./Composants";
 import { useState } from "react";
 import { useSession } from "./Session";
 import { useDonnee } from "./outils";
@@ -95,14 +96,10 @@ export function PageStatistiques() {
       {erreur && <p role="alert">{erreur}</p>}
       {!erreur && s && (
         <>
-          <section className="carte">
-            <p>
-              Patients vus : <strong>{s.patientsVus}</strong>
-            </p>
-            <p>
-              Séances : <strong>{s.nombreSeances}</strong>
-            </p>
-          </section>
+          <Tuiles>
+            <Tuile libelle="Patients vus" valeur={s.patientsVus} />
+            <Tuile libelle="Séances" valeur={s.nombreSeances} />
+          </Tuiles>
           <Repartition
             titre="Patients par tranche d'âge"
             lignes={s.parAge.map((l) => ({ nom: l.tranche, nombre: l.nombre }))}

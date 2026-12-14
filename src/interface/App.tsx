@@ -8,6 +8,7 @@ import { PageCompteRendu } from "./PageCompteRendu";
 import { PageStatistiques } from "./PageStatistiques";
 import { Remises } from "./Remises";
 import { Facturer } from "./Facturer";
+import { Icone } from "./Icones";
 import { FichePatient } from "./FichePatient";
 import { FormulairePatient } from "./FormulairePatient";
 import { ListeFactures } from "./ListeFactures";
@@ -50,10 +51,11 @@ export function App() {
   return (
     <div className="application">
       <header>
-        <img src={logo} alt="Emmeline Noe, ostéopathe D.O" width={284} height={66} />
+        <img src={logo} alt="Emmeline Noe, ostéopathe D.O" width={190} height={44} />
         <div className="session">
-          <span>{compte.nom}</span>
-          <button className="lien" onClick={deconnecter}>
+          <span className="compte-nom">{compte.nom}</span>
+          <button className="discret" onClick={deconnecter}>
+            <Icone nom="deconnexion" taille={18} />
             Se déconnecter
           </button>
         </div>
@@ -66,6 +68,7 @@ export function App() {
             <AlerteSauvegarde cles={[page, sauvegardes]} aller={aller} />
           </>
         )}
+        <div className="contenu">
         {page.nom === "accueil" && <Accueil aller={aller} />}
         {page.nom === "reglages" && <Reglages apresSauvegarde={() => setSauvegardes((n) => n + 1)} />}
         {page.nom === "patients" && <ListePatients aller={aller} />}
@@ -84,6 +87,7 @@ export function App() {
         {page.nom === "nouveauPatient" && <FormulairePatient aller={aller} />}
         {page.nom === "patient" && <FichePatient key={page.id} id={page.id} aller={aller} />}
         {page.nom === "modifierPatient" && <FormulairePatient key={page.id} id={page.id} aller={aller} />}
+        </div>
       </main>
     </div>
   );
