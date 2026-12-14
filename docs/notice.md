@@ -136,6 +136,14 @@ Dans « Compta », « Remises en banque » liste les « Chèques et espèces à 
 
 Dans « Nouvelle séance », seuls la date et le motif sont obligatoires. Vous pouvez aussi noter l'« Heure », l'« EVA avant (0 à 10) » et l'« EVA après (0 à 10) », et cocher « Séance importante » : la séance ressort alors dans l'historique. Dès qu'une EVA est notée, la fiche du patient montre l'« Évolution de la douleur (EVA) » d'une séance à l'autre.
 
+### Bilan par appareil et alertes
+
+Dans une séance, « Bilan par appareil » liste les appareils (cardio-vasculaire, pulmonaire, digestif, urinaire, gynécologique, ORL, neurologique, ostéo-articulaire, endocrinien, sommeil et psychisme). Pour chacun : une case, une « Note » et une case « Alerte ». Un appareil où rien n'est noté n'est pas conservé.
+
+Un point coché « Alerte » apparaît en bandeau rouge « Alertes » en haut de la fiche du patient, avec la note et la date de la séance, et il y reste, d'une séance à l'autre, jusqu'à ce que vous cliquiez sur « Lever l'alerte » (un remplaçant peut aussi le faire). Lever l'alerte la retire du bandeau mais garde la note dans la séance. Rien du bilan ne figure jamais sur une facture.
+
+Configuration → « Bilan par appareil » : ajouter, renommer, réordonner (« Monter », « Descendre ») ou « Masquer » un appareil. Masquer ne supprime rien : ce qui a été noté, alertes comprises, reste et peut se modifier ; l'appareil n'est simplement plus proposé dans les nouvelles séances. « Réafficher » le fait revenir.
+
 ## 12. Champs personnalisés
 
 Configuration → « Champs personnalisés ». Dans « Champs de », choisissez la fiche patient ou un type de consultation, puis « Ajouter un champ » : un libellé et une nature (texte court, texte long, case à cocher, liste de choix, nombre ou date). Les champs de la fiche patient apparaissent dans « Autres informations » ; ceux d'un type apparaissent dans la séance quand vous choisissez ce type.

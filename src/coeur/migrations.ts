@@ -132,4 +132,24 @@ export const migrations: readonly string[] = [
   ALTER TABLE reglement ADD COLUMN remise_id INTEGER REFERENCES remise (id)`,
   // Le modèle de compte rendu de chaque type de consultation : du texte avec des {repères} à remplir.
   "ALTER TABLE type_seance ADD COLUMN modele TEXT NOT NULL DEFAULT ''",
+  // Le bilan par appareil : la liste que le titulaire adapte (un appareil se masque, ne se supprime pas),
+  // et, par séance, une case, une note et un marqueur « alerte » pour chacun. Effacé avec sa séance.
+  `CREATE TABLE appareil (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    masque INTEGER NOT NULL DEFAULT 0
+  );
+  INSERT INTO appareil (nom, position) VALUES
+    ('Cardio-vasculaire', 1), ('Pulmonaire', 2), ('Digestif', 3), ('Urinaire', 4),
+    ('Gynécologique', 5), ('ORL', 6), ('Neurologique', 7), ('Ostéo-articulaire', 8),
+    ('Endocrinien', 9), ('Sommeil et psychisme', 10);
+  CREATE TABLE bilan (
+    seance_id INTEGER NOT NULL REFERENCES seance (id) ON DELETE CASCADE,
+    appareil_id INTEGER NOT NULL REFERENCES appareil (id),
+    coche INTEGER NOT NULL DEFAULT 0,
+    note TEXT NOT NULL DEFAULT '',
+    alerte INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (seance_id, appareil_id)
+  )`,
 ];

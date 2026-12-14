@@ -1,5 +1,5 @@
 import { useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
-import type { Champ, ModeReglement, SaisieSeance, Seance, TypeSeance } from "../coeur/types";
+import type { Appareil, Champ, ModeReglement, SaisieSeance, Seance, TypeSeance } from "../coeur/types";
 import type { Aller } from "./App";
 import { aujourdhui, formaterJour, messageDe, modesDeReglement, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur, lireSaisie, SaisieChamps } from "./Personnalises";
@@ -8,6 +8,7 @@ import { useSession } from "./Session";
 function FormulaireSeance({
   patientId,
   seance,
+  appareils,
   types,
   champs,
   enregistrer,
@@ -15,6 +16,7 @@ function FormulaireSeance({
 }: {
   patientId: number;
   seance?: Seance;
+  appareils: Appareil[];
   types: TypeSeance[];
   champs: Champ[];
   enregistrer: (saisie: SaisieSeance) => Promise<void>;
@@ -24,6 +26,8 @@ function FormulaireSeance({
   const [enCours, setEnCours] = useState(false);
   const [typeId, setTypeId] = useState(String(seance?.typeId ?? ""));
   const duType = typeId ? champsVisibles(champs, Number(typeId)) : [];
+  /** Un appareil masqué reste visible là où il a déjà été noté. */
+  const proposes = appareils.filter((a) => !a.masque || seance?.bilan.some((l) => l.appareilId === a.id));
   const formulaire = useRef<HTMLFormElement>(null);
   const [compteRendu, setCompteRendu] = useState(seance?.compteRendu ?? "");
   /** Le dernier texte venu du modèle : tant que le compte rendu est encore celui-là, il n'a pas été saisi. */
@@ -80,6 +84,16 @@ function FormulaireSeance({
       evaApres: nombre(valeurs.evaApres),
       importante: "importante" in valeurs,
       personnalises: lireSaisie(duType, formulaire),
+      bilan: Object.fromEntries(
+        proposes.map((a) => [
+          a.id,
+          {
+            coche: formulaire.has(`bilan-coche-${a.id}`),
+            note: String(formulaire.get(`bilan-note-${a.id}`) ?? ""),
+            alerte: formulaire.has(`bilan-alerte-${a.id}`),
+          },
+        ]),
+      ),
     } as unknown as SaisieSeance;
     setEnCours(true);
     try {
@@ -135,6 +149,30 @@ function FormulaireSeance({
           Séance importante
         </label>
         <SaisieChamps key={typeId} champs={duType} valeurs={seance?.personnalises} />
+        <details className="large bilan" open={Boolean(seance?.bilan.length)}>
+          <summary>Bilan par appareil</summary>
+          {proposes.map((a) => {
+            const ligne = seance?.bilan.find((l) => l.appareilId === a.id);
+            return (
+              <div className="ligne-bilan" key={a.id}>
+                <label className="case">
+                  <input name={`bilan-coche-${a.id}`} type="checkbox" defaultChecked={ligne?.coche} />
+                  {a.nom}
+                </label>
+                <input
+                  name={`bilan-note-${a.id}`}
+                  aria-label={`Note : ${a.nom}`}
+                  placeholder="Note"
+                  defaultValue={ligne?.note ?? ""}
+                />
+                <label className="case">
+                  <input name={`bilan-alerte-${a.id}`} type="checkbox" defaultChecked={ligne?.alerte} />
+                  Alerte
+                </label>
+              </div>
+            );
+          })}
+        </details>
         <label className="large">
           Compte rendu
           <textarea
@@ -222,9 +260,11 @@ interface Props {
   aller: Aller;
   saisie: Saisie;
   setSaisie: Dispatch<SetStateAction<Saisie>>;
+  /** Appelé quand l'historique change : la fiche relit ses alertes. */
+  apres: () => void;
 }
 
-export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
+export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
   const [version, setVersion] = useState(0);
   const { compte, estAdmin } = useSession();
   const [aSupprimer, setASupprimer] = useState<number>();
@@ -239,14 +279,16 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
         window.coeur.facturesDesSeances(patientId),
         window.coeur.listerTypesSeance(),
         window.coeur.listerChamps(),
+        window.coeur.listerAppareils(),
       ]),
     [patientId, version],
   );
-  const [seances, factures, types = [], champs = []] = donnee ?? [];
+  const [seances, factures, types = [], champs = [], appareils = []] = donnee ?? [];
 
   function terminer() {
     setSaisie(undefined);
     setVersion((v) => v + 1);
+    apres();
   }
 
   function demanderSuppression(id: number | undefined) {
@@ -262,6 +304,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
       // Recharger sans fermer une saisie en cours sur une autre séance.
       setSaisie((courante) => (courante === id ? undefined : courante));
       setVersion((v) => v + 1);
+      apres();
     } catch (e) {
       setErreurSuppression(messageDe(e));
     }
@@ -285,6 +328,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
         <FormulaireSeance
           key={seance.id}
           patientId={patientId}
+          appareils={appareils}
           seance={seance}
           types={types}
           champs={champs}
@@ -317,6 +361,21 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
               <strong>{c.libelle} :</strong> {formaterValeur(c, seance.personnalises[c.id])}
             </p>
           ))}
+        {seance.bilan.length > 0 && (
+          <div>
+            <strong>Bilan par appareil</strong>
+            <ul>
+              {seance.bilan.map((l) => (
+                <li key={l.appareilId}>
+                  {appareils.find((a) => a.id === l.appareilId)?.nom}
+                  {l.coche && " ✓"}
+                  {l.alerte && <strong> · Alerte</strong>}
+                  {l.note && ` : ${l.note}`}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <p className="texte-libre">{seance.compteRendu || "Pas de compte rendu."}</p>
         {/* Ouvert à tous : un remplaçant lit et remet aussi les comptes rendus des autres. */}
         {seance.compteRendu && (
@@ -407,6 +466,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
       {saisie === "nouvelle" && donnee && (
         <FormulaireSeance
           patientId={patientId}
+          appareils={appareils}
           types={types}
           champs={champs}
           annuler={() => setSaisie(undefined)}
