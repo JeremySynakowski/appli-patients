@@ -151,3 +151,7 @@ Le titulaire voit tout le cabinet et peut choisir un « Praticien » pour ne voi
 Le menu « Statistiques » détaille l'activité sur la période choisie (les « 12 derniers mois » par défaut, un raccourci ou les dates « Du » et « Au ») : les patients vus (une fois chacun, même vus plusieurs fois), le nombre de séances, les « Patients par tranche d'âge » (0-5, 5-20, 20-40, 40-60, plus de 60 ans), les « Patients par sexe » et les « Séances par type de consultation ». L'âge est celui du patient à sa dernière séance de la période ; les fiches sans date de naissance ou sans sexe sont comptées en « Non renseigné ». Ce sont des nombres, jamais des montants.
 
 Le titulaire voit tout le cabinet et peut choisir un « Praticien » ; un remplaçant ne voit que ses séances.
+
+## 15. Facturer et encaisser d'un geste
+
+Sur une séance pas encore facturée, « Facturer et encaisser » (réservé au titulaire) propose les quatre modes de règlement : un clic sur l'un d'eux émet la facture au tarif proposé (celui du type de consultation, sinon votre tarif habituel, avec l'adresse de la fiche) et note son règlement à la date du jour. C'est exactement « Facturer » puis « Enregistrer le règlement » en une seule fois : tout est fait, ou rien. Pour changer le montant ou l'adresse avant d'émettre, utilisez « Facturer ». Une facture émise ne se modifie plus : seule une annulation la corrige.
