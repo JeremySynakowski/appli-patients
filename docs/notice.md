@@ -146,7 +146,7 @@ Dans « Comptabilité », « Remises en banque » liste les « Chèques et espè
 
 ## 11. Séances
 
-Sur la fiche d'un patient, l'onglet « Séances » garde l'historique. « Nouvelle séance » (en haut de la fiche) ouvre un panneau à droite : la fiche reste visible dessous. « Modifier » sur une séance ouvre le même panneau. Seuls la date et le motif sont obligatoires. Vous pouvez aussi noter l'« Heure », la « Douleur avant (EVA) » et la « Douleur après (EVA) » en cliquant une valeur de 0 à 10 (« Effacer » la retire), et cocher « Séance importante » : la séance ressort alors dans l'historique. **Ctrl + Entrée** enregistre sans quitter le clavier. « Annuler », la croix ou la touche Échap ferment le panneau ; si vous avez déjà saisi quelque chose, l'application demande confirmation avant de l'abandonner. Dès qu'une EVA est notée, l'onglet montre l'« Évolution de la douleur (EVA) » en courbe : une ligne « Avant », une ligne « Après ».
+Sur la fiche d'un patient, l'onglet « Séances » garde l'historique. « Nouvelle séance » (en haut de la fiche) ouvre un panneau à droite : la fiche reste visible dessous. « Modifier » sur une séance ouvre le même panneau. Seuls la date et le motif sont obligatoires. Vous pouvez aussi noter l'« Heure » et cocher « Séance importante » : la séance ressort alors dans l'historique. **Ctrl + Entrée** enregistre sans quitter le clavier. « Annuler », la croix ou la touche Échap ferment le panneau ; si vous avez déjà saisi quelque chose, l'application demande confirmation avant de l'abandonner.
 
 ### Antécédents médicaux
 

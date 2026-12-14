@@ -4,16 +4,10 @@ import { estUneDate } from "./dates";
 import { estFacturee } from "./enVigueur";
 import type { Compte, SaisieSeance, Seance, TypeSeance } from "./types";
 
+// Les colonnes eva_avant et eva_apres (douleur) restent dans la base mais ne sont plus lues ni écrites.
 const selection = `SELECT id, patient_id AS patientId, praticien_id AS praticienId, date, motif,
-  compte_rendu AS compteRendu, type_id AS typeId, heure, eva_avant AS evaAvant, eva_apres AS evaApres,
+  compte_rendu AS compteRendu, type_id AS typeId, heure,
   importante, gratuite, motif_gratuite AS motifGratuite FROM seance`;
-
-function verifierEva(valeur: number | null = null): number | null {
-  if (valeur !== null && !(Number.isInteger(valeur) && valeur >= 0 && valeur <= 10)) {
-    throw new Error("L'EVA va de 0 à 10.");
-  }
-  return valeur;
-}
 
 interface Dependances {
   lirePatient(id: number): unknown;
@@ -41,22 +35,18 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
       compteRendu: (saisie.compteRendu ?? "").trim(),
       typeId,
       heure,
-      evaAvant: verifierEva(saisie.evaAvant),
-      evaApres: verifierEva(saisie.evaApres),
       importante: saisie.importante ?? false,
     };
   }
 
   /** Les valeurs d'une saisie, dans l'ordre des colonnes ci-dessous. */
-  const colonnes = "date, motif, compte_rendu, type_id, heure, eva_avant, eva_apres, importante";
+  const colonnes = "date, motif, compte_rendu, type_id, heure, importante";
   const valeurs = (s: ReturnType<typeof normaliser>) => [
     s.date,
     s.motif,
     s.compteRendu,
     s.typeId,
     s.heure,
-    s.evaAvant,
-    s.evaApres,
     Number(s.importante),
   ];
 
@@ -103,7 +93,7 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
       const praticienId = dependances.compteConnecte().id;
       const id = dependances.champs.enregistrer("seance", seance.typeId, saisie.personnalises ?? {}, {}, () => {
         const { lastInsertRowid } = base
-          .prepare(`INSERT INTO seance (patient_id, praticien_id, ${colonnes}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+          .prepare(`INSERT INTO seance (patient_id, praticien_id, ${colonnes}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
           .run(patientId, praticienId, ...valeurs(seance));
         return Number(lastInsertRowid);
       });
@@ -115,7 +105,7 @@ export function gestionSeances(base: DatabaseSync, dependances: Dependances) {
       const seance = normaliser(saisie, typeActuel);
       dependances.champs.enregistrer("seance", seance.typeId, saisie.personnalises ?? {}, actuelles, () => {
         base
-          .prepare(`UPDATE seance SET (${colonnes}) = (?, ?, ?, ?, ?, ?, ?, ?) WHERE id = ?`)
+          .prepare(`UPDATE seance SET (${colonnes}) = (?, ?, ?, ?, ?, ?) WHERE id = ?`)
           .run(...valeurs(seance), id);
         return id;
       });
