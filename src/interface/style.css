@@ -1403,3 +1403,10 @@ label.case {
   flex-wrap: wrap;
   align-items: flex-end;
 }
+
+/* Les formulaires de la Configuration : le même cadre que les autres blocs. */
+.grille-formulaire {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+}

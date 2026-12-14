@@ -24,8 +24,9 @@ export function ChangerCode() {
 
   return (
     <form onSubmit={changer}>
-      <fieldset>
-        <legend>Code d'accès</legend>
+      <section className="carte">
+        <h2>Code d'accès</h2>
+        <div className="grille-formulaire">
         <ChampCode nom="actuel" libelle="Code actuel" />
         <span />
         <ChampCode nom="code" libelle="Nouveau code" />
@@ -37,7 +38,8 @@ export function ChangerCode() {
             Changer le code
           </button>
         </div>
-      </fieldset>
+        </div>
+      </section>
     </form>
   );
 }
