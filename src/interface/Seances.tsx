@@ -1,7 +1,7 @@
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
-import type { Champ, SaisieSeance, Seance, TypeSeance } from "../coeur/types";
+import type { Champ, ModeReglement, SaisieSeance, Seance, TypeSeance } from "../coeur/types";
 import type { Aller } from "./App";
-import { aujourdhui, formaterJour, messageDe, useDonnee } from "./outils";
+import { aujourdhui, formaterJour, messageDe, modesDeReglement, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur, lireSaisie, SaisieChamps } from "./Personnalises";
 import { useSession } from "./Session";
 
@@ -172,6 +172,9 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
   const { compte, estAdmin } = useSession();
   const [aSupprimer, setASupprimer] = useState<number>();
   const [erreurSuppression, setErreurSuppression] = useState("");
+  /** La séance dont on choisit le mode de règlement, pour la facturer et l'encaisser d'un geste. */
+  const [aEncaisser, setAEncaisser] = useState<number>();
+  const [erreurEncaissement, setErreurEncaissement] = useState("");
   const { donnee, erreur } = useDonnee(
     () =>
       Promise.all([
@@ -204,6 +207,16 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
       setVersion((v) => v + 1);
     } catch (e) {
       setErreurSuppression(messageDe(e));
+    }
+  }
+
+  async function facturerEtEncaisser(seanceId: number, mode: ModeReglement) {
+    setErreurEncaissement("");
+    try {
+      const facture = await window.coeur.facturerEtEncaisser(seanceId, mode);
+      aller({ nom: "facture", id: facture.id });
+    } catch (e) {
+      setErreurEncaissement(messageDe(e));
     }
   }
 
@@ -274,6 +287,35 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
                   Facturer
                 </button>
               )}
+              {/* Le règlement est réservé au titulaire : lui seul peut facturer et encaisser. */}
+              {!facture && estAdmin && aEncaisser !== seance.id && (
+                <button
+                  className="secondaire"
+                  onClick={() => {
+                    setErreurEncaissement("");
+                    setAEncaisser(seance.id);
+                  }}
+                >
+                  Facturer et encaisser
+                </button>
+              )}
+              {!facture && estAdmin && aEncaisser === seance.id && (
+                <span className="actions" role="group" aria-label="Mode de règlement">
+                  Facturer au tarif proposé et encaisser aujourd'hui, par :
+                  {Object.entries(modesDeReglement).map(([mode, libelle]) => (
+                    <button
+                      key={mode}
+                      className="principal"
+                      onClick={() => facturerEtEncaisser(seance.id, mode as ModeReglement)}
+                    >
+                      {libelle}
+                    </button>
+                  ))}
+                  <button className="secondaire" onClick={() => setAEncaisser(undefined)}>
+                    Annuler
+                  </button>
+                </span>
+              )}
               <button className="lien" onClick={() => setSaisie(seance.id)}>
                 Modifier
               </button>
@@ -294,6 +336,7 @@ export function Seances({ patientId, aller, saisie, setSaisie }: Props) {
       <h2>Séances</h2>
       {erreur && <p role="alert">{erreur}</p>}
       {erreurSuppression && <p role="alert">{erreurSuppression}</p>}
+      {erreurEncaissement && <p role="alert">{erreurEncaissement}</p>}
       {/* Attendre les types : le choix ne doit pas changer sous la saisie. */}
       {saisie === "nouvelle" && donnee && (
         <FormulaireSeance

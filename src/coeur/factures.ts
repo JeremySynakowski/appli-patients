@@ -3,6 +3,7 @@ import { jour } from "./dates";
 import { estFacturee } from "./enVigueur";
 import { verifierMontant } from "./praticien";
 import type { Reglages } from "./reglages";
+import { ecrireReglement, verifierReglement } from "./reglements";
 import type {
   Compte,
   Facture,
@@ -136,7 +137,7 @@ export function gestionFactures(
    * Attribue le numéro suivant et écrit le document. Tout se passe dans une même
    * transaction : jamais de numéro perdu.
    */
-  function numeroter(preparer: () => Contenu): Facture {
+  function numeroter(preparer: () => Contenu, apres?: (factureId: number) => void): Facture {
     const aujourdhui = jour(horloge());
     const annee = Number(aujourdhui.slice(0, 4));
     base.exec("BEGIN IMMEDIATE");
@@ -167,12 +168,47 @@ export function gestionFactures(
           contenu.praticienId,
           contenu.remplacant,
         );
+      // Dans la même transaction : si cela échoue, la facture et son numéro ne sont pas écrits.
+      apres?.(Number(lastInsertRowid));
       base.exec("COMMIT");
       return lireFacture(Number(lastInsertRowid));
     } catch (erreur) {
       if (base.isTransaction) base.exec("ROLLBACK");
       throw erreur;
     }
+  }
+
+  function emettre(seanceId: number, saisie: SaisieFacture, apres?: (factureId: number) => void): Facture {
+    exigerNumerotationConfirmee();
+    const { tarifCentimes: _, ...praticien } = dependances.lirePraticien();
+    if (!praticien.nom) {
+      throw new Error("Renseignez d'abord vos informations professionnelles dans les réglages.");
+    }
+    verifierMontant(saisie.montantCentimes);
+    // Facultative : sur une note d'honoraires à un particulier, son nom suffit.
+    const adresse = {
+      adresse: (saisie.adresse ?? "").trim(),
+      codePostal: (saisie.codePostal ?? "").trim(),
+      ville: (saisie.ville ?? "").trim(),
+    };
+    return numeroter(() => {
+      const projet = preparerFacture(seanceId);
+      const { patientId, praticienId } = dependances.lireSeance(seanceId);
+      const auteur = dependances.lireCompte(praticienId);
+      return {
+        praticien,
+        destinataire: { nom: projet.destinataire.nom, ...adresse },
+        patient: projet.patient,
+        libelle: projet.libelle,
+        montantCentimes: saisie.montantCentimes,
+        mentionTva,
+        patientId,
+        praticienId,
+        remplacant: auteur.role === "remplacant" ? auteur.nom : "",
+        seanceId,
+        annuleId: null,
+      };
+    }, apres);
   }
 
   /** Non nul après une restauration, tant que le prochain numéro n'est pas confirmé. */
@@ -220,37 +256,21 @@ export function gestionFactures(
     },
 
     /** Émet la facture. Elle ne pourra plus être modifiée, seulement annulée par un avoir. */
-    emettreFacture(seanceId: number, saisie: SaisieFacture): Facture {
-      exigerNumerotationConfirmee();
-      const { tarifCentimes: _, ...praticien } = dependances.lirePraticien();
-      if (!praticien.nom) {
-        throw new Error("Renseignez d'abord vos informations professionnelles dans les réglages.");
-      }
-      verifierMontant(saisie.montantCentimes);
-      // Facultative : sur une note d'honoraires à un particulier, son nom suffit.
-      const adresse = {
-        adresse: (saisie.adresse ?? "").trim(),
-        codePostal: (saisie.codePostal ?? "").trim(),
-        ville: (saisie.ville ?? "").trim(),
-      };
-      return numeroter(() => {
-        const projet = preparerFacture(seanceId);
-        const { patientId, praticienId } = dependances.lireSeance(seanceId);
-        const auteur = dependances.lireCompte(praticienId);
-        return {
-          praticien,
-          destinataire: { nom: projet.destinataire.nom, ...adresse },
-          patient: projet.patient,
-          libelle: projet.libelle,
-          montantCentimes: saisie.montantCentimes,
-          mentionTva,
-          patientId,
-          praticienId,
-          remplacant: auteur.role === "remplacant" ? auteur.nom : "",
-          seanceId,
-          annuleId: null,
-        };
-      });
+    emettreFacture: (seanceId: number, saisie: SaisieFacture): Facture => emettre(seanceId, saisie),
+
+    /**
+     * Émet la facture au tarif proposé et note son règlement du jour, en une seule transaction :
+     * les mêmes règles que `emettreFacture` puis `enregistrerReglement`, ou rien.
+     */
+    facturerEtEncaisser(seanceId: number, mode: ModeReglement): Facture {
+      const projet = preparerFacture(seanceId);
+      const reglement = { date: jour(horloge()), mode };
+      verifierReglement(reglement, horloge);
+      return emettre(
+        seanceId,
+        { montantCentimes: projet.montantCentimes, ...projet.destinataire },
+        (id) => ecrireReglement(base, id, reglement),
+      );
     },
 
     /** Annule une facture par un avoir du montant opposé. La facture elle-même ne change pas. */
