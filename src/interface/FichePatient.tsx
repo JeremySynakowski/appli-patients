@@ -121,6 +121,14 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
           <button className="secondaire" onClick={() => aller({ nom: "modifierPatient", id })}>
             Modifier la fiche
           </button>
+          {estAdmin && (
+            <button
+              className="secondaire"
+              onClick={() => aller({ nom: "personnaliser", cible: null, retour: { nom: "patient", id } })}
+            >
+              Personnaliser
+            </button>
+          )}
         </div>
       </div>
       {alertes.length > 0 && (

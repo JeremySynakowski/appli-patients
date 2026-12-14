@@ -1,14 +1,16 @@
 import { useState, type FormEvent } from "react";
+import type { Aller } from "./App";
 import type { SaisieTypeSeance, TypeSeance } from "../coeur/types";
 import { enCentimes, formaterMontant, messageDe, useDonnee } from "./outils";
 
 function saisieDe(formulaire: HTMLFormElement): SaisieTypeSeance {
-  const { nom, tarif, modele } = Object.fromEntries(new FormData(formulaire)) as Record<string, string>;
-  return { nom: nom!, tarifCentimes: tarif ? enCentimes(tarif) : null, modele: modele ?? "" };
+  const { nom, tarif } = Object.fromEntries(new FormData(formulaire)) as Record<string, string>;
+  // Le modèle de compte rendu se règle dans le modèle de séance : il n'est pas touché ici.
+  return { nom: nom!, tarifCentimes: tarif ? enCentimes(tarif) : null };
 }
 
 /** Les types de consultation et leurs tarifs, gérés par le titulaire. */
-export function TypesSeance() {
+export function TypesSeance({ aller }: { aller: Aller }) {
   const [version, setVersion] = useState(0);
   /** La saisie ouverte : un nouveau type, un type existant, ou aucune. */
   const [saisie, setSaisie] = useState<"nouveau" | number>();
@@ -59,16 +61,6 @@ export function TypesSeance() {
               defaultValue={type?.tarifCentimes ? type.tarifCentimes / 100 : ""}
             />
           </label>
-          <label className="large">
-            Modèle de compte rendu
-            <textarea name="modele" rows={8} defaultValue={type?.modele ?? ""} />
-          </label>
-          <p className="large">
-            Le compte rendu d'une nouvelle séance de ce type part de ce texte, que vous modifiez ensuite. Repères
-            remplacés automatiquement : {"{patient}"} (prénom et nom), {"{age}"}, {"{date}"} (de la séance),{" "}
-            {"{antecedents}"}, {"{traitements}"} et {"{champ:Libellé}"} (un champ de ce type de consultation). Une
-            information absente donne […], à compléter.
-          </p>
           <div className="actions large">
             <button className="principal" type="submit">
               Enregistrer le type
@@ -100,6 +92,12 @@ export function TypesSeance() {
           <span>{type.tarifCentimes === null ? "Tarif par défaut" : formaterMontant(type.tarifCentimes)}</span>
           <button className="lien" onClick={() => ouvrir(type.id)}>
             Modifier
+          </button>
+          <button
+            className="lien"
+            onClick={() => aller({ nom: "personnaliser", cible: type.id, retour: { nom: "reglages" } })}
+          >
+            Champs et modèle
           </button>
           <button
             className="lien"

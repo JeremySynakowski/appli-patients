@@ -1134,3 +1134,102 @@ label.case {
     display: none;
   }
 }
+
+/* Personnalisation : le modèle de la fiche */
+.champ-modele {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--peche);
+  border-radius: var(--rayon);
+  background: #fff;
+}
+
+.champ-modele.masque {
+  opacity: 0.55;
+  background: var(--creme);
+}
+
+.champ-modele.depot {
+  border-color: var(--ocre);
+  box-shadow: 0 -3px 0 var(--ocre);
+}
+
+.champ-modele[draggable="true"] {
+  cursor: grab;
+}
+
+.poignee {
+  align-self: center;
+  color: var(--gris);
+  letter-spacing: -2px;
+  user-select: none;
+}
+
+.champ-corps {
+  flex: 1;
+  min-width: 0;
+}
+
+.libelle-champ {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dashed var(--ocre);
+  background: none;
+  color: var(--vert);
+  font-weight: 600;
+  cursor: text;
+}
+
+.actions-champ {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 10px;
+}
+
+.apercu {
+  display: block;
+  margin-top: 6px;
+  max-width: 360px;
+  pointer-events: none;
+}
+
+.ajout-ici {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  padding: 4px;
+  border: 1px dashed transparent;
+  border-radius: var(--rayon);
+  background: none;
+  color: var(--gris);
+  font-size: 0.85rem;
+  opacity: 0.55;
+}
+
+.ajout-ici:hover,
+.ajout-ici:focus-visible {
+  border-color: var(--ocre);
+  color: var(--vert);
+  opacity: 1;
+}
+
+.nouveau-champ {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+  margin: 6px 0;
+  padding: 12px;
+  border: 1px solid var(--ocre);
+  border-radius: var(--rayon);
+  background: var(--jaune);
+}
+
+.apercu input,
+.apercu select,
+.apercu textarea {
+  display: block;
+  margin-top: 4px;
+}

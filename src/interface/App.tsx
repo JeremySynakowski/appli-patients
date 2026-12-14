@@ -4,6 +4,7 @@ import { Accueil } from "./Accueil";
 import { AlerteSauvegarde } from "./AlerteSauvegarde";
 import { Bordereau } from "./Bordereau";
 import { Compta } from "./Compta";
+import { Personnaliser } from "./Personnaliser";
 import { PageCompteRendu } from "./PageCompteRendu";
 import { PageStatistiques } from "./PageStatistiques";
 import { Remises } from "./Remises";
@@ -23,6 +24,8 @@ export type Page =
   | { nom: "accueil" }
   | { nom: "patients" }
   | { nom: "reglages" }
+  /** `cible` : null pour la fiche patient, sinon un type de séance ; `retour` : la page où « Terminer » ramène. */
+  | { nom: "personnaliser"; cible: number | null; retour: Page }
   | { nom: "nouveauPatient" }
   | { nom: "patient"; id: number }
   | { nom: "modifierPatient"; id: number }
@@ -72,7 +75,10 @@ export function App() {
         )}
         <div className="contenu">
         {page.nom === "accueil" && <Accueil aller={aller} />}
-        {page.nom === "reglages" && <Reglages apresSauvegarde={() => setSauvegardes((n) => n + 1)} />}
+        {page.nom === "reglages" && <Reglages aller={aller} apresSauvegarde={() => setSauvegardes((n) => n + 1)} />}
+        {page.nom === "personnaliser" && estAdmin && (
+          <Personnaliser key={String(page.cible)} cible={page.cible} retour={page.retour} aller={aller} />
+        )}
         {page.nom === "patients" && <ListePatients aller={aller} recherche={recherche} effacer={() => setRecherche("")} />}
         {page.nom === "factures" && <ListeFactures aller={aller} />}
         {page.nom === "compta" && <Compta aller={aller} />}

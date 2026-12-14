@@ -100,7 +100,7 @@ Essayez une restauration une fois, au calme : c'est la seule façon de savoir qu
 
 La liste « Patients » montre pour chacun son âge et sa « Dernière séance » (« Jamais vu » sinon). Cliquez l'en-tête « Nom », « Âge » ou « Dernière séance » pour trier (par défaut : par nom ; par âge, le plus jeune d'abord ; par dernière séance, la plus récente d'abord).
 
-La fiche d'un patient garde son nom, son âge, ses alertes et les boutons « Nouvelle séance » et « Modifier la fiche » en haut, même quand vous faites défiler. En dessous, quatre onglets : « Résumé » (état civil, autres informations, antécédents), « Séances », « Facturation » (les factures du patient, réservée au titulaire) et « Documents et liens ». Dans « Résumé », les informations non renseignées ne sont pas affichées ; « Voir les champs vides » les montre.
+La fiche d'un patient garde son nom, son âge, ses alertes et les boutons « Nouvelle séance », « Modifier la fiche » et, pour le titulaire, « Personnaliser » en haut, même quand vous faites défiler. En dessous, quatre onglets : « Résumé » (état civil, autres informations, antécédents), « Séances », « Facturation » (les factures du patient, réservée au titulaire) et « Documents et liens ». Dans « Résumé », les informations non renseignées ne sont pas affichées ; « Voir les champs vides » les montre.
 
 ## 7. Archiver ou supprimer un patient
 
@@ -124,7 +124,7 @@ Ne copiez pas ce dossier à la main pour sauvegarder, et n'envoyez ces fichiers 
 
 Configuration → « Types de consultation ». Chaque séance peut porter un type (Adulte, Enfant, Bébé…). Vous pouvez en ajouter (« Ajouter un type »), les renommer, les réordonner, les désactiver, et leur donner un tarif proposé : il préremplit la facture, où le montant reste modifiable. Le type n'apparaît jamais sur la facture.
 
-Chaque type a aussi un « Modèle de compte rendu » (« Modifier » le type). C'est un texte dont part le compte rendu d'une nouvelle séance de ce type : à la création, dès que vous choisissez le type, il remplit « Compte rendu », et vous le modifiez librement. Les repères entre accolades sont remplacés automatiquement : `{patient}` (prénom et nom), `{age}`, `{date}` (de la séance), `{antecedents}`, `{traitements}` et `{champ:Libellé}` (un champ de ce type de consultation, tel qu'il est saisi dans la séance). Une information absente donne « […] », à compléter ; écrivez vous-même « […] » là où vous voulez une zone à remplir. Un repère inconnu est refusé à l'enregistrement. Changer de type ne remplace jamais un texte que vous avez saisi ; « Insérer le modèle » le reprend à la demande, à la date et aux champs actuels (il s'ajoute à la suite d'un texte déjà saisi).
+Chaque type a aussi un « Modèle de compte rendu », qui se règle dans le modèle de séance (« Champs et modèle » sur le type, ou « Personnaliser cette séance » dans une séance). C'est un texte dont part le compte rendu d'une nouvelle séance de ce type : à la création, dès que vous choisissez le type, il remplit « Compte rendu », et vous le modifiez librement. Les repères entre accolades sont remplacés automatiquement : `{patient}` (prénom et nom), `{age}`, `{date}` (de la séance), `{antecedents}`, `{traitements}` et `{champ:Libellé}` (un champ de ce type de consultation, tel qu'il est saisi dans la séance). Une information absente donne « […] », à compléter ; écrivez vous-même « […] » là où vous voulez une zone à remplir. Un repère inconnu est refusé à l'enregistrement. Changer de type ne remplace jamais un texte que vous avez saisi ; « Insérer le modèle » le reprend à la demande, à la date et aux champs actuels (il s'ajoute à la suite d'un texte déjà saisi).
 
 ## 10. Compta
 
@@ -152,9 +152,18 @@ Configuration → « Bilan par appareil » : ajouter, renommer, réordonner (« 
 
 ## 12. Champs personnalisés
 
-Configuration → « Champs personnalisés ». Dans « Champs de », choisissez la fiche patient ou un type de consultation, puis « Ajouter un champ » : un libellé et une nature (texte court, texte long, case à cocher, liste de choix, nombre ou date). Les champs de la fiche patient apparaissent dans « Autres informations » ; ceux d'un type apparaissent dans la séance quand vous choisissez ce type.
+On personnalise les champs **dans la fiche elle-même**. Sur la fiche d'un patient, le bouton « Personnaliser » (titulaire seulement) ouvre un modèle de fiche : il ne contient aucune donnée de patient, seulement la mise en page. Dans la saisie d'une séance, « Personnaliser cette séance » ouvre le modèle de séance du type choisi. Depuis Configuration, « Champs personnalisés » (et « Champs et modèle » sur un type de consultation) mènent au même modèle. La liste « Personnaliser » en haut change de fiche : la fiche patient ou une séance d'un autre type.
 
-Vous pouvez changer le libellé et l'ordre (« Monter », « Descendre »), mais pas la nature. « Masquer » retire le champ des écrans sans effacer ce qui a été saisi ; « Réafficher » le fait revenir avec ses valeurs. Le nom, le prénom, la date de naissance et les coordonnées ne se modifient pas.
+Dans le modèle :
+
+- **Ajouter** : « + Ajouter un champ ici » entre deux champs. Donnez un libellé et une nature (texte court, texte long, case à cocher, liste de choix, nombre ou date) ; un aperçu montre ce que l'on verra. Les champs de la fiche patient apparaissent dans « Autres informations » ; ceux d'un type apparaissent dans la séance quand on choisit ce type.
+- **Renommer** : cliquez sur le libellé. La nature, elle, ne change pas.
+- **Déplacer** : glissez le champ à sa place, ou utilisez les flèches ↑ ↓ (au clavier).
+- **Choix d'une liste** : « Choix » modifie les valeurs proposées.
+- **Masquer / Réafficher** : « Masquer » retire le champ des écrans sans effacer ce qui a été saisi ; les champs masqués restent visibles, grisés, dans le modèle, avec « Réafficher ». Un champ ne se supprime jamais.
+- **Modèle de compte rendu** (modèle de séance) : voir la section 9.
+
+Chaque changement s'enregistre aussitôt. « Annuler le dernier changement » défait le dernier geste, puis l'avant-dernier, etc. (annuler un ajout masque le champ). « Terminer » revient à la fiche, qui reflète vos changements. Un remplaçant ne voit pas « Personnaliser » : il remplit les champs, il ne les définit pas. Le nom, le prénom, la date de naissance, les coordonnées et les antécédents ne se modifient pas.
 
 ## 13. Fréquentation à l'accueil
 
