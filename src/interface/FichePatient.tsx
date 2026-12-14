@@ -1,28 +1,30 @@
 import { useState, type ReactNode } from "react";
 import type { Aller } from "./App";
+import { Badge, Onglets } from "./Composants";
 import { Documents } from "./Documents";
 import { Liens } from "./Liens";
-import { antecedents, formaterAge, formaterJour, messageDe, sexes, useDonnee } from "./outils";
+import { antecedents, formaterAge, formaterJour, formaterMontant, messageDe, sexes, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur } from "./Personnalises";
 import { RetraitPatient } from "./RetraitPatient";
 import { Seances, type Saisie } from "./Seances";
 import { useSession } from "./Session";
 
-function Section({ titre, ouverte, children }: { titre: string; ouverte?: boolean; children: ReactNode }) {
+function Section({ titre, children }: { titre: string; children: ReactNode }) {
   return (
-    <details className="carte section" open={ouverte}>
-      <summary>
-        <h2>{titre}</h2>
-      </summary>
+    <section className="carte section">
+      <h2>{titre}</h2>
       {children}
-    </details>
+    </section>
   );
 }
 
-function Informations({ lignes }: { lignes: Array<[string, string]> }) {
+/** Les informations renseignées ; les lignes vides n'occupent pas de place sauf si on les demande. */
+function Informations({ lignes, vides }: { lignes: Array<[string, string]>; vides: boolean }) {
+  const affichees = vides ? lignes : lignes.filter(([, valeur]) => valeur);
+  if (affichees.length === 0) return <p className="discrete">Rien de renseigné.</p>;
   return (
     <dl>
-      {lignes.map(([libelle, valeur], rang) => (
+      {affichees.map(([libelle, valeur], rang) => (
         <div key={rang}>
           <dt>{libelle}</dt>
           <dd className="texte-libre">{valeur || "—"}</dd>
@@ -32,14 +34,25 @@ function Informations({ lignes }: { lignes: Array<[string, string]> }) {
   );
 }
 
+type OngletFiche = "resume" | "seances" | "facturation" | "documents";
+
 export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
   // Change après un archivage ou une réactivation, pour relire la fiche.
   const [version, setVersion] = useState(0);
   const [saisie, setSaisie] = useState<Saisie>();
   const [echecAlerte, setEchecAlerte] = useState("");
+  const [onglet, setOnglet] = useState<OngletFiche>("resume");
+  const [vides, setVides] = useState(false);
   const { estAdmin } = useSession();
   const { donnee, erreur } = useDonnee(
-    () => Promise.all([window.coeur.lirePatient(id), window.coeur.listerChamps(), window.coeur.alertesPatient(id)]),
+    () =>
+      Promise.all([
+        window.coeur.lirePatient(id),
+        window.coeur.listerChamps(),
+        window.coeur.alertesPatient(id),
+        // Les factures sont réservées au titulaire.
+        estAdmin ? window.coeur.listerFactures() : Promise.resolve([]),
+      ]),
     [id, version],
   );
 
@@ -55,7 +68,8 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
 
   if (erreur) return <p role="alert">{erreur}</p>;
   if (!donnee) return null;
-  const [patient, champs, alertes] = donnee;
+  const [patient, champs, alertes, toutesFactures] = donnee;
+  const factures = toutesFactures.filter((f) => f.patientId === id);
   const ajoutes = champsVisibles(champs, null);
 
   const responsable = [patient.responsablePrenom, patient.responsableNom].filter(Boolean).join(" ");
@@ -64,21 +78,44 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
     patient.ageEnMois !== null && formaterAge(patient.ageEnMois),
   ].filter(Boolean);
 
+  const onglets: Array<{ id: OngletFiche; libelle: string }> = [
+    { id: "resume", libelle: "Résumé" },
+    { id: "seances", libelle: "Séances" },
+    ...(estAdmin ? [{ id: "facturation" as const, libelle: "Facturation" }] : []),
+    { id: "documents", libelle: "Documents et liens" },
+  ];
+
   return (
     <>
       <button className="lien" onClick={() => aller({ nom: "patients" })}>
         ← Tous les patients
       </button>
-      <div className="entete-fiche">
+      {/* Le bandeau reste affiché quand la fiche défile : on sait toujours de qui l'on parle. */}
+      <div className="bandeau-fiche">
         <div>
           <h1>
             {patient.prenom} {patient.nom}
           </h1>
-          {reperes.length > 0 && <p>{reperes.join(" · ")}</p>}
+          <p>
+            {reperes.join(" · ")}
+            {alertes.length > 0 && (
+              <>
+                {reperes.length > 0 && " · "}
+                <Badge etat="annulee">
+                  {alertes.length} alerte{alertes.length > 1 ? "s" : ""}
+                </Badge>
+              </>
+            )}
+          </p>
         </div>
         <div className="actions">
-          {/* Une seule saisie à la fois, pour ne pas perdre un compte rendu en cours. */}
-          <button className="principal" disabled={saisie !== undefined} onClick={() => setSaisie("nouvelle")}>
+          <button
+            className="principal"
+            onClick={() => {
+              setOnglet("seances");
+              setSaisie("nouvelle");
+            }}
+          >
             Nouvelle séance
           </button>
           <button className="secondaire" onClick={() => aller({ nom: "modifierPatient", id })}>
@@ -108,37 +145,100 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
           Patient archivé : il n'apparaît plus dans la liste courante.
         </p>
       )}
-      <Section titre="État civil" ouverte>
-        <Informations
-          lignes={[
-            ["Date de naissance", formaterJour(patient.dateNaissance)],
-            ["Sexe", sexes[patient.sexe]],
-            ["Ville", patient.ville],
-            ["Téléphone", patient.telephone],
-            ["E-mail", patient.email],
-            ["Profession", patient.profession],
-          ]}
-        />
-      </Section>
-      {ajoutes.length > 0 && (
-        <Section titre="Autres informations" ouverte={ajoutes.some((c) => patient.personnalises[c.id])}>
-          <Informations lignes={ajoutes.map((c) => [c.libelle, formaterValeur(c, patient.personnalises[c.id])])} />
-        </Section>
+      <Onglets onglets={onglets} actif={onglet} choisir={setOnglet} />
+      {onglet === "resume" && (
+        <div id="panneau-resume" role="tabpanel" aria-labelledby="onglet-resume">
+          <Section titre="État civil">
+            <Informations
+              vides={vides}
+              lignes={[
+                ["Date de naissance", formaterJour(patient.dateNaissance)],
+                ["Sexe", sexes[patient.sexe]],
+                ["Ville", patient.ville],
+                ["Téléphone", patient.telephone],
+                ["E-mail", patient.email],
+                ["Profession", patient.profession],
+              ]}
+            />
+          </Section>
+          {ajoutes.length > 0 && (
+            <Section titre="Autres informations">
+              <Informations
+                vides={vides}
+                lignes={ajoutes.map((c) => [
+                  c.libelle,
+                  patient.personnalises[c.id] ? formaterValeur(c, patient.personnalises[c.id]) : "",
+                ])}
+              />
+            </Section>
+          )}
+          <Section titre="Antécédents">
+            <Informations vides={vides} lignes={antecedents.map(([nom, libelle]) => [libelle, patient[nom]])} />
+          </Section>
+          <button className="lien" onClick={() => setVides(!vides)}>
+            {vides ? "Masquer les champs vides" : "Voir les champs vides"}
+          </button>
+        </div>
       )}
-      <Section titre="Antécédents" ouverte={antecedents.some(([nom]) => patient[nom])}>
-        <Informations lignes={antecedents.map(([nom, libelle]) => [libelle, patient[nom]])} />
-      </Section>
-      <Section titre="Liens et proches">
-        <Liens
-          patientId={id}
-          aller={aller}
-          ancienResponsable={[responsable, patient.responsableTelephone].filter(Boolean).join(" · ")}
-        />
-      </Section>
-      <Section titre="Documents">
-        <Documents patientId={id} />
-      </Section>
-      <Seances patientId={id} aller={aller} saisie={saisie} setSaisie={setSaisie} apres={() => setVersion((v) => v + 1)} />
+      {onglet === "seances" && (
+        <Seances patientId={id} aller={aller} saisie={saisie} setSaisie={setSaisie} apres={() => setVersion((v) => v + 1)} />
+      )}
+      {onglet === "facturation" && (
+        <div id="panneau-facturation" role="tabpanel" aria-labelledby="onglet-facturation">
+          {factures.length === 0 ? (
+            <p className="etat-vide">Aucune facture pour ce patient. Facturez une séance depuis l'onglet « Séances ».</p>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Numéro</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">État</th>
+                  <th scope="col" className="nombre">
+                    Montant
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {factures.map((f) => (
+                  <tr key={f.id} onClick={() => aller({ nom: "facture", id: f.id })}>
+                    <td>
+                      <button className="lien">{f.numero}</button>
+                    </td>
+                    <td>{formaterJour(f.dateEmission)}</td>
+                    <td>
+                      {f.annule ? (
+                        <Badge etat="annulee">Avoir de {f.annule.numero}</Badge>
+                      ) : f.annuleePar ? (
+                        <Badge etat="annulee">Annulée</Badge>
+                      ) : f.reglement ? (
+                        <Badge etat="reglee">Réglée</Badge>
+                      ) : (
+                        <Badge etat="attente">En attente</Badge>
+                      )}
+                    </td>
+                    <td className="nombre">{formaterMontant(f.montantCentimes)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+      {onglet === "documents" && (
+        <div id="panneau-documents" role="tabpanel" aria-labelledby="onglet-documents">
+          <Section titre="Liens et proches">
+            <Liens
+              patientId={id}
+              aller={aller}
+              ancienResponsable={[responsable, patient.responsableTelephone].filter(Boolean).join(" · ")}
+            />
+          </Section>
+          <Section titre="Documents">
+            <Documents patientId={id} />
+          </Section>
+        </div>
+      )}
       {estAdmin && <RetraitPatient patient={patient} aller={aller} apres={() => setVersion(version + 1)} />}
     </>
   );

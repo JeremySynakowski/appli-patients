@@ -21,6 +21,7 @@ export const operations = [
   "reactiverCompte",
   "listerPatients",
   "listerPatientsArchives",
+  "resumesPatients",
   "archiverPatient",
   "reactiverPatient",
   "supprimerPatient",

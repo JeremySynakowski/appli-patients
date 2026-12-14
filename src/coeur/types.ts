@@ -3,6 +3,22 @@ export interface Accueil {
   miseEnService: string;
 }
 
+/** Une ligne de la liste des patients : de quoi reconnaître le bon dossier, sans rien de médical. */
+export interface ResumePatient {
+  id: number;
+  nom: string;
+  prenom: string;
+  dateNaissance: string;
+  /** Âge révolu en mois, ou rien sans date de naissance. */
+  ageEnMois: number | null;
+  telephone: string;
+  /** AAAA-MM-JJ de la dernière séance, ou vide si le patient n'en a pas. */
+  derniereSeance: string;
+  nombreSeances: number;
+}
+
+export type TriPatients = "nom" | "derniereSeance" | "age";
+
 export interface Patient {
   id: number;
   nom: string;

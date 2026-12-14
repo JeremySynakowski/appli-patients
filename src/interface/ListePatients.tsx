@@ -1,15 +1,35 @@
 import { useState } from "react";
+import type { TriPatients } from "../coeur/types";
 import type { Aller } from "./App";
 import { EtatVide } from "./Composants";
-import { formaterJour, useDonnee } from "./outils";
+import { formaterAge, formaterJour, useDonnee } from "./outils";
 
-export function ListePatients({ aller }: { aller: Aller }) {
-  const [recherche, setRecherche] = useState("");
+const colonnesTriables: Array<{ tri: TriPatients; libelle: string }> = [
+  { tri: "nom", libelle: "Nom" },
+  { tri: "age", libelle: "Âge" },
+  { tri: "derniereSeance", libelle: "Dernière séance" },
+];
+
+export function ListePatients({ aller, recherche, effacer }: { aller: Aller; recherche: string; effacer: () => void }) {
   const [archives, setArchives] = useState(false);
+  const [tri, setTri] = useState<TriPatients>("nom");
+  const texte = recherche.trim();
   const { donnee: patients, erreur } = useDonnee(
-    () => (archives ? window.coeur.listerPatientsArchives(recherche) : window.coeur.listerPatients(recherche)),
-    [recherche, archives],
+    () => window.coeur.resumesPatients(recherche, archives, tri),
+    [recherche, archives, tri],
   );
+
+  const entete = (tri_: TriPatients) => {
+    const colonne = colonnesTriables.find((c) => c.tri === tri_)!;
+    return (
+      <th scope="col" aria-sort={tri === tri_ ? "ascending" : "none"}>
+        <button className="tri" aria-pressed={tri === tri_} onClick={() => setTri(tri_)}>
+          {colonne.libelle}
+          {tri === tri_ && <span aria-hidden="true"> ▾</span>}
+        </button>
+      </th>
+    );
+  };
 
   return (
     <>
@@ -20,25 +40,26 @@ export function ListePatients({ aller }: { aller: Aller }) {
         </button>
       </div>
       {erreur && <p role="alert">{erreur}</p>}
-      <label className="recherche">
-        Rechercher un patient
-        <input
-          type="search"
-          name="recherche"
-          placeholder="Nom ou prénom"
-          autoFocus
-          value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
-        />
-      </label>
-      <label className="case">
-        <input type="checkbox" checked={archives} onChange={(e) => setArchives(e.target.checked)} />
-        Voir les patients archivés
-      </label>
+      <div className="barre-liste">
+        {texte ? (
+          <p>
+            Résultats pour « {texte} »{" "}
+            <button className="lien" onClick={effacer}>
+              Effacer la recherche
+            </button>
+          </p>
+        ) : (
+          <p className="discrete">Pour chercher un patient, utilisez la recherche du menu.</p>
+        )}
+        <label className="case">
+          <input type="checkbox" checked={archives} onChange={(e) => setArchives(e.target.checked)} />
+          Voir les patients archivés
+        </label>
+      </div>
       {patients?.length === 0 && (
         <EtatVide
           action={
-            !recherche.trim() &&
+            !texte &&
             !archives && (
               <button className="principal" onClick={() => aller({ nom: "nouveauPatient" })}>
                 Créer le premier patient
@@ -46,8 +67,8 @@ export function ListePatients({ aller }: { aller: Aller }) {
             )
           }
         >
-          {recherche.trim()
-            ? `Aucun patient ne correspond à « ${recherche.trim()} ».`
+          {texte
+            ? `Aucun patient ne correspond à « ${texte} ».`
             : archives
               ? "Aucun patient archivé."
               : "Aucun patient pour le moment."}
@@ -57,9 +78,10 @@ export function ListePatients({ aller }: { aller: Aller }) {
         <table>
           <thead>
             <tr>
-              <th scope="col">Nom</th>
+              {entete("nom")}
               <th scope="col">Prénom</th>
-              <th scope="col">Naissance</th>
+              {entete("age")}
+              {entete("derniereSeance")}
               <th scope="col">Téléphone</th>
             </tr>
           </thead>
@@ -70,7 +92,8 @@ export function ListePatients({ aller }: { aller: Aller }) {
                   <button className="lien">{p.nom}</button>
                 </td>
                 <td>{p.prenom}</td>
-                <td>{formaterJour(p.dateNaissance)}</td>
+                <td>{p.ageEnMois === null ? "—" : formaterAge(p.ageEnMois)}</td>
+                <td>{p.derniereSeance ? formaterJour(p.derniereSeance) : "Jamais vu"}</td>
                 <td>{p.telephone}</td>
               </tr>
             ))}

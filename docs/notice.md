@@ -96,6 +96,12 @@ Les données qui étaient sur le PC avant la restauration sont remplacées ; une
 
 Essayez une restauration une fois, au calme : c'est la seule façon de savoir que vos sauvegardes fonctionnent.
 
+## 6 bis. La fiche et la liste des patients
+
+La liste « Patients » montre pour chacun son âge et sa « Dernière séance » (« Jamais vu » sinon). Cliquez l'en-tête « Nom », « Âge » ou « Dernière séance » pour trier (par défaut : par nom ; par âge, le plus jeune d'abord ; par dernière séance, la plus récente d'abord).
+
+La fiche d'un patient garde son nom, son âge, ses alertes et les boutons « Nouvelle séance » et « Modifier la fiche » en haut, même quand vous faites défiler. En dessous, quatre onglets : « Résumé » (état civil, autres informations, antécédents), « Séances », « Facturation » (les factures du patient, réservée au titulaire) et « Documents et liens ». Dans « Résumé », les informations non renseignées ne sont pas affichées ; « Voir les champs vides » les montre.
+
 ## 7. Archiver ou supprimer un patient
 
 - **Archiver** retire le patient de la liste courante. Son dossier reste consultable (« Voir les patients archivés ») et peut être réactivé.
@@ -134,7 +140,7 @@ Dans « Compta », « Remises en banque » liste les « Chèques et espèces à 
 
 ## 11. Séances
 
-Dans « Nouvelle séance », seuls la date et le motif sont obligatoires. Vous pouvez aussi noter l'« Heure », l'« EVA avant (0 à 10) » et l'« EVA après (0 à 10) », et cocher « Séance importante » : la séance ressort alors dans l'historique. Dès qu'une EVA est notée, la fiche du patient montre l'« Évolution de la douleur (EVA) » d'une séance à l'autre.
+Sur la fiche d'un patient, l'onglet « Séances » garde l'historique. « Nouvelle séance » (en haut de la fiche) ouvre un panneau à droite : la fiche reste visible dessous. « Modifier » sur une séance ouvre le même panneau. Seuls la date et le motif sont obligatoires. Vous pouvez aussi noter l'« Heure », la « Douleur avant (EVA) » et la « Douleur après (EVA) » en cliquant une valeur de 0 à 10 (« Effacer » la retire), et cocher « Séance importante » : la séance ressort alors dans l'historique. **Ctrl + Entrée** enregistre sans quitter le clavier. « Annuler », la croix ou la touche Échap ferment le panneau ; si vous avez déjà saisi quelque chose, l'application demande confirmation avant de l'abandonner. Dès qu'une EVA est notée, l'onglet montre l'« Évolution de la douleur (EVA) » en courbe : une ligne « Avant », une ligne « Après ».
 
 ### Bilan par appareil et alertes
 
@@ -168,9 +174,9 @@ Sur une séance pas encore facturée, « Facturer et encaisser » (réservé au 
 
 ## 16. Menu latéral et patients récents
 
-Le menu à gauche reste affiché pendant que vous faites défiler la page. En haut, « Rechercher un patient » : dès les premières lettres du nom ou du prénom, les patients trouvés s'affichent dessous ; un clic (ou la touche Entrée pour le premier) ouvre la fiche. Quand la recherche est vide, les « Patients récents » montrent les 5 derniers patients ouverts, le plus récent en premier, en un clic. Cette liste est propre à la session : elle est vidée à la déconnexion, pour que le remplaçant suivant ne voie pas les patients du précédent.
+Le menu à gauche reste affiché pendant que vous faites défiler la page. En haut, « Rechercher un patient » : dès les premières lettres du nom ou du prénom, les patients trouvés s'affichent dessous ; un clic ouvre la fiche. La touche Entrée ouvre la fiche s'il n'y a qu'un résultat ; sinon elle ouvre la liste « Patients », filtrée par votre recherche (« Effacer la recherche » la retire). C'est la seule recherche de patient de l'application. Quand la recherche est vide, les « Patients récents » montrent les 5 derniers patients ouverts, le plus récent en premier, en un clic. Cette liste est propre à la session : elle est vidée à la déconnexion, pour que le remplaçant suivant ne voie pas les patients du précédent.
 
-Viennent ensuite « Accueil », « Nouveau patient », « Patients » (avec le nombre de patients non archivés), « Factures », « Compta », « Statistiques » et « Configuration ». « Factures », « Compta » et « Configuration » sont réservées au titulaire : un remplaçant ne les voit pas. Il n'y a qu'une fiche ouverte à la fois, sans onglets.
+Viennent ensuite « Accueil », « Nouveau patient », « Patients » (avec le nombre de patients non archivés), « Factures », « Compta », « Statistiques » et « Configuration ». « Factures », « Compta » et « Configuration » sont réservées au titulaire : un remplaçant ne les voit pas. Il n'y a qu'une fiche ouverte à la fois.
 
 ## 17. Exporter un compte rendu en PDF
 
@@ -178,7 +184,7 @@ Dans l'historique d'un patient, ouvrez une séance qui a un compte rendu et choi
 
 ## 18. Documents d'un patient
 
-Sur la fiche d'un patient, la section « Documents » garde ses PDF et ses images (PNG, JPEG, GIF, WebP) : ordonnance, radio, courrier… « Joindre un document… » ouvre le choix du fichier ; « Rattacher à » permet de le lier à l'une de ses séances (« Le patient » sinon). Chaque fichier est limité à 10 Mo, et un fichier qui n'est pas vraiment un PDF ou une image est refusé.
+Sur la fiche d'un patient, dans l'onglet « Documents et liens », la section « Documents » garde ses PDF et ses images (PNG, JPEG, GIF, WebP) : ordonnance, radio, courrier… « Joindre un document… » ouvre le choix du fichier ; « Rattacher à » permet de le lier à l'une de ses séances (« Le patient » sinon). Chaque fichier est limité à 10 Mo, et un fichier qui n'est pas vraiment un PDF ou une image est refusé.
 
 « Ouvrir » le montre dans le lecteur de Windows (une copie temporaire, effacée à la fermeture de l'application) ; « Renommer » change son nom (l'extension est conservée) ; « Retirer » l'efface définitivement. Un remplaçant ne renomme et ne retire que ses propres documents.
 
@@ -186,7 +192,7 @@ Les documents sont rangés dans les données de l'application, avec les dossiers
 
 ## 19. Liens entre fiches
 
-Sur une fiche, la section « Liens et proches » relie ce patient à d'autres : « Ajouter un lien », choisissez ce qu'est l'autre fiche (« Parent », « Enfant », « Conjoint », « Frère ou sœur », « Recommandé par » ou « A recommandé »), cherchez-la par son nom, puis « Ajouter le lien ». Le lien apparaît sur les deux fiches, vu de chacune : relier Noa à Alix comme « Parent » montre « Enfant : Noa » sur la fiche d'Alix. De même, « Recommandé par » sur la fiche d'un patient montre « A recommandé » sur celle de l'autre. Cliquez sur un nom pour passer à l'autre fiche ; « Retirer le lien » l'enlève des deux fiches, qui, elles, ne changent pas.
+Sur une fiche, dans l'onglet « Documents et liens », la section « Liens et proches » relie ce patient à d'autres : « Ajouter un lien », choisissez ce qu'est l'autre fiche (« Parent », « Enfant », « Conjoint », « Frère ou sœur », « Recommandé par » ou « A recommandé »), cherchez-la par son nom, puis « Ajouter le lien ». Le lien apparaît sur les deux fiches, vu de chacune : relier Noa à Alix comme « Parent » montre « Enfant : Noa » sur la fiche d'Alix. De même, « Recommandé par » sur la fiche d'un patient montre « A recommandé » sur celle de l'autre. Cliquez sur un nom pour passer à l'autre fiche ; « Retirer le lien » l'enlève des deux fiches, qui, elles, ne changent pas.
 
 Quand un patient a un parent lié, « Facturer » propose « Adresser la facture à » ce parent : la facture est à son nom et porte son adresse, et nomme toujours l'enfant. Rien du lien lui-même (famille, recommandation) n'est écrit sur la facture.
 
