@@ -1410,3 +1410,85 @@ label.case {
   grid-template-columns: 1fr 1fr;
   gap: 12px 20px;
 }
+
+/* La recherche au clavier (Ctrl+K) */
+.palette-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 12vh;
+  background: rgba(43, 43, 43, 0.4);
+}
+
+.palette {
+  width: min(640px, calc(100vw - 32px));
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--rayon);
+  background: var(--creme);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.palette-champ {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--peche);
+  color: var(--vert);
+}
+
+.palette-champ input {
+  flex: 1;
+  border: 0;
+  background: none;
+  font-size: 1.05rem;
+}
+
+.palette-champ input:focus-visible {
+  outline: none;
+}
+
+.palette ul {
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.palette-groupe {
+  margin: 8px 16px 2px;
+  color: var(--gris);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.palette [role="option"] {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.palette [role="option"].choisi {
+  background: var(--jaune);
+  box-shadow: inset 3px 0 0 var(--ocre);
+}
+
+.palette-vide,
+.palette-aide {
+  margin: 0;
+  padding: 10px 16px;
+}
+
+.palette-aide {
+  border-top: 1px solid var(--peche);
+  font-size: 0.85rem;
+}

@@ -95,6 +95,8 @@ export function MenuLateral({
         <input
           type="search"
           aria-label="Rechercher un patient"
+          aria-keyshortcuts="Control+K"
+          title="Ctrl + K : rechercher partout (patients, factures, actions)"
           placeholder="Rechercher un patient"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}

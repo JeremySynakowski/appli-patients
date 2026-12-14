@@ -5,6 +5,7 @@ import { AlerteSauvegarde } from "./AlerteSauvegarde";
 import { Bordereau } from "./Bordereau";
 import { Compta } from "./Compta";
 import { Personnaliser } from "./Personnaliser";
+import { Palette } from "./Palette";
 import { PageCompteRendu } from "./PageCompteRendu";
 import { PageStatistiques } from "./PageStatistiques";
 import { Remises } from "./Remises";
@@ -48,13 +49,27 @@ export function App() {
   /** Les derniers patients ouverts : propres à cette session, perdus à la déconnexion. */
   const [recents, setRecents] = useState<number[]>([]);
   const { compte, estAdmin, deconnecter } = useSession();
+  const [palette, setPalette] = useState(false);
   const patientOuvert = page.nom === "patient" ? page.id : undefined;
   useEffect(() => {
     if (patientOuvert !== undefined) setRecents((r) => ajouterRecent(r, patientOuvert));
   }, [patientOuvert]);
 
+  // Ctrl+K ouvre ou ferme la recherche, depuis n'importe quel écran.
+  useEffect(() => {
+    const surTouche = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPalette((ouverte) => !ouverte);
+      }
+    };
+    document.addEventListener("keydown", surTouche);
+    return () => document.removeEventListener("keydown", surTouche);
+  }, []);
+
   return (
     <div className="application">
+      {palette && <Palette aller={aller} fermer={() => setPalette(false)} />}
       <header>
         <img src={logo} alt="Emmeline Noe, ostéopathe D.O" width={190} height={44} />
         <div className="session">
