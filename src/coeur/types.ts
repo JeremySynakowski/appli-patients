@@ -249,3 +249,27 @@ export interface VerificationNumerotation {
   /** Premier rang libre d'après les factures restaurées. */
   rangPropose: number;
 }
+
+/** Le nombre de séances : jamais de montant. */
+export interface Frequentation {
+  moisDernier: {
+    annee: number;
+    /** De 1 à 12. */
+    mois: number;
+    nombre: number;
+    /** Le même mois, un an plus tôt. */
+    memeMoisAnneePrecedente: number;
+    /** Positif quand il y a eu plus de séances. */
+    ecart: number;
+  };
+  /** L'année en cours, puis les années comparées, de la plus récente à la plus ancienne. */
+  courbes: Array<{
+    annee: number;
+    /** Janvier à décembre ; rien pour les mois à venir. */
+    mois: Array<number | null>;
+  }>;
+  /** Les années passées où il y a eu des séances : celles que l'on peut comparer. */
+  anneesDisponibles: number[];
+  /** Le praticien dont on voit les séances, ou rien pour tout le cabinet. */
+  praticienId: number | null;
+}
