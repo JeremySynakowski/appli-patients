@@ -16,9 +16,9 @@ function cabinet() {
   });
   const { id: patientId } = premier.creerPatient({ nom: "Durand", prenom: "Camille" });
   let coeur = premier;
-  const facturer = (montantCentimes = 6000) => {
+  const facturer = (montantCentimes = 6000, mode: ModeReglement = "carte") => {
     const seance = coeur.creerSeance(patientId, { date: "2026-12-01", motif: "Suivi" });
-    return coeur.emettreFacture(seance.id, { montantCentimes, ...adresse });
+    return coeur.emettreFacture(seance.id, { reglement: mode, montantCentimes, ...adresse });
   };
   /** Relance l'application à une autre date. */
   const le = (date: string) => {
@@ -29,57 +29,36 @@ function cabinet() {
   return { coeur: premier, facturer, le };
 }
 
-test("un règlement note la date et le mode sur la facture", () => {
+test("une facture est réglée le jour de son émission : la date et le mode sont notés dessus", () => {
   const { coeur, facturer } = cabinet();
-  const facture = facturer();
-  expect(facture.reglement).toBeNull();
 
-  coeur.enregistrerReglement(facture.id, { date: "2026-12-10", mode: "cheque" });
+  const facture = facturer(6000, "cheque");
 
-  expect(coeur.lireFacture(facture.id)).toEqual({ ...facture, reglement: { date: "2026-12-10", mode: "cheque" } });
+  expect(facture.reglement).toEqual({ date: "2026-12-11", mode: "cheque" });
+  expect(coeur.lireFacture(facture.id).reglement).toEqual({ date: "2026-12-11", mode: "cheque" });
 });
 
 test.each([
-  [{ date: "", mode: "carte" }, "La date du règlement n'est pas valide."],
-  [{ date: "2026-12-12", mode: "carte" }, "La date du règlement est dans le futur."],
-  [{ date: "2026-12-10", mode: "troc" }, "Choisissez un mode de règlement."],
-])("le règlement %o est refusé", (saisie, message) => {
+  [undefined, "Indiquez comment la séance a été réglée."],
+  [null, "Indiquez comment la séance a été réglée."],
+  ["troc", "Choisissez un mode de règlement."],
+])("le mode de règlement %o est refusé, et aucun numéro n'est consommé", (mode, message) => {
   const { coeur, facturer } = cabinet();
-  const facture = facturer();
+  const seance = coeur.creerSeance(coeur.creerPatient({ nom: "Martin", prenom: "Léa" }).id, { date: "2026-12-01", motif: "Suivi" });
 
-  expect(() => coeur.enregistrerReglement(facture.id, saisie as { date: string; mode: ModeReglement })).toThrow(message);
-  expect(coeur.lireFacture(facture.id).reglement).toBeNull();
+  expect(() =>
+    coeur.emettreFacture(seance.id, { montantCentimes: 6000, ...adresse, reglement: mode as ModeReglement }),
+  ).toThrow(message);
+
+  expect(coeur.listerFactures()).toEqual([]);
+  expect(facturer().numero).toBe("2026-0001");
 });
 
-test("on ne règle pas deux fois, ni une facture annulée, ni un avoir", () => {
-  const { coeur, facturer } = cabinet();
-  const saisie = { date: "2026-12-11", mode: "carte" } as const;
-  const reglee = facturer();
-  coeur.enregistrerReglement(reglee.id, saisie);
-  const annulee = facturer();
-  const avoir = coeur.annulerFacture(annulee.id);
-
-  expect(() => coeur.enregistrerReglement(reglee.id, saisie)).toThrow("déjà réglée");
-  expect(() => coeur.enregistrerReglement(annulee.id, saisie)).toThrow("annulée");
-  expect(() => coeur.enregistrerReglement(avoir.id, saisie)).toThrow("Une annulation ne se règle pas.");
-  expect(() => coeur.enregistrerReglement(999, saisie)).toThrow("Facture introuvable.");
-});
-
-test("les factures en attente excluent les réglées, les annulées et les avoirs", () => {
-  const { coeur, facturer } = cabinet();
-  const attente = facturer();
-  coeur.enregistrerReglement(facturer().id, { date: "2026-12-11", mode: "carte" });
-  coeur.annulerFacture(facturer().id);
-
-  expect(coeur.facturesEnAttente().map((f) => f.numero)).toEqual([attente.numero]);
-});
-
-test("les règlements ne sont pas accessibles quand l'application est verrouillée", () => {
+test("les factures ne sont pas accessibles quand l'application est verrouillée", () => {
   const { coeur, rouvrir } = coeurSansCode();
   coeur.creerCode("1234");
   const verrouille = rouvrir();
 
-  expect(() => verrouille.enregistrerReglement(1, { date: "2026-12-11", mode: "carte" })).toThrow("verrouillée");
-  expect(() => verrouille.facturesEnAttente()).toThrow("verrouillée");
+  expect(() => verrouille.listerFactures()).toThrow("verrouillée");
   expect(() => verrouille.compta("2026-01-01", "2026-12-31")).toThrow("verrouillée");
 });

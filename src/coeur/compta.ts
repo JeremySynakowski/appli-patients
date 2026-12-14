@@ -41,22 +41,13 @@ export function gestionCompta(base: DatabaseSync, { listerFactures, listerCompte
     });
 
     // De la plus ancienne à la plus récente, comme un livre de comptes.
-    const toutes = listerFactures().reverse();
-    // Une facture annulée et son annulation ne comptent dans aucun total.
-    const enVigueur = toutes.filter((f) => !f.annule && !f.annuleePar).map(ligne);
+    const toutes = listerFactures().filter((f) => !f.annuleeLe).reverse();
+    // Une facture annulée ne compte nulle part.
+    const enVigueur = toutes.map(ligne);
     const factures = enVigueur.filter((l) => dans(l.date));
     const reglees = enVigueur
       .filter((l) => l.reglement && dans(l.reglement.date))
       .sort((a, b) => a.reglement!.date.localeCompare(b.reglement!.date));
-    const enAttente = factures.filter((l) => !l.reglement);
-
-    const annulations = toutes
-      .filter((a) => a.annule)
-      .map((a) => {
-        const facture = toutes.find((f) => f.id === a.annule!.id)!;
-        return { id: a.id, numero: a.numero, date: a.dateEmission, facture: ligne(facture) };
-      })
-      .filter((a) => dans(a.date) || dans(a.facture.date));
 
     const parMode: Record<ModeReglement, number> = { especes: 0, cheque: 0, carte: 0, virement: 0 };
     for (const l of reglees) parMode[l.reglement!.mode] += l.montantCentimes;
@@ -69,7 +60,7 @@ export function gestionCompta(base: DatabaseSync, { listerFactures, listerCompte
          FROM seance s LEFT JOIN type_seance t ON t.id = s.type_id WHERE s.date >= ? AND s.date <= ?`,
       )
       .all(du, au) as unknown as Array<{ id: number; praticienId: number; tarifType: number | null }>;
-    const facturees = new Set(toutes.filter((f) => !f.annule && !f.annuleePar).map((f) => f.seanceId));
+    const facturees = new Set(toutes.map((f) => f.seanceId));
     const attenduCentimes = seancesDeLaPeriode.reduce((t, s) => t + (s.tarifType ?? tarifCabinet), 0);
     const ecartCentimes = somme(factures) - attenduCentimes;
     const seances: CoherenceSeances = {
@@ -108,9 +99,6 @@ export function gestionCompta(base: DatabaseSync, { listerFactures, listerCompte
         seances,
         factures,
         encaisse: { totalCentimes: somme(reglees), parMode },
-        enAttente,
-        totalEnAttenteCentimes: somme(enAttente),
-        annulations,
         parPraticien,
       },
       reglees,
@@ -143,7 +131,6 @@ export function gestionCompta(base: DatabaseSync, { listerFactures, listerCompte
               `Encaissé : ${libelle}`,
               euros(compta.encaisse.parMode[mode as ModeReglement]),
             ]),
-            ["En attente de règlement", euros(compta.totalEnAttenteCentimes)],
             [],
             ["Praticien", "Séances", "Factures", "Facturé", "Encaissé"],
             ...compta.parPraticien.map((p) => [
@@ -165,7 +152,7 @@ export function gestionCompta(base: DatabaseSync, { listerFactures, listerCompte
               l.patient,
               l.praticienNom,
               euros(l.montantCentimes),
-              l.reglement ? libellesModes[l.reglement.mode] : "En attente",
+              l.reglement ? libellesModes[l.reglement.mode] : "",
               l.reglement ? jour(l.reglement.date) : "",
             ]),
           ],
@@ -182,20 +169,6 @@ export function gestionCompta(base: DatabaseSync, { listerFactures, listerCompte
               jour(l.date),
               l.patient,
               l.praticienNom,
-            ]),
-          ],
-        },
-        {
-          nom: "Annulations",
-          lignes: [
-            ["Facture annulée", "Date de facture", "Patient", "Montant", "Annulation", "Annulée le"],
-            ...compta.annulations.map((a) => [
-              a.facture.numero,
-              jour(a.facture.date),
-              a.facture.patient,
-              euros(a.facture.montantCentimes),
-              a.numero,
-              jour(a.date),
             ]),
           ],
         },

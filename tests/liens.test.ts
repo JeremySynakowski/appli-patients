@@ -140,7 +140,7 @@ test("la facture d'un enfant peut être adressée à un parent lié, qui reste p
     { patientId: alix, nom: "Alix Petit", adresse: "", codePostal: "", ville: "Lyon" },
   ]);
 
-  const facture = coeur.emettreFacture(seance.id, { montantCentimes: 6000, ville: "Lyon", destinataireId: alix });
+  const facture = coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes: 6000, ville: "Lyon", destinataireId: alix });
 
   expect(facture.destinataire).toEqual({ nom: "Alix Petit", adresse: "", codePostal: "", ville: "Lyon" });
   expect(facture.patient).toBe("Noa Petit");
@@ -154,7 +154,7 @@ test("seul un parent lié peut recevoir la facture", () => {
   const seance = coeur.creerSeance(noa, { date: "2026-12-10", motif: "Suivi" });
 
   for (const mauvais of [eli, sam, noa, 999]) {
-    expect(() => coeur.emettreFacture(seance.id, { montantCentimes: 6000, destinataireId: mauvais })).toThrow(
+    expect(() => coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes: 6000, destinataireId: mauvais })).toThrow(
       "pas un parent lié",
     );
   }

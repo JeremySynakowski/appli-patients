@@ -34,7 +34,6 @@ export function Accueil({ aller }: { aller: Aller }) {
             {t.encaisseDuMoisCentimes !== null && (
               <Tuile libelle="Encaissé ce mois-ci" valeur={formaterMontant(t.encaisseDuMoisCentimes)} />
             )}
-            {t.facturesEnAttente !== null && <Tuile libelle="Factures en attente" valeur={t.facturesEnAttente} />}
           </Tuiles>
           <div className="actions rangee-accueil">
             <button className="principal" onClick={() => aller({ nom: "nouveauPatient" })}>
@@ -61,23 +60,6 @@ export function Accueil({ aller }: { aller: Aller }) {
                 </ul>
               )}
             </Carte>
-            {/* Rien à relancer : la carte n'apparaît pas. */}
-            {estAdmin && t.impayes && t.impayes.length > 0 && (
-              <Carte large titre="À relancer : plus anciennes factures en attente">
-                <ul className="liste-accueil">
-                  {t.impayes.map((f) => (
-                    <li key={f.id}>
-                      <button className="lien" onClick={() => aller({ nom: "facture", id: f.id })}>
-                        {f.numero} · {f.patient}
-                      </button>
-                      <span className="discrete">
-                        {formaterJour(f.dateEmission)} · {formaterMontant(f.montantCentimes)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </Carte>
-            )}
           </div>
         </>
       )}

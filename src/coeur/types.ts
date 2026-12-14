@@ -215,8 +215,8 @@ export type SaisieFacture = Partial<Pick<Destinataire, "adresse" | "codePostal" 
   montantCentimes: number;
   /** La fiche d'un parent lié, à qui adresser la facture ; rien : le destinataire proposé. */
   destinataireId?: number;
-  /** Le mode de règlement, si la facture est réglée le jour même ; rien : en attente de règlement. */
-  reglement?: ModeReglement | null;
+  /** Le mode de règlement : une facture est toujours réglée le jour de son émission. */
+  reglement: ModeReglement;
 };
 
 export interface Facture {
@@ -237,10 +237,8 @@ export interface Facture {
   praticienId: number;
   /** Le nom du remplaçant qui a fait la séance ; vide pour une séance du titulaire. */
   remplacant: string;
-  /** Renseigné sur un avoir : la facture qu'il annule. */
-  annule: ReferenceFacture | null;
-  /** Renseigné sur une facture annulée : l'avoir correspondant. */
-  annuleePar: ReferenceFacture | null;
+  /** AAAA-MM-JJ, si la facture a été annulée : elle n'apparaît alors plus dans les listes ni dans la comptabilité. */
+  annuleeLe: string | null;
   reglement: Reglement | null;
 }
 
@@ -279,11 +277,6 @@ export interface Compta {
   factures: LigneCompta[];
   /** Les règlements reçus sur la période, quelle que soit la date de la facture. */
   encaisse: Encaissements;
-  /** Les factures de la période pas encore réglées. */
-  enAttente: LigneCompta[];
-  totalEnAttenteCentimes: number;
-  /** Les annulations dont la facture ou l'avoir tombe dans la période. */
-  annulations: Array<{ id: number; numero: string; date: string; facture: LigneCompta }>;
   parPraticien: Array<{
     praticienId: number;
     nom: string;
@@ -452,9 +445,6 @@ export interface TableauDeBord {
   seancesMoisPrecedent: number;
   /** Réservés au titulaire : null pour un remplaçant. */
   encaisseDuMoisCentimes: number | null;
-  facturesEnAttente: number | null;
-  /** Les factures en attente les plus anciennes (cinq au plus). */
-  impayes: Array<{ id: number; numero: string; patient: string; dateEmission: string; montantCentimes: number }> | null;
   /** Les patients vus le plus récemment (cinq au plus). */
   derniersPatients: Array<{ id: number; nom: string; prenom: string; derniereSeance: string }>;
 }

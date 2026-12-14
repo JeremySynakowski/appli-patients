@@ -81,8 +81,6 @@ export const operations = [
   "lireFacture",
   "facturesDesSeances",
   "annulerFacture",
-  "enregistrerReglement",
-  "facturesEnAttente",
   "rechercherFactures",
   "compta",
   "exporterCompta",

@@ -185,14 +185,10 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
                     </td>
                     <td>{formaterJour(f.dateEmission)}</td>
                     <td>
-                      {f.annule ? (
-                        <Badge etat="annulee">Avoir de {f.annule.numero}</Badge>
-                      ) : f.annuleePar ? (
+                      {f.annuleeLe ? (
                         <Badge etat="annulee">Annulée</Badge>
-                      ) : f.reglement ? (
-                        <Badge etat="reglee">Réglée</Badge>
                       ) : (
-                        <Badge etat="attente">En attente</Badge>
+                        <Badge etat="reglee">Réglée</Badge>
                       )}
                     </td>
                     <td className="nombre">{formaterMontant(f.montantCentimes)}</td>

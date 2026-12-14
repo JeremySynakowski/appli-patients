@@ -1,5 +1,4 @@
 import { expect, test } from "vitest";
-import type { ModeReglement } from "../src/coeur";
 import { coeurSansCode } from "./aide";
 
 const praticien = {
@@ -28,63 +27,59 @@ function cabinet() {
     coeur.deconnecter();
     coeur.deverrouiller("5678", sacha.id);
     const seance = coeur.creerSeance(patientId, { date, motif: "Suivi" });
-    const facture = coeur.emettreFacture(seance.id, { montantCentimes });
+    const facture = coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes });
     enTitulaire();
     return facture;
   };
-  const regler = (id: number, date: string, mode: ModeReglement = "cheque") =>
-    coeur.enregistrerReglement(id, { date, mode });
-  return { coeur, sacha, patientId, factureDeSacha, regler, enTitulaire };
+  return { coeur, sacha, patientId, factureDeSacha, enTitulaire };
 }
 
 test("70 % par défaut : séances du mois, encaissé et rétrocession", () => {
-  const { coeur, sacha, factureDeSacha, regler } = cabinet();
-  regler(factureDeSacha("2026-11-03", 6000).id, "2026-11-05");
-  regler(factureDeSacha("2026-11-20", 5000).id, "2026-11-21");
-  factureDeSacha("2026-11-25", 4000); // pas encore réglée
-  factureDeSacha("2026-10-30", 9000); // un autre mois
+  const { coeur, sacha, factureDeSacha } = cabinet();
+  factureDeSacha("2026-12-03", 6000);
+  factureDeSacha("2026-12-04", 5000);
+  factureDeSacha("2026-12-05", 4000);
+  factureDeSacha("2026-11-30", 9000); // séance d'un autre mois, facturée et réglée en décembre
 
-  expect(coeur.retrocessions("2026-11")).toEqual([
+  expect(coeur.retrocessions("2026-12")).toEqual([
     {
       praticienId: sacha.id,
       nom: "Sacha Petit",
       tauxPourcent: 70,
       nombreSeances: 3,
-      encaisseCentimes: 11000,
-      retrocessionCentimes: 7700,
+      encaisseCentimes: 24000,
+      retrocessionCentimes: 16800,
     },
   ]);
 });
 
-test("l'encaissé suit la date du règlement, pas celle de la séance", () => {
-  const { coeur, factureDeSacha, regler } = cabinet();
-  regler(factureDeSacha("2026-10-30", 6000).id, "2026-11-02");
+test("l'encaissé suit la date de la facture, réglée à l'émission, pas celle de la séance", () => {
+  const { coeur, factureDeSacha } = cabinet();
+  factureDeSacha("2026-11-30", 6000);
 
-  const [octobre] = coeur.retrocessions("2026-10");
   const [novembre] = coeur.retrocessions("2026-11");
+  const [decembre] = coeur.retrocessions("2026-12");
 
-  expect(octobre).toMatchObject({ nombreSeances: 1, encaisseCentimes: 0, retrocessionCentimes: 0 });
-  expect(novembre).toMatchObject({ nombreSeances: 0, encaisseCentimes: 6000, retrocessionCentimes: 4200 });
+  expect(novembre).toMatchObject({ nombreSeances: 1, encaisseCentimes: 0, retrocessionCentimes: 0 });
+  expect(decembre).toMatchObject({ nombreSeances: 0, encaisseCentimes: 6000, retrocessionCentimes: 4200 });
 });
 
 test("une facture annulée est déduite", () => {
-  const { coeur, factureDeSacha, regler } = cabinet();
-  regler(factureDeSacha("2026-11-03", 6000).id, "2026-11-05");
-  const annulee = factureDeSacha("2026-11-04", 5000);
-  regler(annulee.id, "2026-11-06");
-  coeur.annulerFacture(annulee.id);
+  const { coeur, factureDeSacha } = cabinet();
+  factureDeSacha("2026-12-03", 6000);
+  coeur.annulerFacture(factureDeSacha("2026-12-04", 5000).id);
 
-  expect(coeur.retrocessions("2026-11")[0]).toMatchObject({ encaisseCentimes: 6000, retrocessionCentimes: 4200 });
+  expect(coeur.retrocessions("2026-12")[0]).toMatchObject({ encaisseCentimes: 6000, retrocessionCentimes: 4200 });
 });
 
 test("le taux se règle par remplaçant et s'applique au mois demandé", () => {
-  const { coeur, sacha, factureDeSacha, regler } = cabinet();
+  const { coeur, sacha, factureDeSacha } = cabinet();
   const noa = coeur.creerCompte("Noa Fictif", "9999");
-  regler(factureDeSacha("2026-11-03", 5555).id, "2026-11-05");
+  factureDeSacha("2026-12-03", 5555);
 
   coeur.reglerRetrocession(sacha.id, 60);
 
-  const [pourSacha, pourNoa] = coeur.retrocessions("2026-11");
+  const [pourSacha, pourNoa] = coeur.retrocessions("2026-12");
   expect(pourSacha).toMatchObject({ tauxPourcent: 60, retrocessionCentimes: 3333 }); // 3333,0 arrondi
   expect(pourNoa).toMatchObject({ praticienId: noa.id, tauxPourcent: 70, nombreSeances: 0, retrocessionCentimes: 0 });
 });

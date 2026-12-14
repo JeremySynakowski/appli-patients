@@ -196,4 +196,10 @@ export const migrations: readonly string[] = [
       WHERE s2.patient_id = s.patient_id AND b2.appareil_id = b.appareil_id AND b2.ras = 0
       ORDER BY s2.date DESC, s2.id DESC LIMIT 1
     )`,
+  // Annuler une facture ne crée plus d'avoir : elle porte la date de son annulation, reste en base (son numéro ne sert
+  // plus) et sort de toutes les listes et de la comptabilité. Les avoirs déjà émis deviennent de telles annulations ;
+  // leurs lignes restent, jamais affichées.
+  `ALTER TABLE facture ADD COLUMN annulee_le TEXT;
+  UPDATE facture SET annulee_le = (SELECT a.date_emission FROM facture a WHERE a.annule_id = facture.id)
+    WHERE id IN (SELECT annule_id FROM facture WHERE annule_id IS NOT NULL)`,
 ];

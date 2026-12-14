@@ -1,12 +1,11 @@
 import type { DatabaseSync } from "node:sqlite";
 import { jour, moisRevolus } from "./dates";
 import { tranches } from "./statistiques";
-import type { Compta, Compte, Facture, RepartitionPatients, TableauDeBord } from "./types";
+import type { Compta, Compte, RepartitionPatients, TableauDeBord } from "./types";
 
 interface Dependances {
   compteConnecte(): Compte;
   compta(du: string, au: string): Compta;
-  facturesEnAttente(): Facture[];
 }
 
 const nombreAffiche = 5;
@@ -77,23 +76,10 @@ export function gestionTableauDeBord(base: DatabaseSync, horloge: () => Date, de
         )
         .all(praticien, praticien, nombreAffiche) as unknown as TableauDeBord["derniersPatients"];
 
-      const enAttente = titulaire
-        ? dependances.facturesEnAttente().sort((a, b) => a.dateEmission.localeCompare(b.dateEmission) || a.id - b.id)
-        : null;
-
       return {
         seancesDuMois: seancesDans(debut, aujourdhui.slice(0, 7) + "-31"),
         seancesMoisPrecedent: seancesDans(`${precedent}-01`, `${precedent}-31`),
         encaisseDuMoisCentimes: titulaire ? dependances.compta(debut, aujourdhui).encaisse.totalCentimes : null,
-        facturesEnAttente: enAttente?.length ?? null,
-        impayes:
-          enAttente?.slice(0, nombreAffiche).map((f) => ({
-            id: f.id,
-            numero: f.numero,
-            patient: f.patient,
-            dateEmission: f.dateEmission,
-            montantCentimes: f.montantCentimes,
-          })) ?? null,
         derniersPatients,
       };
     },

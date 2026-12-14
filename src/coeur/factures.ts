@@ -24,25 +24,21 @@ const selection = `SELECT f.id, f.numero, f.date_emission AS dateEmission, f.pra
   f.patient, f.libelle, f.montant_centimes AS montantCentimes, f.mention_tva AS mentionTva,
   f.patient_id AS patientId, f.seance_id AS seanceId, f.praticien_id AS praticienId,
   f.remplacant,
-  annulee.id AS annuleId, annulee.numero AS annuleNumero,
-  avoir.id AS avoirId, avoir.numero AS avoirNumero,
+  f.annulee_le AS annuleeLe,
   reglement.date AS reglementDate, reglement.mode AS reglementMode
   FROM facture f
-  LEFT JOIN reglement ON reglement.facture_id = f.id
-  LEFT JOIN facture annulee ON annulee.id = f.annule_id
-  LEFT JOIN facture avoir ON avoir.annule_id = f.id`;
+  LEFT JOIN reglement ON reglement.facture_id = f.id`;
 
-const reference = (id: unknown, numero: unknown) =>
-  id === null ? null : { id: Number(id), numero: String(numero) };
+/** Les lignes d'avoirs d'avant (annule_id renseigné) restent en base mais ne sont jamais montrées. */
+const pasUnAvoir = "f.annule_id IS NULL";
+const enVigueur = `${pasUnAvoir} AND f.annulee_le IS NULL`;
 
 function depuisLigne(ligne: Record<string, unknown>): Facture {
-  const { annuleId, annuleNumero, avoirId, avoirNumero, reglementDate, reglementMode, ...facture } = ligne;
+  const { reglementDate, reglementMode, ...facture } = ligne;
   return {
     ...(facture as unknown as Facture),
     praticien: JSON.parse(String(ligne.praticien)),
     destinataire: JSON.parse(String(ligne.destinataire)),
-    annule: reference(annuleId, annuleNumero),
-    annuleePar: reference(avoirId, avoirNumero),
     reglement:
       reglementDate === null ? null : { date: String(reglementDate), mode: reglementMode as ModeReglement },
   };
@@ -61,7 +57,7 @@ type Contenu = Pick<
   | "seanceId"
   | "praticienId"
   | "remplacant"
-> & { annuleId: number | null };
+>;
 
 interface Dependances {
   lirePraticien(): Praticien;
@@ -123,7 +119,7 @@ export function gestionFactures(
   }
 
   function lireFacture(id: number): Facture {
-    const ligne = base.prepare(`${selection} WHERE f.id = ?`).get(id);
+    const ligne = base.prepare(`${selection} WHERE f.id = ? AND ${pasUnAvoir}`).get(id);
     if (!ligne) throw new Error("Facture introuvable.");
     const facture = depuisLigne(ligne);
     if (!aLeDroit(facture.praticienId)) {
@@ -158,9 +154,9 @@ export function gestionFactures(
       const { lastInsertRowid } = base
         .prepare(
           `INSERT INTO facture (annee, rang, numero, date_emission, praticien, destinataire,
-            patient, libelle, montant_centimes, mention_tva, patient_id, seance_id, annule_id, praticien_id,
+            patient, libelle, montant_centimes, mention_tva, patient_id, seance_id, praticien_id,
             remplacant)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           annee,
@@ -175,7 +171,6 @@ export function gestionFactures(
           contenu.mentionTva,
           contenu.patientId,
           contenu.seanceId,
-          contenu.annuleId,
           contenu.praticienId,
           contenu.remplacant,
         );
@@ -223,7 +218,6 @@ export function gestionFactures(
         praticienId,
         remplacant: auteur.role === "remplacant" ? auteur.nom : "",
         seanceId,
-        annuleId: null,
       };
     }, apres);
   }
@@ -252,11 +246,11 @@ export function gestionFactures(
       reglages.ecrire("restauration_a_verifier", "");
     },
 
-    /** Les factures, de la plus récente à la plus ancienne. */
+    /** Les factures, annulées comprises, de la plus récente à la plus ancienne. */
     listerFactures(patientId?: number): Facture[] {
-      const filtre = patientId === undefined ? "" : "WHERE f.patient_id = ?";
+      const filtre = patientId === undefined ? "" : "AND f.patient_id = ?";
       return base
-        .prepare(`${selection} ${filtre} ORDER BY f.annee DESC, f.rang DESC`)
+        .prepare(`${selection} WHERE ${pasUnAvoir} ${filtre} ORDER BY f.annee DESC, f.rang DESC`)
         .all(...(patientId === undefined ? [] : [patientId]))
         .map(depuisLigne);
     },
@@ -264,18 +258,18 @@ export function gestionFactures(
     /** Pour l'historique d'un patient : les séances déjà facturées, parmi celles qu'on peut facturer. */
     facturesDesSeances(patientId: number): FactureDeSeance[] {
       const lignes = base
-        .prepare(`${selection} WHERE f.patient_id = ? ORDER BY f.annee DESC, f.rang DESC`)
+        .prepare(`${selection} WHERE ${enVigueur} AND f.patient_id = ? ORDER BY f.annee DESC, f.rang DESC`)
         .all(patientId)
         .map(depuisLigne);
       return lignes
-        .filter((f) => f.seanceId !== null && !f.annule && !f.annuleePar && aLeDroit(f.praticienId))
+        .filter((f) => f.seanceId !== null && aLeDroit(f.praticienId))
         .map((f) => ({ id: f.id, numero: f.numero, seanceId: f.seanceId! }));
     },
 
-    /** Émet la facture. Elle ne pourra plus être modifiée, seulement annulée par un avoir. */
+    /** Émet la facture. Elle ne pourra plus être modifiée, seulement annulée. */
     emettreFacture(seanceId: number, saisie: SaisieFacture): Facture {
       // Réglée le jour même : l'émission et le règlement passent ensemble, ou pas du tout.
-      if (!saisie.reglement) return emettre(seanceId, saisie);
+      if (!saisie.reglement) throw new Error("Indiquez comment la séance a été réglée.");
       const reglement = { date: jour(horloge()), mode: saisie.reglement };
       verifierReglement(reglement, horloge);
       return emettre(seanceId, saisie, (id) => ecrireReglement(base, id, reglement));
@@ -283,7 +277,7 @@ export function gestionFactures(
 
     /**
      * Émet la facture au tarif proposé et note son règlement du jour, en une seule transaction :
-     * les mêmes règles que `emettreFacture` puis `enregistrerReglement`, ou rien.
+     * les mêmes règles que `emettreFacture`, ou rien.
      */
     facturerEtEncaisser(seanceId: number, mode: ModeReglement): Facture {
       const projet = preparerFacture(seanceId);
@@ -291,25 +285,20 @@ export function gestionFactures(
       verifierReglement(reglement, horloge);
       return emettre(
         seanceId,
-        { montantCentimes: projet.montantCentimes, ...projet.destinataire },
+        { montantCentimes: projet.montantCentimes, ...projet.destinataire, reglement: mode },
         (id) => ecrireReglement(base, id, reglement),
       );
     },
 
-    /** Annule une facture par un avoir du montant opposé. La facture elle-même ne change pas. */
+    /**
+     * Annule une facture : elle garde son numéro et reste en base, marquée annulée ; elle ne compte plus en comptabilité. Aucun avoir.
+     * Seule opération permise sur une facture émise ; elle ne la modifie ni ne l'efface.
+     */
     annulerFacture(id: number): Facture {
-      exigerNumerotationConfirmee();
-      return numeroter(() => {
-        const facture = lireFacture(id);
-        if (facture.annule) throw new Error("Une annulation ne peut pas être annulée.");
-        if (facture.annuleePar) throw new Error("Cette facture a déjà été annulée.");
-        return {
-          ...facture,
-          libelle: `Annulation de la facture ${facture.numero} : ${facture.libelle}`,
-          montantCentimes: -facture.montantCentimes,
-          annuleId: facture.id,
-        };
-      });
+      const facture = lireFacture(id);
+      if (facture.annuleeLe) throw new Error("Cette facture a déjà été annulée.");
+      base.prepare("UPDATE facture SET annulee_le = ? WHERE id = ?").run(jour(horloge()), id);
+      return lireFacture(id);
     },
   };
 }

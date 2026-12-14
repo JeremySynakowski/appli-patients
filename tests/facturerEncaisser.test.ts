@@ -26,14 +26,12 @@ function cabinet() {
 test("émet la facture au tarif proposé et la règle du jour, comme les deux opérations séparées", () => {
   const { coeur, enfant, seance } = cabinet();
   const rapide = coeur.facturerEtEncaisser(seance(enfant.id).id, "cheque");
-  const separee = coeur.emettreFacture(seance(enfant.id).id, { montantCentimes: 4500, ville: "Lyon" });
-  coeur.enregistrerReglement(separee.id, { date: "2026-12-14", mode: "cheque" });
+  const separee = coeur.emettreFacture(seance(enfant.id).id, { reglement: "cheque", montantCentimes: 4500, ville: "Lyon" });
 
   expect(rapide).toMatchObject({ numero: "2026-0001", montantCentimes: 4500, reglement: { date: "2026-12-14", mode: "cheque" } });
   const { id: _, numero: __, seanceId: ___, ...a } = rapide;
   const { id: _2, numero: _3, seanceId: _4, ...b } = coeur.lireFacture(separee.id);
   expect(a).toEqual(b);
-  expect(coeur.facturesEnAttente()).toEqual([]);
 });
 
 test("sans type, le tarif du praticien ; la séance est ensuite facturée", () => {
@@ -86,17 +84,14 @@ test("un remplaçant facture et encaisse ses propres séances, pas celles des au
   expect(facture.reglement).toEqual({ date: "2026-12-14", mode: "especes" });
 });
 
-test("le règlement se note dès l'émission, avec le mode choisi, ou reste en attente", () => {
+test("le règlement se note dès l'émission, avec le mode choisi, et il est obligatoire", () => {
   const { coeur, seance } = cabinet();
 
   const reglee = coeur.emettreFacture(seance().id, { montantCentimes: 6000, reglement: "carte" });
-  const attente = coeur.emettreFacture(seance().id, { montantCentimes: 6000, reglement: null });
-  const sans = coeur.emettreFacture(seance().id, { montantCentimes: 6000 });
+  const sans = seance().id;
 
   expect(reglee.reglement).toEqual({ date: "2026-12-14", mode: "carte" });
-  expect(attente.reglement).toBeNull();
-  expect(sans.reglement).toBeNull();
-  expect(coeur.facturesEnAttente().map((f) => f.numero)).toEqual([sans.numero, attente.numero]);
+  expect(() => coeur.emettreFacture(sans, { montantCentimes: 6000, reglement: null as never })).toThrow("Indiquez comment");
 });
 
 test("un mode de règlement inconnu refuse l'émission : aucune facture, aucun numéro consommé", () => {
@@ -106,7 +101,7 @@ test("un mode de règlement inconnu refuse l'émission : aucune facture, aucun n
   expect(() => coeur.emettreFacture(id, { montantCentimes: 6000, reglement: "troc" as never })).toThrow("mode de règlement");
 
   expect(coeur.listerFactures()).toEqual([]);
-  expect(coeur.emettreFacture(id, { montantCentimes: 6000 }).numero).toBe("2026-0001");
+  expect(coeur.emettreFacture(id, { reglement: "carte", montantCentimes: 6000 }).numero).toBe("2026-0001");
 });
 
 test("le règlement d'un remplaçant compte dans sa rétrocession", () => {

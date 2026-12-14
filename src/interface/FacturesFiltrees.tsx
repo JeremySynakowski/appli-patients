@@ -6,9 +6,8 @@ import { formaterJour, formaterMontant, useDonnee } from "./outils";
 
 const etats: Array<[EtatRecherche, string]> = [
   ["toutes", "Toutes"],
-  ["attente", "En attente de règlement"],
   ["reglees", "Réglées"],
-  ["annulees", "Annulées et avoirs"],
+  ["annulees", "Annulées"],
 ];
 
 /**
@@ -112,14 +111,10 @@ export function FacturesFiltrees({
                   <td>{f.destinataire.nom}</td>
                   <td>{comptes.find((c) => c.id === f.praticienId)?.nom ?? ""}</td>
                   <td>
-                    {f.annule ? (
-                      <Badge etat="annulee">Avoir de {f.annule.numero}</Badge>
-                    ) : f.annuleePar ? (
+                    {f.annuleeLe ? (
                       <Badge etat="annulee">Annulée</Badge>
-                    ) : f.reglement ? (
-                      <Badge etat="reglee">Réglée</Badge>
                     ) : (
-                      <Badge etat="attente">En attente</Badge>
+                      <Badge etat="reglee">Réglée</Badge>
                     )}
                   </td>
                   <td className="nombre">{formaterMontant(f.montantCentimes)}</td>

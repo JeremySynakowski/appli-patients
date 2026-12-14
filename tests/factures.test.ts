@@ -67,7 +67,7 @@ test("l'adresse d'une ancienne fiche est encore proposée sur la facture", () =>
 test("l'adresse du destinataire est facultative : son nom suffit", () => {
   const { coeur, seance } = cabinet({ nom: "Durand", prenom: "Camille" });
 
-  const facture = coeur.emettreFacture(seance(), { montantCentimes: 6000 });
+  const facture = coeur.emettreFacture(seance(), { reglement: "carte", montantCentimes: 6000 });
 
   expect(facture.destinataire).toEqual({ nom: "Camille Durand", adresse: "", codePostal: "", ville: "" });
 });
@@ -76,7 +76,7 @@ test("une facture émise porte son numéro, les parties, le montant et la mentio
   const { coeur, patientId, seance } = cabinet();
   const seanceId = seance();
 
-  const { id } = coeur.emettreFacture(seanceId, { montantCentimes: 5500, ...adresse });
+  const { id } = coeur.emettreFacture(seanceId, { reglement: "carte", montantCentimes: 5500, ...adresse });
 
   const { tarifCentimes: _tarif, siret: _siret, ...identite } = praticien;
   expect(coeur.lireFacture(id)).toEqual({
@@ -93,16 +93,15 @@ test("une facture émise porte son numéro, les parties, le montant et la mentio
     seanceId,
     praticienId: 1,
     remplacant: "",
-    annule: null,
-    annuleePar: null,
-    reglement: null,
+    annuleeLe: null,
+    reglement: { date: "2026-12-11", mode: "carte" },
   });
 });
 
 test("une facture ne contient aucune information médicale", () => {
   const { coeur, seance } = cabinet();
 
-  const facture = coeur.emettreFacture(seance(), { montantCentimes: 6000, ...adresse });
+  const facture = coeur.emettreFacture(seance(), { reglement: "carte", montantCentimes: 6000, ...adresse });
 
   expect(JSON.stringify(facture)).not.toMatch(/Lombalgie|Secret médical/);
 });
@@ -114,7 +113,7 @@ test("une ancienne fiche garde son responsable légal, à qui la facture est adr
   coeur.enregistrerPraticien(praticien);
   const seance = coeur.creerSeance(1, { date: "2026-12-10", motif: "Suivi" });
 
-  const facture = coeur.emettreFacture(seance.id, { montantCentimes: 6000, ...adresse });
+  const facture = coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes: 6000, ...adresse });
 
   expect(facture.destinataire.nom).toBe("Alix Petit");
   expect(facture.patient).toBe("Noa Petit");
@@ -126,14 +125,14 @@ test("les numéros se suivent sans trou, et repartent à 1 chaque année", () =>
   premier.enregistrerPraticien(praticien);
   const { id } = premier.creerPatient({ nom: "Durand", prenom: "Camille" });
   const facturer = (coeur: typeof premier) =>
-    coeur.emettreFacture(coeur.creerSeance(id, { date: "2026-12-30", motif: "Suivi" }).id, {
+    coeur.emettreFacture(coeur.creerSeance(id, { date: "2026-12-30", motif: "Suivi" }).id, { reglement: "carte",
       montantCentimes: 6000,
       ...adresse,
     }).numero;
 
   expect(facturer(premier)).toBe("2026-0001");
   // Un refus ne consomme pas de numéro.
-  expect(() => premier.emettreFacture(999, { montantCentimes: 6000, ...adresse })).toThrow();
+  expect(() => premier.emettreFacture(999, { reglement: "carte", montantCentimes: 6000, ...adresse })).toThrow();
   expect(facturer(premier)).toBe("2026-0002");
 
   const anSuivant = rouvrir("2027-01-02T09:00:00Z");
@@ -143,7 +142,7 @@ test("les numéros se suivent sans trou, et repartent à 1 chaque année", () =>
 
 test("une facture émise ne change pas quand la fiche ou les réglages changent", () => {
   const { coeur, patientId, seance } = cabinet();
-  const avant = coeur.emettreFacture(seance(), { montantCentimes: 6000, ...adresse });
+  const avant = coeur.emettreFacture(seance(), { reglement: "carte", montantCentimes: 6000, ...adresse });
 
   coeur.modifierPatient(patientId, { nom: "Autre", prenom: "Nom" });
   coeur.enregistrerPraticien({ ...praticien, nom: "Nouveau Cabinet", tarifCentimes: 7000 });
@@ -154,10 +153,10 @@ test("une facture émise ne change pas quand la fiche ou les réglages changent"
 test("une séance ne se facture qu'une fois, et une séance facturée ne se supprime plus", () => {
   const { coeur, patientId, seance } = cabinet();
   const seanceId = seance();
-  coeur.emettreFacture(seanceId, { montantCentimes: 6000, ...adresse });
+  coeur.emettreFacture(seanceId, { reglement: "carte", montantCentimes: 6000, ...adresse });
 
   expect(() => coeur.preparerFacture(seanceId)).toThrow("déjà été facturée");
-  expect(() => coeur.emettreFacture(seanceId, { montantCentimes: 6000, ...adresse })).toThrow("déjà été facturée");
+  expect(() => coeur.emettreFacture(seanceId, { reglement: "carte", montantCentimes: 6000, ...adresse })).toThrow("déjà été facturée");
   expect(() => coeur.supprimerSeance(seanceId)).toThrow("ne peut pas être supprimée");
   expect(coeur.listerSeances(patientId)).toHaveLength(1);
 });
@@ -168,7 +167,7 @@ test.each([
 ])("une facture avec %o est refusée", (defaut, message) => {
   const { coeur, seance } = cabinet();
 
-  expect(() => coeur.emettreFacture(seance(), { ...adresse, ...defaut })).toThrow(message);
+  expect(() => coeur.emettreFacture(seance(), { reglement: "carte", ...adresse, ...defaut })).toThrow(message);
   expect(coeur.listerFactures()).toEqual([]);
 });
 
@@ -177,15 +176,15 @@ test("sans informations du praticien, on ne peut pas facturer", () => {
   const patient = coeur.creerPatient({ nom: "Durand", prenom: "Camille" });
   const seance = coeur.creerSeance(patient.id, { date: "2026-12-10", motif: "Suivi" });
 
-  expect(() => coeur.emettreFacture(seance.id, { montantCentimes: 6000, ...adresse })).toThrow(
+  expect(() => coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes: 6000, ...adresse })).toThrow(
     "Renseignez d'abord vos informations professionnelles",
   );
 });
 
 test("les factures se listent de la plus récente à la plus ancienne, au besoin par patient", () => {
   const { coeur, patientId, seance } = cabinet();
-  coeur.emettreFacture(seance(), { montantCentimes: 6000, ...adresse });
-  coeur.emettreFacture(seance(), { montantCentimes: 6000, ...adresse });
+  coeur.emettreFacture(seance(), { reglement: "carte", montantCentimes: 6000, ...adresse });
+  coeur.emettreFacture(seance(), { reglement: "carte", montantCentimes: 6000, ...adresse });
 
   expect(coeur.listerFactures().map((f) => f.numero)).toEqual(["2026-0002", "2026-0001"]);
   expect(coeur.listerFactures(patientId)).toHaveLength(2);
@@ -201,7 +200,7 @@ test("les factures ne sont pas accessibles quand l'application est verrouillée"
     () => verrouille.lirePraticien(),
     () => verrouille.enregistrerPraticien(praticien),
     () => verrouille.preparerFacture(1),
-    () => verrouille.emettreFacture(1, { montantCentimes: 6000, ...adresse }),
+    () => verrouille.emettreFacture(1, { reglement: "carte", montantCentimes: 6000, ...adresse }),
     () => verrouille.listerFactures(),
     () => verrouille.lireFacture(1),
   ]) {
@@ -213,7 +212,7 @@ test("le SIRET est facultatif : sans lui, on facture et la facture n'en porte pa
   const { coeur, seance } = cabinet();
   coeur.enregistrerPraticien({ ...praticien, siret: "  " });
 
-  const facture = coeur.emettreFacture(seance(), { montantCentimes: 6000, ...adresse });
+  const facture = coeur.emettreFacture(seance(), { reglement: "carte", montantCentimes: 6000, ...adresse });
 
   expect(coeur.lirePraticien().siret).toBe("");
   expect(facture.praticien.siret).toBe("");

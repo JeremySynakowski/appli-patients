@@ -137,7 +137,7 @@ test("rien des antécédents par appareil n'apparaît sur une facture", () => {
   coeur.enregistrerAntecedentsAppareils(patientId, { [cardio.id]: { coche: true, note: "Arythmie confidentielle" } });
   const seance = coeur.creerSeance(patientId, { date: "2026-12-10", motif: "Suivi" });
 
-  const facture = coeur.emettreFacture(seance.id, { montantCentimes: 6000 });
+  const facture = coeur.emettreFacture(seance.id, { reglement: "carte", montantCentimes: 6000 });
 
   expect(JSON.stringify(facture)).not.toMatch(/arythmie|confidentielle|cardio/i);
   expect(JSON.stringify(coeur.preparerFacture(coeur.creerSeance(patientId, { date: "2026-12-12", motif: "X" }).id))).not.toMatch(/cardio/i);
@@ -180,7 +180,7 @@ test("les anciens bilans deviennent des antécédents : la dernière note « à 
      INSERT INTO bilan (seance_id, appareil_id, coche, note, alerte, ras) VALUES
        (1, 1, 0, 'Ancienne note', 1, 0), (2, 1, 0, 'Note récente', 0, 0),
        (1, 2, 0, '', 0, 1), (2, 3, 1, '', 0, 0);`,
-    migrations.length - 1,
+    migrations.length - 2,
   );
 
   coeur.deverrouiller("1234");

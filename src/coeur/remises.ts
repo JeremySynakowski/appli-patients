@@ -29,7 +29,7 @@ export function gestionRemises(base: DatabaseSync, horloge: () => Date) {
       .prepare(
         `SELECT ${colonnes}
          WHERE r.remise_id IS NULL AND r.mode IN ('cheque', 'especes')
-         AND f.annule_id IS NULL AND NOT EXISTS (SELECT 1 FROM facture a WHERE a.annule_id = f.id)
+         AND f.annule_id IS NULL AND f.annulee_le IS NULL
          ORDER BY r.date, f.id`,
       )
       .all() as unknown as LigneRemise[];

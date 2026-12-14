@@ -13,7 +13,6 @@ import { migrations as migrationsDuProduit } from "./migrations";
 import { gestionPatients } from "./patients";
 import { gestionPraticien } from "./praticien";
 import { gestionReglages } from "./reglages";
-import { gestionReglements } from "./reglements";
 import { gestionRemises } from "./remises";
 import { gestionRetrocessions } from "./retrocessions";
 import { restaurer } from "./restauration";
@@ -84,7 +83,6 @@ export function ouvrirCoeur({
     compteConnecte: acces.compte,
     parentsDe: liens.parentsDe,
   });
-  const reglements = gestionReglements(base, horloge, factures);
   const compta = gestionCompta(base, {
     listerFactures: factures.listerFactures,
     listerComptes: comptes.lister,
@@ -123,7 +121,6 @@ export function ouvrirCoeur({
   const tableauDeBord = gestionTableauDeBord(base, horloge, {
     compteConnecte: acces.compte,
     compta: compta.compta,
-    facturesEnAttente: reglements.facturesEnAttente,
   });
   const { archiverPatient, reactiverPatient, supprimerPatient, ...fiches } = patients;
   const retraits = { archiverPatient, reactiverPatient, supprimerPatient };
@@ -165,7 +162,6 @@ export function ouvrirCoeur({
     ...proteger(retraits, acces.exigerAdmin),
     ...proteger(praticien, acces.exigerAdmin),
     ...proteger(gestionDesFactures, acces.exigerAdmin),
-    ...proteger(reglements, acces.exigerAdmin),
     ...proteger(compta, acces.exigerAdmin),
     ...proteger(rechercheFactures, acces.exigerAdmin),
     ...proteger(retrocessions, acces.exigerAdmin),

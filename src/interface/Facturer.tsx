@@ -49,9 +49,9 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
     const { montant, adresse, codePostal, ville, reglement } = Object.fromEntries(
       new FormData(evenement.currentTarget),
     ) as Record<string, string>;
-    // Un remplaçant ne laisse pas la question en blanc : le choix par défaut n'est pas envoyé.
+    // Le choix par défaut (« Choisir ») n'est pas envoyé : le mode de règlement est toujours indiqué.
     if (reglement === undefined) {
-      setErreur("Indiquez comment la séance a été réglée, ou qu'elle ne l'est pas encore.");
+      setErreur("Indiquez comment la séance a été réglée.");
       return;
     }
     setEnCours(true);
@@ -62,7 +62,7 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
         codePostal: codePostal!,
         ville: ville!,
         destinataireId: parent?.patientId,
-        reglement: reglement ? (reglement as ModeReglement) : null,
+        reglement: reglement as ModeReglement,
       });
       notifier(`Facture ${facture.numero} émise`);
       aller({ nom: "facture", id: facture.id });
@@ -120,17 +120,14 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
           </label>
           <label>
             Règlement
-            {/* Un remplaçant dit toujours comment la séance a été réglée, ou qu'elle ne l'est pas encore. */}
-            <select name="reglement" defaultValue={estAdmin ? "" : "choisir"}>
-              {!estAdmin && (
-                <option value="choisir" disabled>
-                  Choisir
-                </option>
-              )}
-              <option value="">Pas encore réglée</option>
+            {/* Le patient paie à la séance : le mode de règlement est toujours indiqué. */}
+            <select name="reglement" defaultValue="choisir">
+              <option value="choisir" disabled>
+                Choisir
+              </option>
               {Object.entries(modesDeReglement).map(([valeur, libelle]) => (
                 <option key={valeur} value={valeur}>
-                  Réglée aujourd'hui · {libelle}
+                  {libelle}
                 </option>
               ))}
             </select>
