@@ -1,4 +1,4 @@
-# Appli Patients — notice d'installation et de protection des données
+# OstéoSuivi — notice d'installation et de protection des données
 
 Vos dossiers restent sur votre PC. L'application n'envoie rien sur internet : leur protection, et leur sauvegarde, reposent sur vous. Cette notice dit comment faire.
 
@@ -11,11 +11,11 @@ Vos dossiers restent sur votre PC. L'application n'envoie rien sur internet : le
 
 ## 1. Installer
 
-1. Récupérez le fichier `Appli-Patients-Installation-x.y.z.exe` (page [Releases](../../../releases) du projet, ou transmis par la personne qui s'occupe de l'application).
+1. Récupérez le fichier `OsteoSuivi-Installation-x.y.z.exe` (page [Releases](../../../releases) du projet, ou transmis par la personne qui s'occupe de l'application).
 2. Double-cliquez dessus.
 3. Si Windows affiche « Windows a protégé votre ordinateur » : cliquez sur « Informations complémentaires », puis « Exécuter quand même ». Ce message apparaît parce que l'application n'est pas signée. Ne le faites que pour un fichier dont vous connaissez la provenance.
 
-Un raccourci « Appli Patients » est ajouté sur le Bureau.
+Un raccourci « OstéoSuivi » est ajouté sur le Bureau.
 
 ## 2. Mettre à jour
 

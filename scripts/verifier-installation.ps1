@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 if (-not $env:CI) { throw "Réservé à la CI." }
 
 $installateur = (Get-ChildItem installateur\*.exe | Select-Object -First 1).FullName
-$raccourci = Join-Path ([Environment]::GetFolderPath("Desktop")) "Appli Patients.lnk"
+$raccourci = Join-Path ([Environment]::GetFolderPath("Desktop")) "OstéoSuivi.lnk"
 $donnees = Join-Path $env:APPDATA "Appli Patients\donnees"
 
 function Installer { Start-Process $installateur -ArgumentList "/S" -Wait }

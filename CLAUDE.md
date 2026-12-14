@@ -1,4 +1,4 @@
-# Appli Patients
+# OstéoSuivi
 
 Application Windows, entièrement locale, de gestion des patients d'un cabinet d'ostéopathie.
 Spec : issue GitHub #1. Tickets : sous-issues de #1.
