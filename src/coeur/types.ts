@@ -458,3 +458,20 @@ export interface PassageAppareil {
   note: string;
   alerte: boolean;
 }
+
+/** Ce que l'accueil affiche. Un remplaçant ne voit que ses propres séances et patients, et aucun chiffre d'argent. */
+export interface TableauDeBord {
+  /** Les séances du mois en cours et du mois précédent. */
+  seancesDuMois: number;
+  seancesMoisPrecedent: number;
+  /** Réservés au titulaire : null pour un remplaçant. */
+  encaisseDuMoisCentimes: number | null;
+  facturesEnAttente: number | null;
+  /** Les factures en attente les plus anciennes (cinq au plus). */
+  impayes: Array<{ id: number; numero: string; patient: string; dateEmission: string; montantCentimes: number }> | null;
+  /** Les patients vus le plus récemment (cinq au plus). */
+  derniersPatients: Array<{ id: number; nom: string; prenom: string; derniereSeance: string }>;
+  /** Le nombre d'alertes actives, et les plus récentes (cinq au plus). */
+  nombreAlertes: number;
+  alertes: Array<{ patientId: number; patient: string; appareil: string; note: string; date: string }>;
+}

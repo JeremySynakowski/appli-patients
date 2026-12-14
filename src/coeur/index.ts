@@ -20,6 +20,7 @@ import { restaurer } from "./restauration";
 import { gestionSauvegarde, type Coffre } from "./sauvegarde";
 import { gestionSeances } from "./seances";
 import { gestionStatistiques } from "./statistiques";
+import { gestionTableauDeBord } from "./tableauDeBord";
 import { gestionTypesSeance } from "./typesSeance";
 import type { Accueil } from "./types";
 
@@ -114,6 +115,11 @@ export function ouvrirCoeur({
     compteConnecte: acces.compte,
     lireType: typesSeance.lire,
   });
+  const tableauDeBord = gestionTableauDeBord(base, horloge, {
+    compteConnecte: acces.compte,
+    compta: compta.compta,
+    facturesEnAttente: reglements.facturesEnAttente,
+  });
   const { archiverPatient, reactiverPatient, supprimerPatient, ...fiches } = patients;
   const retraits = { archiverPatient, reactiverPatient, supprimerPatient };
   // Ouvertes aux remplaçants pour leurs propres séances : le droit est vérifié dans les factures.
@@ -149,6 +155,7 @@ export function ouvrirCoeur({
     // Ouverte aux remplaçants, qui ne voient que leurs séances : le droit est vérifié dans le calcul.
     ...proteger(frequentation, acces.exigerOuvert),
     ...proteger(statistiques, acces.exigerOuvert),
+    ...proteger(tableauDeBord, acces.exigerOuvert),
     // Le reste est réservé au titulaire.
     ...proteger(retraits, acces.exigerAdmin),
     ...proteger(praticien, acces.exigerAdmin),

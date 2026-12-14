@@ -18,13 +18,13 @@ function nomDuMois(annee: number, mois: number): string {
 }
 
 function Courbe({ courbes }: { courbes: Array<{ annee: number; mois: Array<number | null> }> }) {
-  const [l, h, g, b, d] = [640, 260, 36, 28, 12];
+  const [l, h, g, b, d] = [960, 280, 36, 28, 12];
   const maximum = Math.max(5, ...courbes.flatMap((c) => c.mois.filter((v): v is number => v !== null)));
   const x = (i: number) => g + (i * (l - g - d)) / 11;
   const y = (v: number) => h - b - (v * (h - b - 12)) / maximum;
   return (
     <>
-      <svg viewBox={`0 0 ${l} ${h}`} role="img" aria-label="Séances par mois" style={{ width: "100%", maxWidth: 640 }}>
+      <svg viewBox={`0 0 ${l} ${h}`} role="img" aria-label="Séances par mois" style={{ width: "100%" }}>
         {[0, 0.5, 1].map((p) => (
           <g key={p}>
             <line x1={g} x2={l - d} y1={y(maximum * p)} y2={y(maximum * p)} stroke="#f5d5c5" />
