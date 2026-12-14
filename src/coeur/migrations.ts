@@ -202,4 +202,8 @@ export const migrations: readonly string[] = [
   `ALTER TABLE facture ADD COLUMN annulee_le TEXT;
   UPDATE facture SET annulee_le = (SELECT a.date_emission FROM facture a WHERE a.annule_id = facture.id)
     WHERE id IN (SELECT annule_id FROM facture WHERE annule_id IS NOT NULL)`,
+  // Une séance peut être gratuite : elle n'est jamais facturée, ne compte pas en comptabilité, mais reste dans
+  // les séances du patient et les statistiques. Le commentaire dit pourquoi ; il n'est jamais sur une facture.
+  `ALTER TABLE seance ADD COLUMN gratuite INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE seance ADD COLUMN motif_gratuite TEXT NOT NULL DEFAULT ''`,
 ];

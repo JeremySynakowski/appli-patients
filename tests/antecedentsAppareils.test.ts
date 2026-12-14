@@ -180,7 +180,7 @@ test("les anciens bilans deviennent des antécédents : la dernière note « à 
      INSERT INTO bilan (seance_id, appareil_id, coche, note, alerte, ras) VALUES
        (1, 1, 0, 'Ancienne note', 1, 0), (2, 1, 0, 'Note récente', 0, 0),
        (1, 2, 0, '', 0, 1), (2, 3, 1, '', 0, 0);`,
-    migrations.length - 2,
+    migrations.findIndex((m) => m.includes("CREATE TABLE antecedent_appareil")),
   );
 
   coeur.deverrouiller("1234");

@@ -109,7 +109,7 @@ test("les avoirs d'avant sont convertis : la facture est annulée, l'avoir dispa
        mention_tva, patient_id, seance_id, annule_id, praticien_id)
      VALUES (1, 2026, 1, '2026-0001', '2026-12-10', '${vide}', '${dest}', 'Camille Durand', 'Séance', 6000, '', 1, 1, NULL, 1),
             (2, 2026, 2, '2026-0002', '2026-12-11', '${vide}', '${dest}', 'Camille Durand', 'Annulation', -6000, '', 1, 1, 1, 1)`,
-    migrations.length - 1,
+    migrations.findIndex((m) => m.includes("annulee_le")),
   );
 
   coeur.deverrouiller("1234");

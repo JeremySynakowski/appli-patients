@@ -24,7 +24,7 @@ export function gestionRetrocessions(base: DatabaseSync, { compta, listerComptes
       const seances = new Map(
         (
           base
-            .prepare("SELECT praticien_id AS id, COUNT(*) AS nombre FROM seance WHERE date BETWEEN ? AND ? GROUP BY praticien_id")
+            .prepare("SELECT praticien_id AS id, COUNT(*) AS nombre FROM seance WHERE date BETWEEN ? AND ? AND gratuite = 0 GROUP BY praticien_id")
             .all(du, au) as unknown as Array<{ id: number; nombre: number }>
         ).map((l) => [l.id, l.nombre]),
       );

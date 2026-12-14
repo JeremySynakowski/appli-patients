@@ -86,6 +86,7 @@ export function gestionFactures(
   function preparerFacture(seanceId: number): ProjetFacture {
     const seance = dependances.lireSeance(seanceId);
     if (!aLeDroit(seance.praticienId)) throw new Error("Un remplaçant ne facture que ses propres séances.");
+    if (seance.gratuite) throw new Error("Cette séance est gratuite : elle ne se facture pas.");
     if (estFacturee(base, seanceId)) {
       throw new Error("Cette séance a déjà été facturée.");
     }
