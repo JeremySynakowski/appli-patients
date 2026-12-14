@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Aller } from "./App";
 import { Documents } from "./Documents";
+import { Liens } from "./Liens";
 import { antecedents, formaterAge, formaterJour, messageDe, sexes, useDonnee } from "./outils";
 import { champsVisibles, formaterValeur } from "./Personnalises";
 import { RetraitPatient } from "./RetraitPatient";
@@ -128,16 +129,11 @@ export function FichePatient({ id, aller }: { id: number; aller: Aller }) {
         <Informations lignes={antecedents.map(([nom, libelle]) => [libelle, patient[nom]])} />
       </Section>
       <Section titre="Liens et proches">
-        {responsable || patient.responsableTelephone ? (
-          <Informations
-            lignes={[
-              ["Responsable légal", responsable],
-              ["Téléphone", patient.responsableTelephone],
-            ]}
-          />
-        ) : (
-          <p>Aucun proche enregistré.</p>
-        )}
+        <Liens
+          patientId={id}
+          aller={aller}
+          ancienResponsable={[responsable, patient.responsableTelephone].filter(Boolean).join(" · ")}
+        />
       </Section>
       <Section titre="Documents">
         <Documents patientId={id} />

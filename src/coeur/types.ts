@@ -26,7 +26,7 @@ export interface Patient {
   antecedentsFamiliaux: string;
   /** Traitements en cours. */
   traitements: string;
-  /** Responsable légal d'un patient mineur, facultatif. */
+  /** Plus saisis (on relie désormais les fiches) : conservés pour les fiches qui en avaient. */
   responsableNom: string;
   responsablePrenom: string;
   responsableTelephone: string;
@@ -42,7 +42,15 @@ export type SaisiePatient = Pick<Patient, "nom" | "prenom"> &
 
 export type ChampsPatient = Omit<
   Patient,
-  "id" | "archive" | "ageEnMois" | "adresse" | "codePostal" | "personnalises"
+  | "id"
+  | "archive"
+  | "ageEnMois"
+  | "adresse"
+  | "codePostal"
+  | "responsableNom"
+  | "responsablePrenom"
+  | "responsableTelephone"
+  | "personnalises"
 >;
 
 export type NatureChamp = "texte" | "texte_long" | "case" | "liste" | "nombre" | "date";
@@ -184,8 +192,10 @@ export interface Destinataire {
 }
 
 export interface ProjetFacture {
-  /** Le responsable légal s'il est renseigné, sinon le patient. */
+  /** Le responsable légal d'une ancienne fiche s'il est renseigné, sinon le patient. */
   destinataire: Destinataire;
+  /** Les parents liés au patient : la facture peut leur être adressée. */
+  parents: Array<Destinataire & { patientId: number }>;
   patient: string;
   libelle: string;
   montantCentimes: number;
@@ -194,6 +204,8 @@ export interface ProjetFacture {
 /** Ce que l'on peut ajuster avant d'émettre. */
 export type SaisieFacture = Partial<Pick<Destinataire, "adresse" | "codePostal" | "ville">> & {
   montantCentimes: number;
+  /** La fiche d'un parent lié, à qui adresser la facture ; rien : le destinataire proposé. */
+  destinataireId?: number;
 };
 
 export interface Facture {
@@ -386,4 +398,16 @@ export interface DocumentPatient {
   /** Le compte qui l'a joint : lui et le titulaire peuvent le renommer ou le retirer. */
   praticienId: number;
   praticienNom: string;
+}
+
+/** Ce que l'autre fiche est pour celle que l'on regarde. */
+export type Relation = "parent" | "enfant" | "conjoint" | "fratrie" | "recommande_par" | "a_recommande";
+
+/** Un lien, vu depuis l'une des deux fiches. */
+export interface LienPatient {
+  id: number;
+  autreId: number;
+  autreNom: string;
+  autreArchive: boolean;
+  relation: Relation;
 }

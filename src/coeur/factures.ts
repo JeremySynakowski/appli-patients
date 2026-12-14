@@ -70,6 +70,7 @@ interface Dependances {
   lireType(id: number): TypeSeance;
   lireCompte(id: number): Compte;
   compteConnecte(): Compte;
+  parentsDe(patientId: number): number[];
 }
 
 export function gestionFactures(
@@ -95,6 +96,16 @@ export function gestionFactures(
     const patient = dependances.lirePatient(seance.patientId);
     const nomPatient = `${patient.prenom} ${patient.nom}`;
     const responsable = `${patient.responsablePrenom} ${patient.responsableNom}`.trim();
+    const parents = dependances.parentsDe(patient.id).map((id) => {
+      const parent = dependances.lirePatient(id);
+      return {
+        patientId: id,
+        nom: `${parent.prenom} ${parent.nom}`,
+        adresse: parent.adresse,
+        codePostal: parent.codePostal,
+        ville: parent.ville,
+      };
+    });
     const tarifDuType = seance.typeId === null ? null : dependances.lireType(seance.typeId).tarifCentimes;
     return {
       destinataire: {
@@ -103,6 +114,7 @@ export function gestionFactures(
         codePostal: patient.codePostal,
         ville: patient.ville,
       },
+      parents,
       patient: nomPatient,
       // Jamais le motif, le type ni le compte rendu : aucune information médicale sur une facture.
       libelle: `Séance d'ostéopathie du ${dateLongue.format(new Date(`${seance.date}T00:00:00Z`))}`,
@@ -194,9 +206,15 @@ export function gestionFactures(
       const projet = preparerFacture(seanceId);
       const { patientId, praticienId } = dependances.lireSeance(seanceId);
       const auteur = dependances.lireCompte(praticienId);
+      let nomDestinataire = projet.destinataire.nom;
+      if (saisie.destinataireId !== undefined) {
+        const parent = projet.parents.find((p) => p.patientId === saisie.destinataireId);
+        if (!parent) throw new Error("Cette personne n'est pas un parent lié à ce patient.");
+        nomDestinataire = parent.nom;
+      }
       return {
         praticien,
-        destinataire: { nom: projet.destinataire.nom, ...adresse },
+        destinataire: { nom: nomDestinataire, ...adresse },
         patient: projet.patient,
         libelle: projet.libelle,
         montantCentimes: saisie.montantCentimes,

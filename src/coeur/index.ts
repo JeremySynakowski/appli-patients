@@ -8,6 +8,7 @@ import { gestionComptes } from "./comptes";
 import { gestionDocuments } from "./documents";
 import { gestionFactures } from "./factures";
 import { gestionFrequentation } from "./frequentation";
+import { gestionLiens } from "./liens";
 import { migrations as migrationsDuProduit } from "./migrations";
 import { gestionPatients } from "./patients";
 import { gestionPraticien } from "./praticien";
@@ -70,6 +71,7 @@ export function ouvrirCoeur({
     champs,
     bilan,
   });
+  const liens = gestionLiens(base, { lirePatient: patients.lirePatient });
   const sauvegarde = gestionSauvegarde(base, reglages, dossierDonnees, horloge, coffre);
   const praticien = gestionPraticien(reglages);
   const factures = gestionFactures(base, reglages, horloge, {
@@ -79,6 +81,7 @@ export function ouvrirCoeur({
     lireType: typesSeance.lire,
     lireCompte: comptes.lire,
     compteConnecte: acces.compte,
+    parentsDe: liens.parentsDe,
   });
   const reglements = gestionReglements(base, horloge, factures);
   const compta = gestionCompta({ listerFactures: factures.listerFactures, listerComptes: comptes.lister });
@@ -132,6 +135,8 @@ export function ouvrirCoeur({
     ),
     ...proteger(facturation, acces.exigerOuvert),
     ...proteger(compteRendu, acces.exigerOuvert),
+    // Relier des fiches est un geste de saisie, ouvert comme la modification d'une fiche.
+    ...proteger({ lierPatients: liens.lierPatients, listerLiens: liens.listerLiens, supprimerLien: liens.supprimerLien }, acces.exigerOuvert),
     ...proteger(operationsDocuments, acces.exigerOuvert),
     // Pas dans le pont : seul le processus principal l'appelle, pour ouvrir le fichier dans un lecteur.
     ...proteger({ extraireDocument }, acces.exigerOuvert),

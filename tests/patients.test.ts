@@ -50,14 +50,22 @@ test("tous les champs saisis sont conservés, sans espaces superflus", () => {
     antecedentsTraumatiques: "Chute de vélo.",
     antecedentsFamiliaux: "Scoliose maternelle.",
     traitements: "Vitamine D.",
-    responsableNom: "Petit",
-    responsablePrenom: "Alix",
-    responsableTelephone: "06 11 11 11 11",
   };
 
   const { id } = coeur.creerPatient({ ...saisie, nom: "  Petit ", ville: "Lyon  " });
 
-  expect(coeur.lirePatient(id)).toEqual({ id, ...saisie, adresse: "", codePostal: "", ageEnMois: 78, archive: false, personnalises: {} });
+  expect(coeur.lirePatient(id)).toEqual({
+    id,
+    ...saisie,
+    adresse: "",
+    codePostal: "",
+    responsableNom: "",
+    responsablePrenom: "",
+    responsableTelephone: "",
+    ageEnMois: 78,
+    archive: false,
+    personnalises: {},
+  });
 });
 
 test.each([

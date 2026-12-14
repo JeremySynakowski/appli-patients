@@ -85,12 +85,6 @@ export function FormulairePatient({ id, aller }: { id?: number; aller: Aller }) 
           {champ("email", "E-mail", "email")}
         </fieldset>
         <fieldset>
-          <legend>Responsable légal (patient mineur)</legend>
-          {champ("responsableNom", "Nom du responsable")}
-          {champ("responsablePrenom", "Prénom du responsable")}
-          {champ("responsableTelephone", "Téléphone du responsable", "tel")}
-        </fieldset>
-        <fieldset>
           <legend>Antécédents</legend>
           {antecedents.map(([nom, libelle]) => (
             <label className="large" key={nom}>
