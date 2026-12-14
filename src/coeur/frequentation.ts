@@ -48,8 +48,11 @@ export function gestionFrequentation(base: DatabaseSync, horloge: () => Date, de
       const nombreDe = (a: number, m: number) => parMois.get(`${a}-${String(m).padStart(2, "0")}`) ?? 0;
 
       const dernier = moisCourant === 1 ? { annee: annee - 1, mois: 12 } : { annee, mois: moisCourant - 1 };
-      const nombre = nombreDe(dernier.annee, dernier.mois);
-      const precedent = nombreDe(dernier.annee - 1, dernier.mois);
+      const comparer = ({ annee: a, mois: m }: { annee: number; mois: number }) => {
+        const nombre = nombreDe(a, m);
+        const precedent = nombreDe(a - 1, m);
+        return { annee: a, mois: m, nombre, memeMoisAnneePrecedente: precedent, ecart: nombre - precedent };
+      };
 
       const annees = [...new Set([annee, ...anneesComparees])].sort((a, b) => b - a);
       const courbes = annees.map((a) => ({
@@ -62,7 +65,8 @@ export function gestionFrequentation(base: DatabaseSync, horloge: () => Date, de
         .sort((a, b) => b - a);
 
       return {
-        moisDernier: { annee: dernier.annee, mois: dernier.mois, nombre, memeMoisAnneePrecedente: precedent, ecart: nombre - precedent },
+        moisDernier: comparer(dernier),
+        moisEnCours: comparer({ annee, mois: moisCourant }),
         courbes,
         anneesDisponibles,
         praticienId: filtre,

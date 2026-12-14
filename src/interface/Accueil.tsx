@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { Aller } from "./App";
-import { Badge, EtatVide, Tuile, Tuiles } from "./Composants";
+import { EtatVide, Tuile, Tuiles } from "./Composants";
 import { Frequentation } from "./Frequentation";
+import { RepartitionPatients } from "./RepartitionPatients";
 import { formaterJour, formaterMontant, useDonnee } from "./outils";
 import { useSession } from "./Session";
 
@@ -34,7 +35,6 @@ export function Accueil({ aller }: { aller: Aller }) {
               <Tuile libelle="Encaissé ce mois-ci" valeur={formaterMontant(t.encaisseDuMoisCentimes)} />
             )}
             {t.facturesEnAttente !== null && <Tuile libelle="Factures en attente" valeur={t.facturesEnAttente} />}
-            <Tuile libelle="Alertes actives" valeur={t.nombreAlertes} />
           </Tuiles>
           <div className="actions rangee-accueil">
             <button className="principal" onClick={() => aller({ nom: "nouveauPatient" })}>
@@ -58,27 +58,6 @@ export function Accueil({ aller }: { aller: Aller }) {
                       <span className="discrete">{formaterJour(p.derniereSeance)}</span>
                     </li>
                   ))}
-                </ul>
-              )}
-            </Carte>
-            <Carte titre="Alertes à ne pas oublier">
-              {t.alertes.length === 0 ? (
-                <EtatVide>Aucune alerte active.</EtatVide>
-              ) : (
-                <ul className="liste-accueil">
-                  {t.alertes.map((a, rang) => (
-                    <li key={rang}>
-                      <button className="lien" onClick={() => aller({ nom: "patient", id: a.patientId })}>
-                        {a.patient}
-                      </button>
-                      <span>
-                        <Badge etat="annulee">{a.appareil}</Badge> {a.note && <span className="discrete">{a.note}</span>}
-                      </span>
-                    </li>
-                  ))}
-                  {t.nombreAlertes > t.alertes.length && (
-                    <li className="discrete">… et {t.nombreAlertes - t.alertes.length} autre(s).</li>
-                  )}
                 </ul>
               )}
             </Carte>
@@ -106,6 +85,7 @@ export function Accueil({ aller }: { aller: Aller }) {
         </>
       )}
       <Frequentation />
+      <RepartitionPatients />
     </>
   );
 }

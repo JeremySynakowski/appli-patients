@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ComparaisonMois } from "../coeur/types";
 import { useSession } from "./Session";
 import { useDonnee } from "./outils";
 
@@ -103,6 +104,22 @@ function Courbe({ courbes }: { courbes: Array<{ annee: number; mois: Array<numbe
   );
 }
 
+/** Les séances d'un mois, avec l'écart par rapport au même mois un an plus tôt. */
+function Mois({ titre, m }: { titre: string; m: ComparaisonMois }) {
+  const ecart = m.ecart === 0 ? "autant que" : `${Math.abs(m.ecart)} de ${m.ecart > 0 ? "plus" : "moins"} qu'en`;
+  return (
+    <div>
+      <p>
+        <strong>{titre}</strong> ({nomDuMois(m.annee, m.mois)})
+      </p>
+      <p className="chiffre">{m.nombre}</p>
+      <p>
+        {ecart} {nomDuMois(m.annee - 1, m.mois)} ({m.memeMoisAnneePrecedente}).
+      </p>
+    </div>
+  );
+}
+
 /** Le nombre de séances, jamais un montant. Un remplaçant ne voit que les siennes. */
 export function Frequentation() {
   const { estAdmin } = useSession();
@@ -119,11 +136,7 @@ export function Frequentation() {
 
   if (erreur) return <p role="alert">{erreur}</p>;
   if (!donnee) return null;
-  const { moisDernier: m } = donnee;
-  const ecart =
-    m.ecart === 0
-      ? "autant que"
-      : `${Math.abs(m.ecart)} de ${m.ecart > 0 ? "plus" : "moins"} qu'en`;
+  const { moisDernier, moisEnCours } = donnee;
 
   function basculer(annee: number) {
     setComparees((a) => (a.includes(annee) ? a.filter((x) => x !== annee) : [...a, annee]));
@@ -150,13 +163,10 @@ export function Frequentation() {
           </label>
         </p>
       )}
-      <p>
-        <strong>Séances du mois dernier</strong> ({nomDuMois(m.annee, m.mois)})
-      </p>
-      <p className="chiffre">{m.nombre}</p>
-      <p>
-        {ecart} {nomDuMois(m.annee - 1, m.mois)} ({m.memeMoisAnneePrecedente}).
-      </p>
+      <div className="mois-compares">
+        <Mois titre="Séances du mois en cours" m={moisEnCours} />
+        <Mois titre="Séances du mois dernier" m={moisDernier} />
+      </div>
       <h3>Séances par mois</h3>
       {donnee.anneesDisponibles.length > 0 && (
         <fieldset className="comparaison">

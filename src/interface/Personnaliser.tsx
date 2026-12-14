@@ -102,8 +102,8 @@ export function Personnaliser({
   retour,
   aller,
 }: {
-  /** La fiche personnalisée : null pour la fiche patient, "bilan" pour la liste des appareils, sinon un type de séance. */
-  cible: number | null | "bilan";
+  /** La fiche personnalisée : null pour la fiche patient, "appareils" pour la liste des appareils, sinon un type de séance. */
+  cible: number | null | "appareils";
   retour: Page;
   aller: Aller;
 }) {
@@ -152,7 +152,7 @@ export function Personnaliser({
     setErreur("");
     try {
       const defait =
-        choisie === "bilan"
+        choisie === "appareils"
           ? await window.coeur.annulerDernierChangementAppareil()
           : await window.coeur.annulerDernierChangementChamp();
       if (defait) notifier(`Annulé : ${defait}`);
@@ -164,7 +164,7 @@ export function Personnaliser({
   }
 
   function choisir(valeur: string) {
-    setChoisie(valeur === "" ? null : valeur === "bilan" ? "bilan" : Number(valeur));
+    setChoisie(valeur === "" ? null : valeur === "appareils" ? "appareils" : Number(valeur));
     setAjoutA(undefined);
     setRenomme(undefined);
     setChoixOuverts(undefined);
@@ -326,8 +326,8 @@ export function Personnaliser({
             Personnaliser{" "}
             {choisie === null
               ? "la fiche patient"
-              : choisie === "bilan"
-                ? "le bilan par appareil"
+              : choisie === "appareils"
+                ? "les antécédents par appareil"
                 : `la séance « ${type?.nom ?? ""} »`}
           </h1>
           <p>Modèle sans aucune donnée de patient. Chaque changement s'enregistre aussitôt.</p>
@@ -345,7 +345,7 @@ export function Personnaliser({
         Personnaliser
         <select value={choisie ?? ""} onChange={(e) => choisir(e.target.value)}>
           <option value="">La fiche patient</option>
-          <option value="bilan">Le bilan par appareil</option>
+          <option value="appareils">Les antécédents par appareil</option>
           {types.map((t) => (
             <option key={t.id} value={t.id}>
               Une séance « {t.nom} »{t.actif ? "" : " (désactivé)"}
@@ -354,7 +354,7 @@ export function Personnaliser({
         </select>
       </label>
       {erreur && <p role="alert">{erreur}</p>}
-      {choisie === "bilan" ? (
+      {choisie === "appareils" ? (
         <ListeAppareils appareils={appareils} utilisations={utilisations} geste={geste} />
       ) : (
         <>
@@ -363,7 +363,7 @@ export function Personnaliser({
         <p className="discrete">
           {choisie === null
             ? "Nom, prénom, naissance, coordonnées, profession et antécédents : toujours présents, ils ne se personnalisent pas."
-            : "Date, motif, type, EVA, compte rendu, bilan par appareil : toujours présents. Les champs ci-dessous s'y ajoutent."}
+            : "Date, motif, type, EVA et compte rendu : toujours présents. Les champs ci-dessous s'y ajoutent."}
         </p>
       </section>
       <section className="carte section">
@@ -391,7 +391,7 @@ export function Personnaliser({
   );
 }
 
-/** La liste des appareils du bilan, façonnée comme les champs : ajout à une place, renommage, glisser-déposer, masquage. */
+/** La liste des appareils des antécédents, façonnée comme les champs : ajout à une place, renommage, glisser-déposer, masquage. */
 function ListeAppareils({
   appareils,
   utilisations,
@@ -438,11 +438,11 @@ function ListeAppareils({
 
   return (
     <section className="carte section">
-      <h2>Appareils du bilan</h2>
+      <h2>Appareils des antécédents</h2>
       <p className="discrete">
-        Dans chaque séance, le bilan propose ces appareils : « Non examiné », « RAS » ou « À noter ». Glissez un appareil pour
-        le déplacer, cliquez sur son nom pour le renommer. Un appareil ne se supprime pas : on le masque, et ce qui a été
-        noté, alertes comprises, est conservé. Le nombre de séances qui l'ont noté aide à choisir ce que l'on masque.
+        Sur la fiche d'un patient, les antécédents proposent ces appareils : une case et un commentaire chacun. Glissez un
+        appareil pour le déplacer, cliquez sur son nom pour le renommer. Un appareil ne se supprime pas : on le masque, et ce
+        qui a été noté est conservé. Le nombre de fiches où il est coché aide à choisir ce que l'on masque.
       </p>
       {appareils.map((a, rang) => (
         <div key={a.id}>
@@ -503,7 +503,7 @@ function ListeAppareils({
                     {a.nom}
                   </button>{" "}
                   <span className="discrete">
-                    noté dans {utilisations[a.id] ?? 0} séance{(utilisations[a.id] ?? 0) > 1 ? "s" : ""}
+                    coché sur {utilisations[a.id] ?? 0} fiche{(utilisations[a.id] ?? 0) > 1 ? "s" : ""}
                     {a.masque && " · masqué"}
                   </span>
                 </>

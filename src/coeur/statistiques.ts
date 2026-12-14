@@ -8,7 +8,7 @@ interface Dependances extends DroitsPraticien {
 }
 
 /** Âges révolus : de 0 à moins de 5 ans, de 5 à moins de 20 ans, etc. */
-const tranches: Array<{ libelle: TrancheAge; avant: number }> = [
+export const tranches: Array<{ libelle: TrancheAge; avant: number }> = [
   { libelle: "0-5 ans", avant: 5 },
   { libelle: "5-20 ans", avant: 20 },
   { libelle: "20-40 ans", avant: 40 },

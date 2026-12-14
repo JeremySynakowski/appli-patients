@@ -100,7 +100,7 @@ Essayez une restauration une fois, au calme : c'est la seule façon de savoir qu
 
 La liste « Patients » montre pour chacun son âge et sa « Dernière séance » (« Jamais vu » sinon). Cliquez l'en-tête « Nom », « Âge » ou « Dernière séance » pour trier (par défaut : par nom ; par âge, le plus jeune d'abord ; par dernière séance, la plus récente d'abord).
 
-La fiche d'un patient garde son nom, son âge, ses alertes et les boutons « Nouvelle séance », « Modifier la fiche » et, pour le titulaire, « Personnaliser » en haut, même quand vous faites défiler. En dessous, quatre onglets : « Résumé » (état civil, autres informations, antécédents), « Séances », « Facturation » (les factures du patient, réservée au titulaire) et « Documents et liens ». Dans « Résumé », les informations non renseignées ne sont pas affichées ; « Voir les champs vides » les montre.
+La fiche d'un patient garde son nom, son âge et les boutons « Nouvelle séance », « Modifier la fiche » et, pour le titulaire, « Personnaliser » en haut, même quand vous faites défiler. En dessous, quatre onglets : « Résumé » (état civil, autres informations, antécédents), « Séances », « Facturation » (les factures du patient, réservée au titulaire) et « Documents et liens ». Dans « Résumé », les informations non renseignées ne sont pas affichées ; « Voir les champs vides » les montre.
 
 ## 7. Archiver ou supprimer un patient
 
@@ -122,7 +122,7 @@ Ne copiez pas ce dossier à la main pour sauvegarder, et n'envoyez ces fichiers 
 
 ## 8 bis. La Configuration en onglets
 
-Le menu « Configuration » est rangé en quatre onglets : « Cabinet » (vos informations professionnelles), « Consultation » (champs personnalisés, bilan par appareil), « Comptes » (remplaçants et code d'accès) et « Sauvegarde » (sauvegarde et restauration). Les noms de sections cités dans cette notice (« Configuration → … ») se trouvent dans l'onglet correspondant.
+Le menu « Configuration » est rangé en quatre onglets : « Cabinet » (vos informations professionnelles), « Consultation » (champs personnalisés, antécédents par appareil), « Comptes » (remplaçants et code d'accès) et « Sauvegarde » (sauvegarde et restauration). Les noms de sections cités dans cette notice (« Configuration → … ») se trouvent dans l'onglet correspondant.
 
 ## 9. Types de consultation
 
@@ -146,38 +146,23 @@ Dans « Comptabilité », « Remises en banque » liste les « Chèques et espè
 
 Sur la fiche d'un patient, l'onglet « Séances » garde l'historique. « Nouvelle séance » (en haut de la fiche) ouvre un panneau à droite : la fiche reste visible dessous. « Modifier » sur une séance ouvre le même panneau. Seuls la date et le motif sont obligatoires. Vous pouvez aussi noter l'« Heure », la « Douleur avant (EVA) » et la « Douleur après (EVA) » en cliquant une valeur de 0 à 10 (« Effacer » la retire), et cocher « Séance importante » : la séance ressort alors dans l'historique. **Ctrl + Entrée** enregistre sans quitter le clavier. « Annuler », la croix ou la touche Échap ferment le panneau ; si vous avez déjà saisi quelque chose, l'application demande confirmation avant de l'abandonner. Dès qu'une EVA est notée, l'onglet montre l'« Évolution de la douleur (EVA) » en courbe : une ligne « Avant », une ligne « Après ».
 
-### Bilan par appareil et alertes
+### Antécédents par appareil
 
-À quoi ça sert : repérer, séance après séance, les appareils qui posent question chez un patient, et garder visible ce qu'il ne faut pas oublier.
+À quoi ça sert : noter, une fois pour toutes, les appareils qui posent question chez un patient.
 
-Dans une séance, « Bilan par appareil » liste les appareils (cardio-vasculaire, pulmonaire, digestif, urinaire, gynécologique, ORL, neurologique, ostéo-articulaire, endocrinien, sommeil et psychisme). Pour chacun, trois choix : « Non examiné » (rien n'est gardé), « RAS » (rien à signaler) ou « À noter », qui ouvre une note et la case « Alerte ». « Tout marquer RAS » passe d'un geste tous les appareils non examinés à RAS : il ne reste qu'à corriger les exceptions. Les anciens bilans restent lisibles : une case cochée vaut « À noter ».
+Dans « Nouveau patient » ou « Modifier la fiche », la section « Antécédents par appareil » liste les appareils (cardio-vasculaire, pulmonaire, digestif, urinaire, gynécologique, ORL, neurologique, ostéo-articulaire, endocrinien, sommeil et psychisme). Cochez ceux qui sont concernés et ajoutez un « Commentaire » si besoin ; un commentaire seul coche l'appareil. Sur la fiche, onglet « Résumé », les appareils cochés apparaissent avec leur commentaire, sous les antécédents. Tout praticien peut les renseigner.
 
-Un point « À noter » avec « Alerte » apparaît en bandeau rouge « Alertes » en haut de la fiche du patient, avec la note et la date de la séance, et il y reste, d'une séance à l'autre, jusqu'à ce que vous cliquiez sur « Lever l'alerte » (la note de la séance reste).
+La liste des appareils se personnalise comme les champs (section 12) : Configuration → « Antécédents par appareil ». Ajouter à une place, renommer, glisser ou ↑ ↓, « Masquer » / « Réafficher ». Chaque appareil indique sur combien de fiches il est coché, pour décider de ceux que l'on masque. Masquer ne supprime rien : ce qui a été noté reste.
 
-Sur la fiche, onglet « Résumé », la section « Bilan par appareil » donne le dernier état connu de chaque appareil (RAS, À noter, Alerte, Non examiné), avec la date et la dernière note. Cliquez sur un appareil pour voir son historique, séance par séance.
-
-La liste des appareils se personnalise comme les champs (section 12) : « Personnaliser la liste des appareils » dans le bilan d'une séance, ou Configuration → « Bilan par appareil ». Ajouter à une place, renommer, glisser ou ↑ ↓, « Masquer » / « Réafficher ». Chaque appareil indique dans combien de séances il a été noté, pour décider de ceux que l'on masque. Masquer ne supprime rien : ce qui a été noté, alertes comprises, reste.
-
-## 12. Champs personnalisés
-
-On personnalise les champs **dans la fiche elle-même**. Sur la fiche d'un patient, le bouton « Personnaliser » (titulaire seulement) ouvre un modèle de fiche : il ne contient aucune donnée de patient, seulement la mise en page. Dans la saisie d'une séance, « Personnaliser cette séance » ouvre le modèle de séance du type choisi. Depuis Configuration, « Champs personnalisés » (et « Champs et modèle » sur un type de consultation) mènent au même modèle. La liste « Personnaliser » en haut change de fiche : la fiche patient ou une séance d'un autre type.
-
-Dans le modèle :
-
-- **Ajouter** : « + Ajouter un champ ici » entre deux champs. Donnez un libellé et une nature (texte court, texte long, case à cocher, liste de choix, nombre ou date) ; un aperçu montre ce que l'on verra. Les champs de la fiche patient apparaissent dans « Autres informations » ; ceux d'un type apparaissent dans la séance quand on choisit ce type.
-- **Renommer** : cliquez sur le libellé. La nature, elle, ne change pas.
-- **Déplacer** : glissez le champ à sa place, ou utilisez les flèches ↑ ↓ (au clavier).
-- **Choix d'une liste** : « Choix » modifie les valeurs proposées.
-- **Masquer / Réafficher** : « Masquer » retire le champ des écrans sans effacer ce qui a été saisi ; les champs masqués restent visibles, grisés, dans le modèle, avec « Réafficher ». Un champ ne se supprime jamais.
-- **Modèle de compte rendu** (modèle de séance) : voir la section 9.
-
-Chaque changement s'enregistre aussitôt. « Annuler le dernier changement » défait le dernier geste, puis l'avant-dernier, etc. (annuler un ajout masque le champ). « Terminer » revient à la fiche, qui reflète vos changements. Un remplaçant ne voit pas « Personnaliser » : il remplit les champs, il ne les définit pas. Le nom, le prénom, la date de naissance, les coordonnées et les antécédents ne se modifient pas.
+Les anciens bilans par appareil des séances ont été repris : pour chaque appareil, la dernière note « À noter » est devenue l'antécédent du patient. Les alertes n'existent plus.
 
 ## 13. L'accueil et la fréquentation
 
-L'« Accueil » donne l'état du cabinet d'un coup d'œil. En haut, des tuiles : « Séances ce mois-ci » (avec le mois dernier), « Encaissé ce mois-ci », « Factures en attente » et « Alertes actives ». En dessous : « Derniers patients vus » (un clic ouvre la fiche), « Alertes à ne pas oublier » (les alertes de bilan non levées, avec le patient) et « À relancer », les plus anciennes factures en attente. Les boutons « Nouveau patient » et « Voir les patients » sont à portée de clic. Un remplaçant ne voit que ses propres séances et patients, sans encaissement ni factures.
+L'« Accueil » donne l'état du cabinet d'un coup d'œil. En haut, des tuiles : « Séances ce mois-ci » (avec le mois dernier), « Encaissé ce mois-ci » et « Factures en attente ». En dessous : « Derniers patients vus » (un clic ouvre la fiche) et « À relancer », les plus anciennes factures en attente. Les boutons « Nouveau patient » et « Voir les patients » sont à portée de clic. Un remplaçant ne voit que ses propres séances et patients, sans encaissement ni factures.
 
-L'« Accueil » affiche la carte « Fréquentation » : les « Séances du mois dernier », avec l'écart par rapport au même mois de l'année précédente, puis la courbe « Séances par mois » de l'année en cours. Sous « Comparer avec », cochez une ou plusieurs années passées pour les tracer en même temps ; « Voir les chiffres » donne le détail mois par mois. Ce sont des nombres de séances, jamais des montants.
+L'« Accueil » affiche la carte « Fréquentation » : les « Séances du mois en cours » et les « Séances du mois dernier », chacune avec l'écart par rapport au même mois de l'année précédente, puis la courbe « Séances par mois » de l'année en cours. Sous « Comparer avec », cochez une ou plusieurs années passées pour les tracer en même temps ; « Voir les chiffres » donne le détail mois par mois. Ce sont des nombres de séances, jamais des montants.
+
+La carte « Répartition des patients » montre les patients par tranche d'âge (0-5 ans, 5-20 ans, 20-40 ans, 40-60 ans, plus de 60 ans), en colonnes empilées par sexe ; « Voir les chiffres » donne le détail. Les patients archivés ne sont pas comptés ; un remplaçant ne voit que ses patients.
 
 Le titulaire voit tout le cabinet et peut choisir un « Praticien » pour ne voir que ses séances. Un remplaçant ne voit que les siennes.
 
@@ -193,7 +178,7 @@ Sur une séance pas encore facturée, « Facturer et encaisser » (ouvert aussi 
 
 ## 16. Menu latéral et patients récents
 
-**Recherche au clavier (Ctrl + K)** : depuis n'importe quel écran, `Ctrl + K` ouvre une fenêtre de recherche. Tapez quelques lettres : elle propose des patients, des factures (titulaire seulement : par numéro ou destinataire) et des actions (« Nouveau patient », « Comptabilité », « Personnaliser la fiche patient »…). Les flèches ↑ ↓ choisissent, « Entrée » ouvre, « Échap » (ou `Ctrl + K` de nouveau) ferme.
+**Recherche (loupe ou Ctrl + K)** : depuis n'importe quel écran, la loupe en haut à droite, à côté de votre nom, ou `Ctrl + K` ouvre une fenêtre de recherche. Tapez quelques lettres : elle propose des patients, des factures (titulaire seulement : par numéro ou destinataire) et des actions (« Nouveau patient », « Comptabilité », « Personnaliser la fiche patient »…). Les flèches ↑ ↓ choisissent, « Entrée » ouvre, « Échap » (ou `Ctrl + K` de nouveau) ferme.
 
 Le menu à gauche reste affiché pendant que vous faites défiler la page. En haut, « Rechercher un patient » : dès les premières lettres du nom ou du prénom, les patients trouvés s'affichent dessous ; un clic ouvre la fiche. La touche Entrée ouvre la fiche s'il n'y a qu'un résultat ; sinon elle ouvre la liste « Patients », filtrée par votre recherche (« Effacer la recherche » la retire). C'est la seule recherche de patient de l'application. Quand la recherche est vide, les « Patients récents » montrent les 5 derniers patients ouverts, le plus récent en premier, en un clic. Cette liste est propre à la session : elle est vidée à la déconnexion, pour que le remplaçant suivant ne voie pas les patients du précédent.
 

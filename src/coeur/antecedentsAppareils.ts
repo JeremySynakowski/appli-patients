@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { AlerteBilan, Appareil, LigneBilan, PassageAppareil, SaisieBilan, SyntheseAppareil } from "./types";
+import type { AntecedentAppareil, Appareil, SaisieAntecedentsAppareils } from "./types";
 
 const selection = "SELECT id, nom, masque FROM appareil";
 
@@ -9,7 +9,7 @@ const depuisLigne = (ligne: Record<string, unknown>): Appareil => ({
   masque: ligne.masque === 1,
 });
 
-export function gestionBilan(base: DatabaseSync) {
+export function gestionAntecedentsAppareils(base: DatabaseSync) {
   function lireAppareil(id: number): Appareil {
     const ligne = base.prepare(`${selection} WHERE id = ?`).get(id);
     if (!ligne) throw new Error("Appareil introuvable.");
@@ -59,117 +59,57 @@ export function gestionBilan(base: DatabaseSync) {
     }
   }
 
-  const etatDe = (l: Record<string, unknown>): "ras" | "a_noter" => (l.ras === 1 ? "ras" : "a_noter");
 
   return {
     listerAppareils: lister,
 
-    /** Ce qui a été noté pour une séance, dans l'ordre de la liste des appareils. */
-    lire(seanceId: number): LigneBilan[] {
-      return base
-        .prepare(
-          `SELECT b.appareil_id AS appareilId, b.ras, b.coche, b.note, b.alerte FROM bilan b
-           JOIN appareil a ON a.id = b.appareil_id WHERE b.seance_id = ? ORDER BY a.position, a.id`,
-        )
-        .all(seanceId)
-        .map((l) => ({
-          appareilId: Number(l.appareilId),
-          ras: l.ras === 1,
-          coche: l.coche === 1,
-          note: String(l.note),
-          alerte: l.alerte === 1,
-        }));
-    },
-
     /**
-     * Note le bilan d'une séance, dans la transaction de l'appelant. Un appareil sans case, sans note et
-     * sans alerte n'est pas gardé. Un appareil masqué ne se renseigne plus, mais se conserve tel quel.
+     * Les appareils d'un patient : une case et un commentaire chacun. Les appareils masqués ne figurent que
+     * s'ils ont été renseignés.
      */
-    ecrire(seanceId: number, saisie: SaisieBilan = {}): void {
-      for (const [cle, ligne] of Object.entries(saisie)) {
-        const appareil = lireAppareil(Number(cle));
-        const ras = Boolean(ligne.ras);
-        // « RAS » exclut le reste : un appareil sans particularité n'a ni case, ni note, ni alerte.
-        const note = ras ? "" : (ligne.note ?? "").trim();
-        const coche = Number(!ras && (ligne.coche ?? false));
-        const alerte = Number(!ras && (ligne.alerte ?? false));
-        const existe = base.prepare("SELECT 1 FROM bilan WHERE seance_id = ? AND appareil_id = ?").get(seanceId, appareil.id);
-        if (appareil.masque && !existe) throw new Error(`« ${appareil.nom} » n'est plus proposé.`);
-        base.prepare("DELETE FROM bilan WHERE seance_id = ? AND appareil_id = ?").run(seanceId, appareil.id);
-        if (ras || coche || note || alerte) {
-          base
-            .prepare("INSERT INTO bilan (seance_id, appareil_id, ras, coche, note, alerte) VALUES (?, ?, ?, ?, ?, ?)")
-            .run(seanceId, appareil.id, Number(ras), coche, note, alerte);
-        }
-      }
-    },
-
-    /**
-     * Le dernier état connu de chaque appareil chez un patient : celui de la séance la plus récente qui l'a
-     * noté. Un appareil jamais noté est « non examiné ». Les appareils masqués ne figurent que s'ils ont été notés.
-     */
-    synthesePatient(patientId: number): SyntheseAppareil[] {
-      const dernieres = base
-        .prepare(
-          `SELECT b.appareil_id AS appareilId, b.ras, b.note, b.alerte, s.id AS seanceId, s.date
-           FROM bilan b JOIN seance s ON s.id = b.seance_id
-           WHERE s.patient_id = ? ORDER BY s.date DESC, s.id DESC`,
-        )
+    lireAntecedentsAppareils(patientId: number): AntecedentAppareil[] {
+      const lignes = base
+        .prepare("SELECT appareil_id AS id, coche, note FROM antecedent_appareil WHERE patient_id = ?")
         .all(patientId);
       return lister()
-        .map((a): SyntheseAppareil => {
-          const l = dernieres.find((d) => Number(d.appareilId) === a.id);
-          return l
-            ? {
-                appareilId: a.id,
-                appareil: a.nom,
-                masque: a.masque,
-                etat: etatDe(l),
-                note: String(l.note),
-                alerte: l.alerte === 1,
-                seanceId: Number(l.seanceId),
-                date: String(l.date),
-              }
-            : { appareilId: a.id, appareil: a.nom, masque: a.masque, etat: "non_examine", note: "", alerte: false, seanceId: null, date: null };
+        .map((a): AntecedentAppareil => {
+          const l = lignes.find((x) => Number(x.id) === a.id);
+          return { appareilId: a.id, appareil: a.nom, masque: a.masque, coche: l?.coche === 1, note: l ? String(l.note) : "" };
         })
-        .filter((l) => !l.masque || l.seanceId !== null);
+        .filter((l) => !l.masque || l.coche || l.note);
     },
 
-    /** Ce qui a été noté pour un appareil chez un patient, de la séance la plus récente à la plus ancienne. */
-    historiqueAppareil(patientId: number, appareilId: number): PassageAppareil[] {
-      lireAppareil(appareilId);
-      return base
-        .prepare(
-          `SELECT s.id AS seanceId, s.date, b.ras, b.note, b.alerte FROM bilan b JOIN seance s ON s.id = b.seance_id
-           WHERE s.patient_id = ? AND b.appareil_id = ? ORDER BY s.date DESC, s.id DESC`,
-        )
-        .all(patientId, appareilId)
-        .map((l) => ({
-          seanceId: Number(l.seanceId),
-          date: String(l.date),
-          etat: etatDe(l),
-          note: String(l.note),
-          alerte: l.alerte === 1,
-        }));
-    },
-
-    /** Les points en alerte sur un patient, de la séance la plus récente à la plus ancienne. */
-    alertesPatient(patientId: number): AlerteBilan[] {
-      return base
-        .prepare(
-          `SELECT s.id AS seanceId, s.date, a.id AS appareilId, a.nom AS appareil, b.note
-           FROM bilan b JOIN seance s ON s.id = b.seance_id JOIN appareil a ON a.id = b.appareil_id
-           WHERE s.patient_id = ? AND b.alerte = 1 ORDER BY s.date DESC, s.id DESC, a.position`,
-        )
-        .all(patientId) as unknown as AlerteBilan[];
-    },
-
-    /** Lève l'alerte : elle quitte la fiche du patient, la note de la séance reste. */
-    leverAlerte(seanceId: number, appareilId: number): void {
-      const { changes } = base
-        .prepare("UPDATE bilan SET alerte = 0 WHERE seance_id = ? AND appareil_id = ? AND alerte = 1")
-        .run(seanceId, appareilId);
-      if (changes === 0) throw new Error("Cette alerte n'existe pas ou est déjà levée.");
+    /**
+     * Note les appareils d'un patient. Seuls les appareils cités changent. Un appareil sans case et sans
+     * commentaire n'est pas gardé ; un commentaire seul coche l'appareil. Un appareil masqué ne se renseigne
+     * plus, mais ce qui l'est déjà se conserve.
+     */
+    enregistrerAntecedentsAppareils(patientId: number, saisie: SaisieAntecedentsAppareils): void {
+      if (!base.prepare("SELECT 1 FROM patient WHERE id = ?").get(patientId)) throw new Error("Patient introuvable.");
+      const changements = Object.entries(saisie).map(([cle, ligne]) => {
+        const appareil = lireAppareil(Number(cle));
+        const note = (ligne.note ?? "").trim();
+        const existe = base
+          .prepare("SELECT 1 FROM antecedent_appareil WHERE patient_id = ? AND appareil_id = ?")
+          .get(patientId, appareil.id);
+        if (appareil.masque && !existe) throw new Error(`« ${appareil.nom} » n'est plus proposé.`);
+        return { id: appareil.id, coche: Boolean(ligne.coche) || note !== "", note };
+      });
+      base.exec("BEGIN IMMEDIATE");
+      try {
+        for (const { id, coche, note } of changements) {
+          base.prepare("DELETE FROM antecedent_appareil WHERE patient_id = ? AND appareil_id = ?").run(patientId, id);
+          if (coche) {
+            base
+              .prepare("INSERT INTO antecedent_appareil (patient_id, appareil_id, coche, note) VALUES (?, ?, 1, ?)")
+              .run(patientId, id, note);
+          }
+        }
+        base.exec("COMMIT");
+      } catch (erreur) {
+        if (base.isTransaction) base.exec("ROLLBACK");
+        throw erreur;
+      }
     },
 
     /** Réservées au titulaire. */
@@ -222,9 +162,9 @@ export function gestionBilan(base: DatabaseSync) {
         noter(`Déplacement de « ${nom} »`, () => ordonner(avant));
       },
 
-      /** Combien de séances ont noté chaque appareil, pour décider de ceux que l'on masque. */
+      /** Sur combien de fiches chaque appareil est coché, pour décider de ceux que l'on masque. */
       compterUtilisationsAppareils(): Record<number, number> {
-        const lignes = base.prepare("SELECT appareil_id AS id, COUNT(*) AS n FROM bilan GROUP BY appareil_id").all();
+        const lignes = base.prepare("SELECT appareil_id AS id, COUNT(*) AS n FROM antecedent_appareil WHERE coche = 1 GROUP BY appareil_id").all();
         return Object.fromEntries(lister().map((a) => [a.id, Number(lignes.find((l) => Number(l.id) === a.id)?.n ?? 0)]));
       },
 
@@ -242,4 +182,4 @@ export function gestionBilan(base: DatabaseSync) {
   };
 }
 
-export type Bilan = ReturnType<typeof gestionBilan>;
+export type AntecedentsAppareils = ReturnType<typeof gestionAntecedentsAppareils>;

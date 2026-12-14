@@ -179,4 +179,21 @@ export const migrations: readonly string[] = [
   // Le bilan à trois états : « RAS » s'ajoute à « à noter » (case, note ou alerte). Un appareil sans ligne
   // n'a pas été examiné. Les bilans déjà saisis ne changent pas : une ancienne case cochée vaut « à noter ».
   "ALTER TABLE bilan ADD COLUMN ras INTEGER NOT NULL DEFAULT 0",
+  // Les appareils (cardio-vasculaire, pulmonaire…) deviennent des antécédents de la fiche patient : une case et un
+  // commentaire par appareil, plutôt qu'un bilan à chaque séance. On reprend, pour chaque patient et chaque appareil,
+  // la dernière note « à noter » des anciens bilans. La table `bilan` est conservée telle quelle, mais n'est plus lue.
+  `CREATE TABLE antecedent_appareil (
+    patient_id INTEGER NOT NULL REFERENCES patient (id) ON DELETE CASCADE,
+    appareil_id INTEGER NOT NULL REFERENCES appareil (id),
+    coche INTEGER NOT NULL DEFAULT 0,
+    note TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (patient_id, appareil_id)
+  );
+  INSERT INTO antecedent_appareil (patient_id, appareil_id, coche, note)
+    SELECT s.patient_id, b.appareil_id, 1, b.note FROM bilan b JOIN seance s ON s.id = b.seance_id
+    WHERE b.ras = 0 AND s.id = (
+      SELECT s2.id FROM bilan b2 JOIN seance s2 ON s2.id = b2.seance_id
+      WHERE s2.patient_id = s.patient_id AND b2.appareil_id = b.appareil_id AND b2.ras = 0
+      ORDER BY s2.date DESC, s2.id DESC LIMIT 1
+    )`,
 ];

@@ -1,5 +1,5 @@
 import { gestionAcces, proteger } from "./acces";
-import { gestionBilan } from "./bilan";
+import { gestionAntecedentsAppareils } from "./antecedentsAppareils";
 import { ouvrirBase } from "./base";
 import { gestionChamps } from "./champs";
 import { gestionCompta } from "./compta";
@@ -64,14 +64,13 @@ export function ouvrirCoeur({
   const typesSeance = gestionTypesSeance(base);
   const champs = gestionChamps(base, { lireType: typesSeance.lire });
   const patients = gestionPatients(base, horloge, champs);
-  const bilan = gestionBilan(base);
+  const antecedentsAppareils = gestionAntecedentsAppareils(base);
   const seances = gestionSeances(base, {
     lireType: typesSeance.lire,
     lirePatient: patients.lirePatient,
     lireCompte: comptes.lire,
     compteConnecte: acces.compte,
     champs,
-    bilan,
   });
   const liens = gestionLiens(base, { lirePatient: patients.lirePatient });
   const sauvegarde = gestionSauvegarde(base, reglages, dossierDonnees, horloge, coffre);
@@ -138,14 +137,12 @@ export function ouvrirCoeur({
     ...proteger(fiches, acces.exigerOuvert),
     ...proteger(operationsSeances, acces.exigerOuvert),
     ...proteger({ listerTypesSeance: typesSeance.lister, listerChamps: champs.lister }, acces.exigerOuvert),
-    // Lever une alerte est un geste sur la fiche du patient : tout praticien connecté le peut.
+    // Les antécédents par appareil se lisent et se notent sur la fiche : tout praticien connecté le peut.
     ...proteger(
       {
-        listerAppareils: bilan.listerAppareils,
-        alertesPatient: bilan.alertesPatient,
-        leverAlerte: bilan.leverAlerte,
-        synthesePatient: bilan.synthesePatient,
-        historiqueAppareil: bilan.historiqueAppareil,
+        listerAppareils: antecedentsAppareils.listerAppareils,
+        lireAntecedentsAppareils: antecedentsAppareils.lireAntecedentsAppareils,
+        enregistrerAntecedentsAppareils: antecedentsAppareils.enregistrerAntecedentsAppareils,
       },
       acces.exigerOuvert,
     ),
@@ -173,7 +170,7 @@ export function ouvrirCoeur({
     ...proteger(comptes.administration, acces.exigerAdmin),
     ...proteger(typesSeance.administration, acces.exigerAdmin),
     ...proteger(champs.administration, acces.exigerAdmin),
-    ...proteger(bilan.administration, acces.exigerAdmin),
+    ...proteger(antecedentsAppareils.administration, acces.exigerAdmin),
     /**
      * Appelée en quittant : sauvegarde si une session a été ouverte. Ne lève jamais
      * d'erreur, pour ne pas empêcher la fermeture ; rend le message d'échec, ou "".

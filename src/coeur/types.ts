@@ -125,46 +125,32 @@ export interface Seance {
   importante: boolean;
   /** Les champs de son type qui ont été remplis. */
   personnalises: ValeursChamps;
-  /** Les appareils où quelque chose a été noté, dans l'ordre de la liste. */
-  bilan: LigneBilan[];
 }
 
 export type SaisieSeance = Pick<Seance, "date" | "motif"> &
   Partial<
     Pick<Seance, "compteRendu" | "typeId" | "heure" | "evaAvant" | "evaApres" | "importante" | "personnalises">
-  > & { bilan?: SaisieBilan };
+  >;
 
-/** Un appareil du bilan. Il se masque, il ne se supprime pas : des séances l'ont noté. */
+/** Un appareil des antécédents. Il se masque, il ne se supprime pas : des fiches l'ont coché. */
 export interface Appareil {
   id: number;
   nom: string;
-  /** Plus proposé dans les nouvelles séances, mais ce qui a été noté est conservé. */
+  /** Plus proposé sur les fiches, mais ce qui a été noté est conservé. */
   masque: boolean;
 }
 
-export interface LigneBilan {
-  appareilId: number;
-  /** Rien à signaler : l'appareil a été examiné. Exclusif de la case, de la note et de l'alerte. */
-  ras: boolean;
-  /** Une ancienne case cochée : l'appareil est « à noter », comme avec une note ou une alerte. */
-  coche: boolean;
-  note: string;
-  /** Un point à surveiller : il s'affiche sur la fiche du patient jusqu'à ce qu'on le lève. */
-  alerte: boolean;
-}
-
-/** Seuls les appareils cités changent ; les autres gardent ce qui a été noté. */
-export type SaisieBilan = Record<number, Partial<Omit<LigneBilan, "appareilId">>>;
-
-/** Un point en alerte sur un patient, avec la séance qui l'a noté. */
-export interface AlerteBilan {
-  seanceId: number;
-  /** AAAA-MM-JJ. */
-  date: string;
+/** Un appareil dans les antécédents d'un patient : une case et un commentaire. */
+export interface AntecedentAppareil {
   appareilId: number;
   appareil: string;
+  masque: boolean;
+  coche: boolean;
   note: string;
 }
+
+/** Seuls les appareils cités changent ; un commentaire seul coche l'appareil. */
+export type SaisieAntecedentsAppareils = Record<number, { coche?: boolean; note?: string }>;
 
 export interface TypeSeance {
   id: number;
@@ -323,18 +309,23 @@ export interface VerificationNumerotation {
   rangPropose: number;
 }
 
+/** Les séances d'un mois, comparées au même mois un an plus tôt. */
+export interface ComparaisonMois {
+  annee: number;
+  /** De 1 à 12. */
+  mois: number;
+  nombre: number;
+  /** Le même mois, un an plus tôt. */
+  memeMoisAnneePrecedente: number;
+  /** Positif quand il y a eu plus de séances. */
+  ecart: number;
+}
+
 /** Le nombre de séances : jamais de montant. */
 export interface Frequentation {
-  moisDernier: {
-    annee: number;
-    /** De 1 à 12. */
-    mois: number;
-    nombre: number;
-    /** Le même mois, un an plus tôt. */
-    memeMoisAnneePrecedente: number;
-    /** Positif quand il y a eu plus de séances. */
-    ecart: number;
-  };
+  moisDernier: ComparaisonMois;
+  /** Le mois en cours (jusqu'à aujourd'hui), comparé au même mois entier un an plus tôt. */
+  moisEnCours: ComparaisonMois;
   /** L'année en cours, puis les années comparées, de la plus récente à la plus ancienne. */
   courbes: Array<{
     annee: number;
@@ -437,30 +428,6 @@ export interface LienPatient {
   relation: Relation;
 }
 
-export type EtatAppareil = "non_examine" | "ras" | "a_noter";
-
-/** Le dernier état connu d'un appareil chez un patient. */
-export interface SyntheseAppareil {
-  appareilId: number;
-  appareil: string;
-  masque: boolean;
-  etat: EtatAppareil;
-  note: string;
-  alerte: boolean;
-  /** La séance qui l'a noté, ou null si l'appareil n'a jamais été examiné. */
-  seanceId: number | null;
-  date: string | null;
-}
-
-/** Ce qui a été noté pour un appareil lors d'une séance. */
-export interface PassageAppareil {
-  seanceId: number;
-  date: string;
-  etat: Exclude<EtatAppareil, "non_examine">;
-  note: string;
-  alerte: boolean;
-}
-
 /** Ce que l'accueil affiche. Un remplaçant ne voit que ses propres séances et patients, et aucun chiffre d'argent. */
 export interface TableauDeBord {
   /** Les séances du mois en cours et du mois précédent. */
@@ -473,7 +440,12 @@ export interface TableauDeBord {
   impayes: Array<{ id: number; numero: string; patient: string; dateEmission: string; montantCentimes: number }> | null;
   /** Les patients vus le plus récemment (cinq au plus). */
   derniersPatients: Array<{ id: number; nom: string; prenom: string; derniereSeance: string }>;
-  /** Le nombre d'alertes actives, et les plus récentes (cinq au plus). */
-  nombreAlertes: number;
-  alertes: Array<{ patientId: number; patient: string; appareil: string; note: string; date: string }>;
+}
+
+/** Les patients non archivés par tranche d'âge (à aujourd'hui) et par sexe : des nombres, jamais de noms. */
+export interface RepartitionPatients {
+  tranches: Array<{ tranche: TrancheAge | "Non renseigné"; femmes: number; hommes: number; indetermine: number }>;
+  femmes: number;
+  hommes: number;
+  indetermine: number;
 }
