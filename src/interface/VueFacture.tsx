@@ -3,7 +3,7 @@ import { useState } from "react";
 import logo from "../../assets/logo.webp";
 import type { Aller } from "./App";
 import { Reglement } from "./Reglement";
-import { formaterJour, formaterMontant, messageDe, useDonnee } from "./outils";
+import { formaterJour, formaterMontant, messageDe, modesDeReglement, useDonnee } from "./outils";
 import { useSession } from "./Session";
 
 export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
@@ -141,6 +141,11 @@ export function VueFacture({ id, aller }: { id: number; aller: Aller }) {
           </tbody>
         </table>
         <p>{facture.mentionTva}</p>
+        {facture.reglement && (
+          <p>
+            Réglée le {formaterJour(facture.reglement.date)} · {modesDeReglement[facture.reglement.mode]}
+          </p>
+        )}
       </article>
       {/* Les règlements et les annulations restent au titulaire. */}
       {estAdmin && <Reglement facture={facture} apres={() => setVersion(version + 1)} />}

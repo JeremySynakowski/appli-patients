@@ -273,7 +273,13 @@ export function gestionFactures(
     },
 
     /** Émet la facture. Elle ne pourra plus être modifiée, seulement annulée par un avoir. */
-    emettreFacture: (seanceId: number, saisie: SaisieFacture): Facture => emettre(seanceId, saisie),
+    emettreFacture(seanceId: number, saisie: SaisieFacture): Facture {
+      // Réglée le jour même : l'émission et le règlement passent ensemble, ou pas du tout.
+      if (!saisie.reglement) return emettre(seanceId, saisie);
+      const reglement = { date: jour(horloge()), mode: saisie.reglement };
+      verifierReglement(reglement, horloge);
+      return emettre(seanceId, saisie, (id) => ecrireReglement(base, id, reglement));
+    },
 
     /**
      * Émet la facture au tarif proposé et note son règlement du jour, en une seule transaction :

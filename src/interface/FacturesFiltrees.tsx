@@ -15,8 +15,20 @@ const etats: Array<[EtatRecherche, string]> = [
  * La liste des factures, filtrable (état, praticien, numéro ou destinataire) et paginée par le cœur :
  * chaque facture n'y figure qu'une fois. `du` et `au` bornent la date d'émission.
  */
-export function FacturesFiltrees({ aller, du, au }: { aller: Aller; du?: string; au?: string }) {
-  const [etat, setEtat] = useState<EtatRecherche>("toutes");
+export function FacturesFiltrees({
+  aller,
+  du,
+  au,
+  etatImpose,
+}: {
+  aller: Aller;
+  du?: string;
+  au?: string;
+  /** Un état fixé par l'écran : le filtre « État » n'est alors pas proposé. */
+  etatImpose?: EtatRecherche;
+}) {
+  const [choisi, setEtat] = useState<EtatRecherche>("toutes");
+  const etat = etatImpose ?? choisi;
   const [praticienId, setPraticienId] = useState<number | null>(null);
   const [texte, setTexte] = useState("");
   const [page, setPage] = useState(1);
@@ -34,6 +46,7 @@ export function FacturesFiltrees({ aller, du, au }: { aller: Aller; du?: string;
   return (
     <>
       <div className="actions periodes">
+        {etatImpose === undefined && (
         <label>
           État
           <select value={etat} onChange={(e) => filtrer(setEtat)(e.target.value as EtatRecherche)}>
@@ -44,6 +57,7 @@ export function FacturesFiltrees({ aller, du, au }: { aller: Aller; du?: string;
             ))}
           </select>
         </label>
+        )}
         {comptes.length > 1 && (
           <label>
             Praticien

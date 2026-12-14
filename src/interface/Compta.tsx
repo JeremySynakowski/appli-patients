@@ -97,11 +97,7 @@ export function Compta({ aller }: { aller: Aller }) {
           <Retrocessions />
 
           <h2>Factures de la période</h2>
-          <p className="discrete">
-            Les factures annulées et leurs avoirs ne comptent dans aucun total ; le filtre « Annulées et avoirs » les
-            montre.
-          </p>
-          <FacturesFiltrees aller={aller} du={du} au={au} />
+          <FacturesFiltrees aller={aller} du={du} au={au} etatImpose="reglees" />
         </>
       )}
     </>

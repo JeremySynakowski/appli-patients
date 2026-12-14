@@ -368,8 +368,8 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
                   Facturer
                 </button>
               )}
-              {/* Le règlement est réservé au titulaire : lui seul peut facturer et encaisser. */}
-              {!facture && estAdmin && aEncaisser !== seance.id && (
+              {/* Chacun facture et note le mode de règlement de ses propres séances. */}
+              {!facture && aEncaisser !== seance.id && (
                 <button
                   className="secondaire"
                   onClick={() => {
@@ -380,7 +380,7 @@ export function Seances({ patientId, aller, saisie, setSaisie, apres }: Props) {
                   Facturer et encaisser
                 </button>
               )}
-              {!facture && estAdmin && aEncaisser === seance.id && (
+              {!facture && aEncaisser === seance.id && (
                 <span className="actions" role="group" aria-label="Mode de règlement">
                   Facturer au tarif proposé et encaisser aujourd'hui, par :
                   {Object.entries(modesDeReglement).map(([mode, libelle]) => (

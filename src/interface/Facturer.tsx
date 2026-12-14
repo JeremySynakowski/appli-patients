@@ -1,7 +1,8 @@
 import { useNotifier } from "./Notifications";
 import { useState, type FormEvent } from "react";
 import type { Aller } from "./App";
-import { enCentimes, messageDe, useDonnee } from "./outils";
+import type { ModeReglement } from "../coeur";
+import { enCentimes, messageDe, modesDeReglement, useDonnee } from "./outils";
 import { useSession } from "./Session";
 
 /** Vérification avant d'émettre la facture d'une séance. */
@@ -45,9 +46,14 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
 
   async function emettre(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
-    const { montant, adresse, codePostal, ville } = Object.fromEntries(
+    const { montant, adresse, codePostal, ville, reglement } = Object.fromEntries(
       new FormData(evenement.currentTarget),
     ) as Record<string, string>;
+    // Un remplaçant ne laisse pas la question en blanc : le choix par défaut n'est pas envoyé.
+    if (reglement === undefined) {
+      setErreur("Indiquez comment la séance a été réglée, ou qu'elle ne l'est pas encore.");
+      return;
+    }
     setEnCours(true);
     try {
       const facture = await window.coeur.emettreFacture(seanceId, {
@@ -56,6 +62,7 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
         codePostal: codePostal!,
         ville: ville!,
         destinataireId: parent?.patientId,
+        reglement: reglement ? (reglement as ModeReglement) : null,
       });
       notifier(`Facture ${facture.numero} émise`);
       aller({ nom: "facture", id: facture.id });
@@ -110,6 +117,23 @@ export function Facturer({ seanceId, patientId, aller }: { seanceId: number; pat
               required
               defaultValue={projet.montantCentimes / 100}
             />
+          </label>
+          <label>
+            Règlement
+            {/* Un remplaçant dit toujours comment la séance a été réglée, ou qu'elle ne l'est pas encore. */}
+            <select name="reglement" defaultValue={estAdmin ? "" : "choisir"}>
+              {!estAdmin && (
+                <option value="choisir" disabled>
+                  Choisir
+                </option>
+              )}
+              <option value="">Pas encore réglée</option>
+              {Object.entries(modesDeReglement).map(([valeur, libelle]) => (
+                <option key={valeur} value={valeur}>
+                  Réglée aujourd'hui · {libelle}
+                </option>
+              ))}
+            </select>
           </label>
         </fieldset>
         <p>Vérifiez bien : une facture émise ne peut plus être modifiée.</p>

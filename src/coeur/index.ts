@@ -125,8 +125,10 @@ export function ouvrirCoeur({
   const { archiverPatient, reactiverPatient, supprimerPatient, ...fiches } = patients;
   const retraits = { archiverPatient, reactiverPatient, supprimerPatient };
   // Ouvertes aux remplaçants pour leurs propres séances : le droit est vérifié dans les factures.
-  const { preparerFacture, emettreFacture, lireFacture, facturesDesSeances, ...gestionDesFactures } = factures;
-  const facturation = { preparerFacture, emettreFacture, lireFacture, facturesDesSeances };
+  // Facturer et noter le mode de règlement du jour en font partie : un remplaçant dit comment il a été payé.
+  const { preparerFacture, emettreFacture, facturerEtEncaisser, lireFacture, facturesDesSeances, ...gestionDesFactures } =
+    factures;
+  const facturation = { preparerFacture, emettreFacture, facturerEtEncaisser, lireFacture, facturesDesSeances };
   // Réservée au cœur : l'interface n'a pas à l'appeler.
   const { lireSeance: _, ...operationsSeances } = seances;
 
