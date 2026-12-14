@@ -56,6 +56,12 @@ export function gestionComptes(base: DatabaseSync, reglages: Reglages) {
     lister,
     enregistrerCode,
 
+    /** Le taux de rétrocession d'un compte, en pourcents. */
+    tauxRetrocession(id: number): number {
+      lire(id);
+      return Number(base.prepare("SELECT retrocession_pourcent AS taux FROM utilisateur WHERE id = ?").get(id)!.taux);
+    },
+
     /** L'empreinte du code d'un compte ; rien s'il est désactivé ou inconnu. */
     empreinteDe(id: number): string | undefined {
       const ligne = base.prepare("SELECT code_empreinte FROM utilisateur WHERE id = ? AND actif = 1").get(id);
@@ -84,6 +90,15 @@ export function gestionComptes(base: DatabaseSync, reglages: Reglages) {
       renommerCompte(id: number, nom: string): void {
         exigerRemplacant(id);
         base.prepare("UPDATE utilisateur SET nom = ? WHERE id = ?").run(verifierNom(nom), id);
+      },
+
+      /** Un nombre entier de pourcents, de 0 à 100 ; il s'applique à tout ce que le remplaçant encaisse. */
+      reglerRetrocession(id: number, pourcent: number): void {
+        exigerRemplacant(id);
+        if (!Number.isInteger(pourcent) || pourcent < 0 || pourcent > 100) {
+          throw new Error("Le taux de rétrocession va de 0 à 100 %.");
+        }
+        base.prepare("UPDATE utilisateur SET retrocession_pourcent = ? WHERE id = ?").run(pourcent, id);
       },
 
       /** Pour un remplaçant qui a oublié le sien. */

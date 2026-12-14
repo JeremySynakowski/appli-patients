@@ -59,6 +59,8 @@ export const operations = [
   "facturesEnAttente",
   "compta",
   "exporterCompta",
+  "retrocessions",
+  "reglerRetrocession",
   "restaurerSauvegarde",
   "verificationNumerotation",
   "confirmerNumerotation",

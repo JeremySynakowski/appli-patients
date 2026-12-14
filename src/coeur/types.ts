@@ -288,3 +288,16 @@ export interface Statistiques {
   parType: Array<{ typeId: number | null; nom: string; nombre: number }>;
   praticienId: number | null;
 }
+
+/** Ce que le titulaire doit à un remplaçant pour un mois. */
+export interface Retrocession {
+  praticienId: number;
+  nom: string;
+  /** Le taux en vigueur, en pourcents. */
+  tauxPourcent: number;
+  /** Les séances faites dans le mois. */
+  nombreSeances: number;
+  /** Selon la date de règlement ; une facture annulée n'y est pas. */
+  encaisseCentimes: number;
+  retrocessionCentimes: number;
+}
