@@ -1,10 +1,41 @@
 import { useState } from "react";
 import type { Aller } from "./App";
-import { Tuile, Tuiles } from "./Composants";
+import { Badge, Tuile, Tuiles } from "./Composants";
 import { FacturesFiltrees } from "./FacturesFiltrees";
 import { formaterMontant, messageDe, modesDeReglement, useDonnee } from "./outils";
 import { Retrocessions } from "./Retrocessions";
+import type { CoherenceSeances } from "../coeur/types";
 import { periodeInitiale, SelecteurPeriode, type Periode } from "./SelecteurPeriode";
+
+const verdicts = {
+  coherent: { badge: "reglee", titre: "Cohérent", phrase: "Le total facturé correspond au nombre de séances." },
+  moins_facture: { badge: "attente", titre: "Moins facturé que prévu", phrase: "Il manque du facturé pour ces séances." },
+  plus_facture: { badge: "annulee", titre: "Plus facturé que prévu", phrase: "Il y a plus de facturé que ces séances n'en rapportent." },
+} as const;
+
+/** Le nombre de séances de la période face au total facturé : les deux racontent-ils la même chose ? */
+function Coherence({ c, totalCentimes }: { c: CoherenceSeances; totalCentimes: number }) {
+  const v = verdicts[c.etat];
+  return (
+    <section className="carte" aria-labelledby="titre-coherence">
+      <h2 id="titre-coherence">Séances et facturé</h2>
+      <p>
+        <Badge etat={v.badge}>{v.titre}</Badge> {v.phrase}
+      </p>
+      <p>
+        {c.nombre} séance{c.nombre > 1 ? "s" : ""} au tarif proposé : {formaterMontant(c.attenduCentimes)} attendus, pour{" "}
+        {formaterMontant(totalCentimes)} facturés
+        {c.ecartCentimes !== 0 && ` (${c.ecartCentimes > 0 ? "+" : "−"}${formaterMontant(Math.abs(c.ecartCentimes))})`}.
+      </p>
+      {c.sansFacture > 0 && (
+        <p className="discrete">
+          {c.sansFacture} séance{c.sansFacture > 1 ? "s" : ""} de la période {c.sansFacture > 1 ? "n'ont" : "n'a"} pas de facture. Le
+          facturé de la période compte aussi les séances des mois voisins facturées pendant ces dates.
+        </p>
+      )}
+    </section>
+  );
+}
 
 /** Les montants d'une période choisie. Par défaut : le mois en cours. */
 export function Compta({ aller }: { aller: Aller }) {
@@ -53,6 +84,7 @@ export function Compta({ aller }: { aller: Aller }) {
       {!erreur && compta && (
         <>
           <Tuiles>
+            <Tuile libelle="Séances" valeur={compta.seances.nombre} />
             <Tuile libelle="Total facturé" valeur={formaterMontant(compta.totalFactureCentimes)} />
             <Tuile libelle="Total encaissé" valeur={formaterMontant(compta.encaisse.totalCentimes)} />
             <Tuile
@@ -70,12 +102,15 @@ export function Compta({ aller }: { aller: Aller }) {
             ))}
           </Tuiles>
 
+          <Coherence c={compta.seances} totalCentimes={compta.totalFactureCentimes} />
+
           <section className="carte">
           <h2>Par praticien</h2>
           <table className="lecture">
             <thead>
               <tr>
                 <th scope="col">Praticien</th>
+                <th scope="col" className="nombre">Séances</th>
                 <th scope="col" className="nombre">Factures</th>
                 <th scope="col" className="nombre">Facturé</th>
                 <th scope="col" className="nombre">Encaissé</th>
@@ -85,6 +120,7 @@ export function Compta({ aller }: { aller: Aller }) {
               {compta.parPraticien.map((p) => (
                 <tr key={p.praticienId}>
                   <td>{p.nom}</td>
+                  <td className="nombre">{p.nombreSeances}</td>
                   <td className="nombre">{p.nombreFactures}</td>
                   <td className="nombre">{formaterMontant(p.factureCentimes)}</td>
                   <td className="nombre">{formaterMontant(p.encaisseCentimes)}</td>
